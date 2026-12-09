@@ -40,6 +40,23 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: npm test
+      # The LWS conformance report of the release live in production, which the website serves beside its pages
+      # (Laurens, 9 Dec 2026). conformance.mjs refuses a file that holds a token. Without it the page says it carries
+      # no report, so a failed download never stops the build.
+      - name: Take the LWS conformance report from hypersona.org
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          mkdir -p conformance
+          for file in report.html report.json earl.ttl build.json; do
+            curl -sSf --max-time 30 -o "conformance/$file" "https://hypersona.org/conformance/lws/$file"
+          done
+          jq -e .commit conformance/build.json > /dev/null
+      - name: Build without a partial report
+        run: |
+          for file in report.html report.json earl.ttl build.json; do
+            [ -s "conformance/$file" ] || { echo "::warning::no conformance report on hypersona.org; the site says it carries none"; rm -rf conformance; break; }
+          done
       - run: npm run build
         env:
           DOCS_RELEASE: ${{ inputs.tag }}
