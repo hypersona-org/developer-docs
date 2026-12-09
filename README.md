@@ -21,7 +21,7 @@ npm run build
 - `npm run build` regenerates `src/content/docs/reference/api` with TypeDoc from the `.d.ts` files of the installed `@hypersona-org/sdk`, and copies that package's `skills/` to `/skills/`, `/skill/` and `/.well-known/agent-skills/` (`skill.mjs`). `package.json` pins the SDK version, so the site documents one SDK release. A new SDK release comes in as a Dependabot pull request.
 - The pages print production's addresses (`https://app.hypersona.org`). There is no staging copy. `DOCS_SITE` and `DOCS_BASE` build the pages for another address; links between pages are relative, so write them that way (`../../reference/oauth/`).
 - GitHub Pages sends no security headers, so every page carries the Content Security Policy in a meta tag (`astro.config.mjs`), and `public/.nojekyll` keeps Pages from dropping `/.well-known/`.
-- The LWS conformance report page shows the report a build finds in `conformance/` (`conformance.mjs`). CI downloads it from `https://hypersona.org/conformance/lws/`, where the website serves the report of the release live in production; a build without one says no report is included.
+- The LWS conformance report page shows the report a build finds in `conformance/` (`conformance.mjs`). CI downloads it from `https://hypersona.org/conformance/lws/`, where the website serves the report of the release live in production; a build without one says no report is included. The production report changes when a new service release reaches production, so `.github/workflows/conformance.yml` checks twice a day (and on Run workflow) and publishes the latest release of this site again when the report production serves differs from the site's.
 
 ## CI and releases
 

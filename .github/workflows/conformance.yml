@@ -1,0 +1,54 @@
+# Keeps the LWS conformance report on developer.hypersona.org in step with production. The site takes the report from
+# https://hypersona.org/conformance/lws/, which changes when a new release of the service reaches production, not when
+# this site releases. Twice a day, and on "Run workflow", this compares the report production serves with the one the
+# site serves, and when they differ it publishes the latest release of this site again: same tag, same pages, only the
+# report is new. It never publishes unreleased work on main.
+name: Conformance report
+
+on:
+  schedule:
+    - cron: '17 6,15 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      tag: ${{ steps.compare.outputs.tag }}
+    steps:
+      - name: Compare production's report with the site's
+        id: compare
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          started() { curl -sf --max-time 30 "$1" | jq -r '.run.startedAt // empty' || true; }
+          live="$(started https://hypersona.org/conformance/lws/report.json)"
+          site="$(started https://developer.hypersona.org/reference/lws-conformance/report.json)"
+          echo "production's report: ${live:-none}; the site's report: ${site:-none}"
+          if [[ -z "$live" ]]; then
+            echo "::notice::production serves no conformance report; nothing to publish"
+          elif [[ "$live" == "$site" ]]; then
+            echo "the site already carries production's report"
+          else
+            tag="$(gh api "repos/$GH_REPO/releases/latest" --jq .tag_name)"
+            [[ "$tag" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::the latest release has no vX.Y.Z tag"; exit 1; }
+            echo "publishing $tag again with production's report"
+            echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          fi
+
+  pages:
+    needs: check
+    if: needs.check.outputs.tag
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    uses: ./.github/workflows/pages.yml
+    with:
+      tag: ${{ needs.check.outputs.tag }}
