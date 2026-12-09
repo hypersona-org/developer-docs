@@ -5,12 +5,14 @@ import mermaid from 'astro-mermaid'
 import { agentSkill } from './skill.mjs'
 import { conformanceReport } from './conformance.mjs'
 
-// The developer site, served at https://developer.hypersona.org (Scaleway, docs/Dockerfile); staging serves the same
-// image at https://developer.staging.hypersona.org. The canonical address is production's.
+// The developer site, served at https://developer.hypersona.org from GitHub Pages (.github/workflows/release.yml). It
+// prints production's addresses; there is no staging copy.
 // DOCS_SITE and DOCS_BASE let the same pages build for another address. Links between pages are relative,
 // so they hold under any base.
 const site = process.env.DOCS_SITE || 'https://developer.hypersona.org'
 const base = (process.env.DOCS_BASE || '/').replace(/\/?$/, '/')
+
+export const CONTENT_SECURITY_POLICY = "default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self'; object-src 'none'; base-uri 'self'; form-action 'self'"
 
 export const starlightOptions = {
   title: 'Hypersona',
@@ -22,6 +24,11 @@ export const starlightOptions = {
     replacesTitle: true,
   },
   favicon: '/favicon.svg',
+  // GitHub Pages sends no security headers, so the policy the nginx container sent rides in a meta tag. A meta policy
+  // cannot say frame-ancestors, so framing is no longer refused: accepted, the site has no sign-in (THU-868).
+  // Starlight writes small inline scripts (theme, search dialog), search runs WebAssembly (Pagefind), and Mermaid draws
+  // diagrams in the page. Nothing loads from another site.
+  head: [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CONTENT_SECURITY_POLICY } }],
   customCss: ['./src/styles/hypersona.css'],
   components: {
     Footer: './src/components/Footer.astro',
@@ -47,6 +54,8 @@ export const starlightOptions = {
         entryFileName: 'index.md',
         disableSources: true,
         excludeExternals: true,
+        // The SDK is read from its installed .d.ts files, under node_modules: only other packages count as external.
+        externalPattern: ['**/node_modules/!(@hypersona-org)/**'],
         readme: 'none',
       },
     }),

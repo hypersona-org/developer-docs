@@ -1,6 +1,6 @@
 /**
  * Public surface TypeDoc reads. This file is not a runtime entry.
- * It re-exports the package entry points in packages/sdk/package.json and the typegen bin.
+ * It re-exports the package entry points in package.json and the typegen bin.
  */
 export {
   ClientViolationError,
@@ -22,7 +22,7 @@ export {
   findStorage,
   parseCallback,
   resourceMetadataFromChallenge,
-} from '../../packages/sdk/src/index.js'
+} from '../node_modules/@hypersona-org/sdk/dist/index.js'
 export type {
   Client,
   ClientOptions,
@@ -63,7 +63,7 @@ export type {
   SessionStore,
   Token,
   TokenSource,
-} from '../../packages/sdk/src/index.js'
+} from '../node_modules/@hypersona-org/sdk/dist/index.js'
 export {
   CONNECT_ELEMENT_TAG,
   CONNECT_ERROR_EVENT,
@@ -74,12 +74,12 @@ export {
   connectGlyph,
   defineConnectButton,
   isConnectVariant,
-} from '../../packages/sdk/src/connect.js'
-export type { ConnectErrorDetail, ConnectOptions, ConnectStarter, ConnectVariant } from '../../packages/sdk/src/connect.js'
-export { compileValidator } from '../../packages/sdk/src/validate.js'
-export type { Violation } from '../../packages/sdk/src/validate.js'
-export { generateShapeModule } from '../../packages/sdk/src/typegen.js'
-export type { TypegenInput } from '../../packages/sdk/src/typegen.js'
-export { parseArgs, run } from '../../packages/sdk/src/cli.js'
-export { todoShape } from '../../packages/sdk/src/generated/todo.js'
-export type { Todo, TodoActionStatus } from '../../packages/sdk/src/generated/todo.js'
+} from '../node_modules/@hypersona-org/sdk/dist/connect.js'
+export type { ConnectErrorDetail, ConnectOptions, ConnectStarter, ConnectVariant } from '../node_modules/@hypersona-org/sdk/dist/connect.js'
+export { compileValidator } from '../node_modules/@hypersona-org/sdk/dist/validate.js'
+export type { Violation } from '../node_modules/@hypersona-org/sdk/dist/validate.js'
+export { generateShapeModule } from '../node_modules/@hypersona-org/sdk/dist/typegen.js'
+export type { TypegenInput } from '../node_modules/@hypersona-org/sdk/dist/typegen.js'
+export { parseArgs, run } from '../node_modules/@hypersona-org/sdk/dist/cli.js'
+export { todoShape } from '../node_modules/@hypersona-org/sdk/dist/generated/todo.js'
+export type { Todo, TodoActionStatus } from '../node_modules/@hypersona-org/sdk/dist/generated/todo.js'

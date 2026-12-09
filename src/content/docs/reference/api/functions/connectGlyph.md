@@ -13,7 +13,7 @@ The inline glyph for a variant: one SVG, 26 by 20, without a title (the label na
 
 ### variant?
 
-[`ConnectVariant`](/reference/api/type-aliases/connectvariant/) = `'brand'`
+[`ConnectVariant`](/reference/api/type-aliases/connectvariant/)
 
 ## Returns
 

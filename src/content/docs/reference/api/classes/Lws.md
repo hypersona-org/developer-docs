@@ -6,7 +6,7 @@ title: "Lws"
 ---
 
 Public surface TypeDoc reads. This file is not a runtime entry.
-It re-exports the package entry points in packages/sdk/package.json and the typegen bin.
+It re-exports the package entry points in package.json and the typegen bin.
 
 ## Constructors
 
@@ -89,11 +89,11 @@ resource the first one stored, not a second one.
 
 ##### conformsTo?
 
-`string`[] = `[]`
+`string`[]
 
 ##### options?
 
-`CreateOptions` = `{}`
+`CreateOptions`
 
 #### Returns
 
@@ -116,7 +116,7 @@ the container the first one made, not a second one.
 
 ##### options?
 
-`CreateOptions` = `{}`
+`CreateOptions`
 
 #### Returns
 
@@ -166,7 +166,7 @@ with the error `onEvent` throws; either way it removes the subscription it made 
 
 ##### options?
 
-[`FollowOptions`](/reference/api/interfaces/followoptions/) = `{}`
+[`FollowOptions`](/reference/api/interfaces/followoptions/)
 
 #### Returns
 
@@ -253,7 +253,7 @@ is sent again: read what you hold again after opening.
 
 ##### options?
 
-[`ListenOptions`](/reference/api/interfaces/listenoptions/) = `{}`
+[`ListenOptions`](/reference/api/interfaces/listenoptions/)
 
 #### Returns
 
@@ -355,7 +355,7 @@ the same write and checks the content against it. It declares nothing on a resou
 
 ##### conformsTo?
 
-`string`[] = `[]`
+`string`[]
 
 #### Returns
 

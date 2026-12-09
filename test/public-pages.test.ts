@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url'
 
 const docs = fileURLToPath(new URL('..', import.meta.url))
 const pages = join(docs, 'src/content/docs')
-const skills = join(docs, '../packages/sdk/skills')
+const skills = join(docs, 'node_modules/@hypersona-org/sdk/skills')
 
 /** What a public page must not print, with the reason a reviewer reads when the check fails. */
 export const LEAKS: ReadonlyArray<[RegExp, string]> = [

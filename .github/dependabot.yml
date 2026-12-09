@@ -1,0 +1,27 @@
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    # fix, not chore: release-please releases the site for it, so a new SDK version reaches developer.hypersona.org.
+    commit-message:
+      prefix: fix(deps)
+    groups:
+      # Not the SDK: its bump changes what the site documents, so it comes as a pull request of its own.
+      npm-minor-and-patch:
+        update-types: [minor, patch]
+        exclude-patterns: ["@hypersona-org/sdk"]
+    ignore:
+      # The types follow the Node version CI runs (24), not the newest Node.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    commit-message:
+      prefix: chore(deps)
+    groups:
+      actions:
+        patterns: ["*"]

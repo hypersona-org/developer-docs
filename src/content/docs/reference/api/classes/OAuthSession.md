@@ -120,7 +120,7 @@ names another or the session asks every time.
 
 ##### options?
 
-`string` \| `StartOptions` = `{}`
+`string` \| `StartOptions`
 
 #### Returns
 

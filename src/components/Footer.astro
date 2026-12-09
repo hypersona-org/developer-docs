@@ -1,10 +1,11 @@
 ---
-// Starlight's footer, plus the release these pages document (THU-394). The Release workflow builds the site with
-// DOCS_RELEASE set to the release version; any other build says it documents unreleased code.
+// Starlight's footer, plus the release these pages are and the SDK version they document. The Release workflow builds
+// the site with DOCS_RELEASE set to the release version; any other build says it is unreleased work.
 import Default from '@astrojs/starlight/components/Footer.astro'
+import sdk from '@hypersona-org/sdk/package.json'
 import { releaseLine } from '../release.mjs'
 
-const line = releaseLine(process.env.DOCS_RELEASE)
+const line = releaseLine(process.env.DOCS_RELEASE, sdk.version)
 ---
 
 <Default />

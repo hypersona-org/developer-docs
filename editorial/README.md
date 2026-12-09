@@ -2,9 +2,9 @@
 
 Status: internal contributor material. Do not move this folder into a published or search-indexed content tree.
 
-This guide sets the structure, voice, procedure rules, evidence rules, and review checklist for Hypersona's documentation. Two frameworks do the work: Diátaxis decides what kind of page you are writing, and the Pyramid Principle decides the order inside it. The guide applies to the public site and to the [engineering documentation](../../engineering/README.md). Rules that apply to the public site only say so.
+This guide sets the structure, voice, procedure rules, evidence rules, and review checklist for Hypersona's documentation. Two frameworks do the work: Diátaxis decides what kind of page you are writing, and the Pyramid Principle decides the order inside it. The guide applies to the public site and to the engineering documentation (in the private server repository, `docs/engineering/`). Rules that apply to the public site only say so.
 
-The public site is built with Astro Starlight. The project is the `docs/` directory. `npm run build` there checks the pages. The Release workflow (`.github/workflows/release.yml`, job `docs`) publishes each release's build to `https://developer.staging.hypersona.org`, and the promote to production copies the same image to `https://developer.hypersona.org`. The site describes the release it ships with, and every page names that release. The pages are written with production's addresses, and each environment's container serves them with its own (`container/default.conf.template`): staging's copy names `app.staging`, `developer.staging` and `www.staging` in the pages, the sitemap and the canonical links. Link between pages with relative paths, never with the site's base. Contributor files under `docs/internal/` are outside `docs/src/content/docs/` and are not part of that build.
+The public site is built with Astro Starlight, in the developer docs repository (hypersona-org/developer-docs). `npm run build` there checks the pages. Merging its release pull request publishes the build to GitHub Pages at `https://developer.hypersona.org`, and the footer names the docs release and the SDK version it documents. The pages print production's addresses; there is no staging copy. A page describes behaviour that is live on `https://app.hypersona.org`, or in the SDK version the site pins, never behaviour that is only merged.
 
 Related files in this folder:
 
@@ -140,7 +140,7 @@ Run every command and snippet yourself at the commit you document. Record the ve
 
 ## Reference pages
 
-The TypeScript API reference is generated from the public entry points with TypeDoc 0.28.20 and `starlight-typedoc` 0.23.2, pinned in `docs/package.json`. Private and protected members are excluded. The human context, limits, and errors are `docs/src/content/docs/reference/typescript-sdk.md`. The generated pages are `docs/src/content/docs/reference/api/`. The docs job fails if a rebuild changes them.
+The TypeScript API reference is generated from the public entry points of the installed `@hypersona-org/sdk` with TypeDoc 0.28.20 and `starlight-typedoc` 0.23.2, pinned in `package.json`. Private and protected members are excluded. The human context, limits, and errors are `src/content/docs/reference/typescript-sdk.md`. The generated pages are `src/content/docs/reference/api/`. The Pages workflow fails if a rebuild changes them.
 
 ## Accessibility in writing
 
@@ -171,10 +171,10 @@ A PR that changes documented user-visible behavior updates the matching page in 
 
 ## Where files go
 
-- Contributor material (this folder): `docs/internal/editorial/`. Never inside the public content tree.
-- Engineering pages: `docs/engineering/<mode>/`, listed in `docs/engineering/README.md`. GitHub renders them. The site does not build them.
-- Public pages the site builds: `docs/src/content/docs/<mode>/`. A page with `draft: true` is left out of `npm run build` and out of the production sidebar. The dev server still shows it.
-- A draft that is not in the site yet: `docs/public-draft/content/<mode>/`, in the same folder layout. Each draft sets `draft: true` and `published: false` in frontmatter. Move it into `docs/src/content/docs/` when the site should load it.
+- Contributor material (this folder): `editorial/` in the developer docs repository. Never inside the public content tree.
+- Engineering pages: `docs/engineering/<mode>/` in the server repository, listed in its `docs/engineering/README.md`. GitHub renders them. The site does not build them.
+- Public pages the site builds: `src/content/docs/<mode>/` in the developer docs repository. A page with `draft: true` is left out of `npm run build` and out of the production sidebar. The dev server still shows it.
+- A draft that is not in the site yet: `public-draft/content/<mode>/`, in the same folder layout. Each draft sets `draft: true` and `published: false` in frontmatter. Move it into `docs/src/content/docs/` when the site should load it.
 - Internal plans, roadmaps, agent notes, and design logs stay out of public content.
 
 ## Glossary
