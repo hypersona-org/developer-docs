@@ -137,11 +137,24 @@ test('copies the agent skill from the SDK package into the built site', async ()
 
 test('every page carries the security policy, and Pages runs no Jekyll', async () => {
   const { readFile } = await import('node:fs/promises')
-  assert.deepEqual(starlightOptions.head, [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CONTENT_SECURITY_POLICY } }])
+  assert.deepEqual(starlightOptions.head[0], { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CONTENT_SECURITY_POLICY } })
+  assert.equal(starlightOptions.head.filter(entry => 'http-equiv' in entry.attrs).length, 1)
   assert.match(CONTENT_SECURITY_POLICY, /^default-src 'self'; /)
   assert.doesNotMatch(CONTENT_SECURITY_POLICY, /https?:/, 'nothing loads from another site')
   // Without .nojekyll, Pages runs Jekyll, which drops folders that start with a dot: /.well-known/agent-skills/.
   assert.equal(await readFile(new URL('../public/.nojekyll', import.meta.url), 'utf8'), '')
+})
+
+test('a shared link shows the 1200 by 630 picture, at an absolute address (THU-949)', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const meta = Object.fromEntries(starlightOptions.head.map(entry => [entry.attrs.property ?? entry.attrs.name ?? '', entry.attrs.content]))
+  assert.equal(meta['og:image'], 'https://developer.hypersona.org/share.png')
+  assert.equal(meta['twitter:image'], meta['og:image'])
+  assert.equal(meta['og:image:width'], '1200')
+  assert.equal(meta['og:image:height'], '630')
+  const png = await readFile(new URL('../public/share.png', import.meta.url))
+  assert.equal(png.readUInt32BE(16), 1200)
+  assert.equal(png.readUInt32BE(20), 630)
 })
 
 test('serves the Connect glyphs of the SDK release it documents', async () => {

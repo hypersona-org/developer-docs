@@ -28,7 +28,16 @@ export const starlightOptions = {
   // cannot say frame-ancestors, so framing is no longer refused: accepted, the site has no sign-in (THU-868).
   // Starlight writes small inline scripts (theme, search dialog), search runs WebAssembly (Pagefind), and Mermaid draws
   // diagrams in the page. Nothing loads from another site.
-  head: [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CONTENT_SECURITY_POLICY } }],
+  // The picture a shared link shows (1200 by 630, approved by Laurens 9 Dec 2026, THU-949). Starlight writes the title,
+  // description and summary_large_image card itself; the picture's address must be absolute.
+  head: [
+    { tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CONTENT_SECURITY_POLICY } },
+    { tag: 'meta', attrs: { property: 'og:image', content: `${site}${base}share.png` } },
+    { tag: 'meta', attrs: { property: 'og:image:width', content: '1200' } },
+    { tag: 'meta', attrs: { property: 'og:image:height', content: '630' } },
+    { tag: 'meta', attrs: { property: 'og:image:alt', content: 'Hypersona. Your data lives here. Apps and agents ask first.' } },
+    { tag: 'meta', attrs: { name: 'twitter:image', content: `${site}${base}share.png` } },
+  ],
   customCss: ['./src/styles/hypersona.css'],
   components: {
     Footer: './src/components/Footer.astro',
