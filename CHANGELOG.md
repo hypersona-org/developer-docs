@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.1.0](https://github.com/hypersona-org/developer-docs/compare/v1.0.1...v1.1.0) (2026-12-09)
+
+
+### Features
+
+* show the Hypersona picture when a page link is shared ([#5](https://github.com/hypersona-org/developer-docs/issues/5)) ([f244772](https://github.com/hypersona-org/developer-docs/commit/f244772ffeb32dbbd08688fe165247d7d98946c6))
+
+
+### Bug Fixes
+
+* **pages:** publish the dot folders, so /.well-known/agent-skills/ is served ([#7](https://github.com/hypersona-org/developer-docs/issues/7)) ([e99107c](https://github.com/hypersona-org/developer-docs/commit/e99107cae44bf48ebe1ef3dcbcc7dde9473c5883))
+
 ## 1.0.1 (2026-12-09)
 
 The first release published from [hypersona-org/developer-docs](https://github.com/hypersona-org/developer-docs), to GitHub Pages.
