@@ -4,8 +4,11 @@ import { join, relative, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 
-/** The skills the SDK package ships, `packages/sdk/skills/{name}/`: the app skill `hypersona` and the shape skill (THU-774). */
-export const skillsSource = new URL('../packages/sdk/skills/', import.meta.url)
+/**
+ * The skills the installed SDK package ships, `node_modules/@hypersona-org/sdk/skills/{name}/`: the app skill `hypersona`
+ * and the shape skill. package.json pins the SDK version, so the site serves the skills of that release.
+ */
+export const skillsSource = new URL('./node_modules/@hypersona-org/sdk/skills/', import.meta.url)
 
 /** The app skill, also served at `/skill/` (its address since THU-583). */
 export const skillSource = new URL('hypersona/', skillsSource)
@@ -20,7 +23,7 @@ export const DISCOVERY_SCHEMA = 'https://schemas.agentskills.io/discovery/0.2.0/
  * made on every build and never edited here.
  * It also publishes every skill at `/.well-known/agent-skills/index.json`, one `.tar.gz` per skill with its sha256
  * digest, so `npx skills add https://developer.hypersona.org` installs them into any coding agent.
- * docs/container/default.conf serves these files as text, never as pages.
+ * GitHub Pages types them by extension: `.md`, `.json` and `.tar.gz` as text, JSON and gzip.
  */
 export function agentSkill() {
   return {

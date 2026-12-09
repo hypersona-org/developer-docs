@@ -5,6 +5,6 @@ prev: false
 title: "connectButtonCss"
 ---
 
-> `const` **connectButtonCss**: `string` = `CONNECT_BUTTON_CSS`
+> `const` **connectButtonCss**: `string`
 
 The styles of `assets/connect-button.css`, for a page that wants them inline.

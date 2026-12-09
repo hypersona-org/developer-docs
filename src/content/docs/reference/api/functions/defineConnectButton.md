@@ -23,7 +23,7 @@ is already defined. Importing this module calls it once with the default tag.
 
 ### tag?
 
-`string` = `CONNECT_ELEMENT_TAG`
+`string`
 
 ## Returns
 

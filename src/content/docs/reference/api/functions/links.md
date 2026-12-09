@@ -8,7 +8,7 @@ title: "links"
 > **links**(`headers`, `rel`): `string`[]
 
 Public surface TypeDoc reads. This file is not a runtime entry.
-It re-exports the package entry points in packages/sdk/package.json and the typegen bin.
+It re-exports the package entry points in package.json and the typegen bin.
 
 ## Parameters
 

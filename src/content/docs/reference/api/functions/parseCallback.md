@@ -21,7 +21,7 @@ Reads the `code` from a redirect URL after checking `state`, `iss` and any `erro
 
 ### expectations?
 
-[`CallbackExpectations`](/reference/api/interfaces/callbackexpectations/) = `{}`
+[`CallbackExpectations`](/reference/api/interfaces/callbackexpectations/)
 
 ## Returns
 

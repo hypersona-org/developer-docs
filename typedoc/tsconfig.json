@@ -1,9 +1,13 @@
 {
-  "extends": "../../packages/sdk/tsconfig.build.json",
   "compilerOptions": {
-    "rootDir": "../..",
-    "outDir": "../.astro/typedoc-out",
-    "typeRoots": ["../../packages/sdk/node_modules/@types"]
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "strict": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+    "types": ["node"]
   },
-  "include": ["./public.ts", "../../packages/sdk/src/**/*.ts"]
+  "include": ["./public.ts"]
 }

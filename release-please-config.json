@@ -1,0 +1,12 @@
+{
+  "$schema": "https://raw.githubusercontent.com/googleapis/release-please/main/schemas/config.json",
+  "last-release-sha": "8c51051e1b0487fc8b1ac9990691b9bebc2f8ab3",
+  "packages": {
+    ".": {
+      "release-type": "node",
+      "package-name": "hypersona-developer-docs",
+      "include-component-in-tag": false,
+      "changelog-path": "CHANGELOG.md"
+    }
+  }
+}

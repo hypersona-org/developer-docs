@@ -3,10 +3,10 @@ import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 // The W3C Linked Web Storage conformance report on the developer site (THU-932). Every build on main runs Touchstone
-// against the packaged server (lws-contrib/, .dagger/) and keeps the reports as the lws-contrib-report artifact. The
-// Release workflow hands the report of the release commit's own build to the docs build, in docs/conformance/
-// (gitignored): report.html, report.json and earl.ttl from Touchstone, and build.json naming the commit. A build without that folder (local, pull request) says no report is
-// included.
+// against the packaged server in the server repository and the website serves the report of each release at
+// https://hypersona.org/conformance/lws/. The Pages workflow downloads it into conformance/ (gitignored): report.html,
+// report.json and earl.ttl from Touchstone, and build.json naming the commit. A build without that folder says no
+// report is included.
 
 /** Where the docs build reads the report from. DOCS_CONFORMANCE_DIR overrides it. */
 export function conformanceDir() {

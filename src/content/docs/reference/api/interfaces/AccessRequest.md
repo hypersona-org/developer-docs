@@ -13,7 +13,7 @@ on different kinds, pass several: the actions of each apply to its own `datatype
 
 ### actions
 
-> **actions**: (`"delete"` \| `"read"` \| `"create"` \| `"modify"` \| `"discover"`)[]
+> **actions**: (`"read"` \| `"create"` \| `"modify"` \| `"delete"` \| `"discover"`)[]
 
 ***
 

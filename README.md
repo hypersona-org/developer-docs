@@ -1,33 +1,28 @@
-# Documentation
+# Hypersona developer docs
 
-This directory holds two sets of documentation and the site project that publishes one of them. Pick the set by who you are.
+The site at [developer.hypersona.org](https://developer.hypersona.org/): guides for people who build apps on Hypersona or connect agents to it. It is an Astro Starlight project, served from GitHub Pages.
 
 | You are | Read | Where it lives |
 | --- | --- | --- |
-| Building an app, connecting an agent, or evaluating Hypersona | The [public site](https://developer.hypersona.org/) | [`src/content/docs/`](src/content/docs/) |
-| Changing the server, as a person or a coding agent | The [engineering documentation](engineering/README.md) | [`engineering/`](engineering/) |
-| Writing or reviewing documentation | The [editorial guide](internal/editorial/README.md) and the [documentation plan](internal/editorial/plan.md) | [`internal/editorial/`](internal/editorial/) |
+| Building an app, connecting an agent, or evaluating Hypersona | The [site](https://developer.hypersona.org/) | [`src/content/docs/`](src/content/docs/) |
+| Writing or reviewing documentation | The [editorial guide](editorial/README.md) and the [documentation plan](editorial/plan.md) | [`editorial/`](editorial/) |
 
-Both sets follow [Diátaxis](https://diataxis.fr/): a page is a tutorial, a how-to guide, a reference, or an explanation, and never two of them.
+Pages follow [Diátaxis](https://diataxis.fr/): a page is a tutorial, a how-to guide, a reference, or an explanation, and never two of them.
 
-[`plans/`](plans/) holds dated design plans. They record intent at the time they were written. They are not a description of `main`. [`review/`](review/) holds screenshots from a past review of the admin page.
-
-## Build the public site
-
-The site is an Astro Starlight project rooted in this directory. It is served at `https://developer.hypersona.org` on Scaleway, and staging's copy at `https://developer.staging.hypersona.org`, from the image in [`Dockerfile`](Dockerfile). The pages print production's addresses; the image starts with `HYPERSONA_APP_URL`, `HYPERSONA_DOCS_URL` and `HYPERSONA_SITE_URL`, and nginx serves the pages with those in their place, so staging's copy names staging (`container/default.conf.template`). `DOCS_SITE` and `DOCS_BASE` build it for another address; links between pages are relative, so write them that way (`../../reference/oauth/`).
+## Build the site
 
 ```shell
-npm ci --ignore-scripts --prefix ../packages/sdk
 npm ci
 npm test
 npm run build
 ```
 
-TypeDoc resolves the SDK from `packages/sdk/node_modules`, so that install comes first.
+- `npm run dev` shows pages marked `draft: true`. `npm run build` leaves them out.
+- `npm run build` regenerates `src/content/docs/reference/api` with TypeDoc from the `.d.ts` files of the installed `@hypersona-org/sdk`, and copies that package's `skills/` to `/skills/`, `/skill/` and `/.well-known/agent-skills/` (`skill.mjs`). `package.json` pins the SDK version, so the site documents one SDK release. A new SDK release comes in as a Dependabot pull request.
+- The pages print production's addresses (`https://app.hypersona.org`). There is no staging copy. `DOCS_SITE` and `DOCS_BASE` build the pages for another address; links between pages are relative, so write them that way (`../../reference/oauth/`).
+- GitHub Pages sends no security headers, so every page carries the Content Security Policy in a meta tag (`astro.config.mjs`), and `public/.nojekyll` keeps Pages from dropping `/.well-known/`.
+- The LWS conformance report page shows the report a build finds in `conformance/` (`conformance.mjs`). CI downloads it from `https://hypersona.org/conformance/lws/`, where the website serves the report of the release live in production; a build without one says no report is included.
 
-- `npm run dev` shows pages marked `draft: true`.
-- `npm run build` omits those pages and regenerates `src/content/docs/reference/api` from `packages/sdk` with TypeDoc.
+## CI and releases
 
-## What CI does with it
-
-The `docs` job in [`.github/workflows/build.yml`](../.github/workflows/build.yml) runs `npm test` and `npm run build`, then fails if that regeneration changes the committed API pages. The `docs` job of [`.github/workflows/release.yml`](../.github/workflows/release.yml) builds the image from each release tag and rolls it out with that release ([Deploy to staging](engineering/how-to/deploy-to-staging.md#the-developer-docs)). The old GitHub Pages address keeps a page at every old address that sends the reader to the same page on the developer site, from the last run of the retired `pages.yml` (22 Nov 2026). The build job runs `npm run coverage`, and Sonar reads `docs/coverage/lcov.info` with the other JavaScript coverage reports.
+[`pages.yml`](.github/workflows/pages.yml) runs `npm test` and `npm run build` on every pull request and push to main, and fails when the build changes the committed API pages. release-please keeps a release pull request open on main ([`release.yml`](.github/workflows/release.yml)); merging it tags `vX.Y.Z` and publishes that tag's build to Pages, then checks the live site. The footer names the docs release and the SDK version it documents. Workflows run on GitHub-hosted runners.

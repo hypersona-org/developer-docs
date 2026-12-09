@@ -19,7 +19,7 @@ it is enabled again and fires `hypersona-connect-error`. Returns a function that
 
 ### options?
 
-[`ConnectOptions`](/reference/api/interfaces/connectoptions/) = `{}`
+[`ConnectOptions`](/reference/api/interfaces/connectoptions/)
 
 ## Returns
 

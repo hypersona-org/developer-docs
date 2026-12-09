@@ -1,0 +1,111 @@
+# Tests and builds the developer site on every pull request and push to main. A release publishes it to GitHub Pages at
+# https://developer.hypersona.org: release.yml calls this workflow with the release tag once merging the release pull
+# request makes one, so the site shows the latest release, never unreleased work on main. The SDK reference, the skills
+# and the Connect glyphs come from the @hypersona-org/sdk version package.json pins.
+name: Pages
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      tag:
+        description: The release tag, such as v1.2.0, to build and publish
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+# A newer push replaces a pull request's run; a release always finishes.
+concurrency:
+  group: pages-${{ inputs.tag || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24.20.0
+          cache: npm
+      - run: npm ci --ignore-scripts
+      - run: npm test
+      # The LWS conformance report of the release live in production, which the website serves beside its pages
+      # (Laurens, 9 Dec 2026). conformance.mjs refuses a file that holds a token. Without it the page says it carries
+      # no report, so a failed download never stops the build.
+      - name: Take the LWS conformance report from hypersona.org
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          mkdir -p conformance
+          for file in report.html report.json earl.ttl build.json; do
+            curl -sSf --max-time 30 -o "conformance/$file" "https://hypersona.org/conformance/lws/$file"
+          done
+          jq -e .commit conformance/build.json > /dev/null
+      - name: Build without a partial report
+        run: |
+          for file in report.html report.json earl.ttl build.json; do
+            [ -s "conformance/$file" ] || { echo "::warning::no conformance report on hypersona.org; the site says it carries none"; rm -rf conformance; break; }
+          done
+      - run: npm run build
+        env:
+          DOCS_RELEASE: ${{ inputs.tag }}
+      - name: Generated SDK reference matches the commit
+        run: git diff --exit-code -- src/content/docs/reference/api
+      - if: inputs.tag
+        uses: actions/upload-pages-artifact@fc324d3547104276b827a68afc52ff2a11cc49c9 # v5.0.0
+        with:
+          path: dist
+
+  deploy:
+    if: inputs.tag
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+
+  # The live site after the deploy: pages, a missing page, the skills index and its archives, the old /skill/ address.
+  live:
+    if: inputs.tag
+    needs: deploy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      SITE: https://developer.hypersona.org
+    steps:
+      - name: The deployed site answers
+        run: |
+          set -euo pipefail
+          # Pages takes a moment to serve a new deployment, and caches for about ten minutes.
+          sleep 30
+          code() { curl -s -o /dev/null -w '%{http_code}' "$SITE$1"; }
+          [ "$(code /)" = 200 ] || { echo "::error::/ is not 200"; exit 1; }
+          [ "$(code /start/quickstart/)" = 200 ] || { echo "::error::/start/quickstart/ is not 200"; exit 1; }
+          [ "$(code /no-such-page/)" = 404 ] || { echo "::error::a missing page is not 404"; exit 1; }
+          [ "$(code /skill/SKILL.md)" = 200 ] || { echo "::error::/skill/SKILL.md is not 200"; exit 1; }
+          curl -sf "$SITE/" | grep -q 'http-equiv="Content-Security-Policy"' || { echo "::error::no security policy on /"; exit 1; }
+          curl -sf "$SITE/.well-known/agent-skills/index.json" > index.json
+          for row in $(jq -r '.skills[] | "\(.url)=\(.digest)"' index.json); do
+            url="${row%%=*}"; digest="${row#*=}"
+            got="sha256:$(curl -sf "$SITE/.well-known/agent-skills/$url" | sha256sum | cut -d' ' -f1)"
+            [ "$got" = "$digest" ] || { echo "::error::$url has digest $got, the index says $digest"; exit 1; }
+          done
+          echo "developer.hypersona.org serves release ${{ inputs.tag }}"

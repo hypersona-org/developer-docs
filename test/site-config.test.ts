@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import config, { redirects, starlightOptions } from '../astro.config.mjs'
+import config, { CONTENT_SECURITY_POLICY, redirects, starlightOptions } from '../astro.config.mjs'
 import { collections } from '../src/content.config.ts'
 import { createClient, compileValidator, generateShapeModule, parseArgs, run, todoShape } from '../typedoc/public.ts'
 import { defineCollection } from './astro-content-stub.mjs'
@@ -92,12 +92,11 @@ test('links between pages are relative, so the site works under any base', async
   assert.deepEqual(offenders, [])
 })
 
-test('every page names the release it documents', () => {
-  assert.equal(starlightOptions.components.Footer, './src/components/Footer.astro')
-  assert.equal(releaseLine('4.1.0'), 'These pages document Hypersona 4.1.0.')
-  assert.equal(releaseLine('v4.1.0'), 'These pages document Hypersona 4.1.0.')
-  assert.equal(releaseLine(undefined), 'These pages document unreleased code on main.')
-  assert.equal(releaseLine('main'), 'These pages document unreleased code on main.')
+test('every page names the docs release and the SDK version it documents', () => {
+  assert.equal(releaseLine('1.2.0', '0.9.0'), 'These pages are release 1.2.0 of the developer docs, for @hypersona-org/sdk 0.9.0.')
+  assert.equal(releaseLine('v1.2.0', '0.9.0'), 'These pages are release 1.2.0 of the developer docs, for @hypersona-org/sdk 0.9.0.')
+  assert.equal(releaseLine(undefined, '0.9.0'), 'These pages document unreleased work on main, for @hypersona-org/sdk 0.9.0.')
+  assert.equal(releaseLine('main', undefined), 'These pages document unreleased work on main.')
 })
 
 test('copies the agent skill from the SDK package into the built site', async () => {
@@ -108,10 +107,10 @@ test('copies the agent skill from the SDK package into the built site', async ()
   const out = await mkdtemp(join(tmpdir(), 'docs-dist-'))
   try {
     await agentSkill().hooks['astro:build:done']({ dir: pathToFileURL(`${out}/`) })
-    const shipped = await readFile(new URL('../../packages/sdk/skills/hypersona/SKILL.md', import.meta.url), 'utf8')
+    const shipped = await readFile(new URL('../node_modules/@hypersona-org/sdk/skills/hypersona/SKILL.md', import.meta.url), 'utf8')
     assert.equal(await readFile(join(out, 'skill', 'SKILL.md'), 'utf8'), shipped)
     assert.ok((await readFile(join(out, 'skill', 'examples', 'connect.html'), 'utf8')).length > 0)
-    const shapes = await readFile(new URL('../../packages/sdk/skills/hypersona-shapes/SKILL.md', import.meta.url), 'utf8')
+    const shapes = await readFile(new URL('../node_modules/@hypersona-org/sdk/skills/hypersona-shapes/SKILL.md', import.meta.url), 'utf8')
     assert.equal(await readFile(join(out, 'skills', 'hypersona-shapes', 'SKILL.md'), 'utf8'), shapes)
     assert.equal(await readFile(join(out, 'skills', 'hypersona', 'SKILL.md'), 'utf8'), shipped)
     // npx skills add reads the discovery index and checks each archive against its digest.
@@ -136,22 +135,24 @@ test('copies the agent skill from the SDK package into the built site', async ()
   }
 })
 
-test('pages name the service, the docs and the legal pages of the environment that serves them', async () => {
+test('every page carries the security policy, and Pages runs no Jekyll', async () => {
   const { readFile } = await import('node:fs/promises')
-  const template = await readFile(new URL('../container/default.conf.template', import.meta.url), 'utf8')
-  const swaps = [...template.matchAll(/^\s*sub_filter '([^']+)' '([^']+)';$/gm)].map(([, from, to]) => [from, to])
-  assert.deepEqual(swaps, [
-    ['https://app.hypersona.org', '${HYPERSONA_APP_URL}'],
-    // Problem types are names, the same in every environment: kept as they are, ahead of the docs address swap.
-    ['https://developer.hypersona.org/reference/errors/#', 'https://developer.hypersona.org/reference/errors/#'],
-    ['https://developer.hypersona.org', '${HYPERSONA_DOCS_URL}'],
-    ['https://hypersona.org/legal/', '${HYPERSONA_SITE_URL}/legal/'],
-  ])
-  // Names such as the JSON-LD context and the shipped shapes are the same in every environment, so the website's
-  // address is swapped only in front of /legal/.
-  assert.ok(!swaps.some(([from]) => from === 'https://hypersona.org' || from === 'https://hypersona.org/'))
-  const required = await readFile(new URL('../container/10-require-addresses.sh', import.meta.url), 'utf8')
-  assert.match(required, /for name in HYPERSONA_APP_URL HYPERSONA_DOCS_URL HYPERSONA_SITE_URL; do/)
+  assert.deepEqual(starlightOptions.head, [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: CONTENT_SECURITY_POLICY } }])
+  assert.match(CONTENT_SECURITY_POLICY, /^default-src 'self'; /)
+  assert.doesNotMatch(CONTENT_SECURITY_POLICY, /https?:/, 'nothing loads from another site')
+  // Without .nojekyll, Pages runs Jekyll, which drops folders that start with a dot: /.well-known/agent-skills/.
+  assert.equal(await readFile(new URL('../public/.nojekyll', import.meta.url), 'utf8'), '')
+})
+
+test('serves the Connect glyphs of the SDK release it documents', async () => {
+  const { readFile } = await import('node:fs/promises')
+  for (const file of ['connect-glyph-brand.svg', 'connect-glyph-surface.svg']) {
+    assert.equal(
+      await readFile(new URL(`../public/brand/${file}`, import.meta.url), 'utf8'),
+      await readFile(new URL(`../node_modules/@hypersona-org/sdk/assets/${file}`, import.meta.url), 'utf8'),
+      `public/brand/${file} differs from the SDK package's assets/${file}`,
+    )
+  }
 })
 
 test('reads the LWS conformance report the build carries, and builds without one', async () => {
@@ -209,8 +210,8 @@ test('the setup prompt links only to pages and files this site serves, and its p
   const links = [...prompt.matchAll(/https:\/\/developer\.hypersona\.org(\/[^\s)`]*)/g)].map(match => match[1].replace(/\.$/, ''))
   assert.ok(links.length > 0)
   for (const path of links) {
-    if (path === '/skill/SKILL.md') await access(new URL('../../packages/sdk/skills/hypersona/SKILL.md', import.meta.url))
-    else if (path.startsWith('/skills/')) await access(new URL(`../../packages/sdk${path}`, import.meta.url))
+    if (path === '/skill/SKILL.md') await access(new URL('../node_modules/@hypersona-org/sdk/skills/hypersona/SKILL.md', import.meta.url))
+    else if (path.startsWith('/skills/')) await access(new URL(`../node_modules/@hypersona-org/sdk${path}`, import.meta.url))
     else if (path === '/prompts/setup.md') continue
     else await access(new URL(`../src/content/docs${path.replace(/\/$/, '')}.md`, import.meta.url))
   }
