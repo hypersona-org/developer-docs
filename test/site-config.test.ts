@@ -168,6 +168,14 @@ test('serves the Connect glyphs of the SDK release it documents', async () => {
   }
 })
 
+test('the Pages upload keeps the dot folders the site serves', async () => {
+  const { readFile, stat } = await import('node:fs/promises')
+  const workflow = await readFile(new URL('../.github/workflows/pages.yml', import.meta.url), 'utf8')
+  const upload = workflow.slice(workflow.indexOf('actions/upload-pages-artifact@'))
+  assert.match(upload.slice(0, upload.indexOf('\n\n')), /include-hidden-files: true/, 'upload-pages-artifact leaves out .well-known and .nojekyll unless include-hidden-files is true')
+  assert.ok((await stat(new URL('../public/.nojekyll', import.meta.url))).isFile())
+})
+
 test('shows the shape feature table of the SDK release it documents', async () => {
   const { readFile } = await import('node:fs/promises')
   const block = (text: string) => {
