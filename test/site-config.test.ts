@@ -155,6 +155,20 @@ test('serves the Connect glyphs of the SDK release it documents', async () => {
   }
 })
 
+test('shows the shape feature table of the SDK release it documents', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const block = (text: string) => {
+    const match = /<!-- generated:typegen-shape-features -->\n([\s\S]*?)<!-- \/generated:typegen-shape-features -->/.exec(text)
+    assert.ok(match, 'no generated:typegen-shape-features block')
+    return match[1]
+  }
+  assert.equal(
+    block(await readFile(new URL('../src/content/docs/reference/typescript-sdk.md', import.meta.url), 'utf8')),
+    block(await readFile(new URL('../node_modules/@hypersona-org/sdk/SHAPE-FEATURES.md', import.meta.url), 'utf8')),
+    'the table on reference/typescript-sdk.md differs from SHAPE-FEATURES.md in the SDK package: copy the block from the package',
+  )
+})
+
 test('reads the LWS conformance report the build carries, and builds without one', async () => {
   const { fileURLToPath } = await import('node:url')
   const { mkdtemp, rm } = await import('node:fs/promises')
