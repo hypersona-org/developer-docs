@@ -104,7 +104,10 @@ jobs:
           [ "$(code /start/quickstart/)" = 200 ] || { echo "::error::/start/quickstart/ is not 200"; exit 1; }
           [ "$(code /no-such-page/)" = 404 ] || { echo "::error::a missing page is not 404"; exit 1; }
           [ "$(code /skill/SKILL.md)" = 200 ] || { echo "::error::/skill/SKILL.md is not 200"; exit 1; }
-          curl -sf "$SITE/" | grep -q 'http-equiv="Content-Security-Policy"' || { echo "::error::no security policy on /"; exit 1; }
+          # Read the page whole first: grep -q stops at the first match, curl then fails on the closed pipe, and
+          # pipefail would report that as a missing policy.
+          home="$(curl -sf "$SITE/")"
+          grep -q 'http-equiv="Content-Security-Policy"' <<< "$home" || { echo "::error::no security policy on /"; exit 1; }
           curl -sf "$SITE/.well-known/agent-skills/index.json" > index.json
           for row in $(jq -r '.skills[] | "\(.url)=\(.digest)"' index.json); do
             url="${row%%=*}"; digest="${row#*=}"
