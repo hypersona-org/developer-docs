@@ -1,0 +1,181 @@
+---
+title: "Package terms"
+description: "Every term a shape package may use, on the package, on a shape, on a property and on a choice list, with descriptions, examples and skills, and one example each."
+mode: reference
+verified:
+  commit: 9305ab1ad20dd8a52f3b2e1fd6dec6a66b9e2cdb
+  evidence: "Read in code at this commit: HsdVocabulary and LiteralDatatype in org.hypersona.sdk 4.3.0, ShapePackage, PackageListing (titles, categories and icons) and PackagePublishing (the address rules and error codes), and the shipped packages under src/main/resources/shapehub. The examples ran on 24 Nov 2026 in packages checked against a local server of this commit (bookshelf and reading-club). Descriptions, examples and skills (THU-477, THU-571, THU-774) ran in ShapeDocumentationTest on 1 Dec 2026. Not run on staging. The byte budget (5 MiB per developer name), the 10 drafts and the publish and check rates (THU-809) ran in PackagePublishingTest and RequestLimitTest on the branch that adds them. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live."
+---
+
+A package is Turtle. The `hsd:` prefix is `https://hypersona.org/sdk/domain#`. `rdfs:` is `http://www.w3.org/2000/01/rdf-schema#`, `skos:` is `http://www.w3.org/2004/02/skos/core#` and `xsd:` is `http://www.w3.org/2001/XMLSchema#`.
+
+The examples use the developer name `acme`, the package `bookshelf` at version `1.0.0`, and this prefix for the version's own addresses:
+
+```turtle
+@prefix : <https://shapehub.org/acme/bookshelf/1.0.0#> .
+```
+
+## Addresses
+
+| What | Address |
+| --- | --- |
+| Package | `https://shapehub.org/{developer}/{package}` |
+| Version | `https://shapehub.org/{developer}/{package}/{version}` |
+| Shape, property, choice list | `{version address}#{name}`. A shape's name is its `hsd:name`, such as `...#Book`. |
+
+A package name is lower-case letters, digits and single hyphens. A version is three numbers, such as `1.0.0`.
+
+## On the package
+
+| Term | Required | Meaning | Example |
+| --- | --- | --- | --- |
+| `a hsd:Package` | yes | This node is the package. A file holds exactly one. | `<https://shapehub.org/acme/bookshelf> a hsd:Package` |
+| `hsd:slug` | yes | The package name, as in its address. | `hsd:slug "bookshelf"` |
+| `hsd:packageVersion` | yes | The version, as in the version address. | `hsd:packageVersion "1.0.0"` |
+| `hsd:contains` | yes | Each shape and choice list of the package. A shape not listed here is refused. | `hsd:contains :Book, :ReadingState` |
+| `rdfs:label` | no | The title ShapeHub shows, up to 60 characters. | `rdfs:label "Bookshelf"` |
+| `rdfs:comment` | no | A description, up to 280 characters. | `rdfs:comment "Books a person owns or wants to read."` |
+| `hsd:category` | no | One of `tasks-and-planning`, `food-and-home`, `notes-and-files`, `health-and-fitness`, `money`, `travel`, `people`, `other`. | `hsd:category "people"` |
+| `hsd:icon` | no | One of the 24 icons in [Publish a shape package](../publish/#the-rules-a-package-follows). | `hsd:icon "reading"` |
+| `hsd:skill` | no | A skill with rules for every shape of the package. See [Skills](#skills). | `hsd:skill :shelving` |
+
+A package needs no `hsd:dependsOn`. When a shape points at a shape of another package, ShapeHub works out the dependency from that link.
+
+## On a shape
+
+| Term | Required | Meaning | Example |
+| --- | --- | --- | --- |
+| `a hsd:Shape` | yes | This node is a kind of document. | `:Book a hsd:Shape` |
+| `hsd:name` | recommended | The shape's name, which its address ends in. Without it, `rdfs:label` counts, then the end of the address. | `hsd:name "Book"` |
+| `rdfs:label` | no | A label to show. | `rdfs:label "Book"` |
+| `hsd:targetClass` | recommended | The `@type` of its documents. Without one the check gives the hint `no_target_class`, and the generated context has no type term. | `hsd:targetClass schema:Book` |
+| `hsd:property` | yes | Each property of the shape. | `hsd:property :Book-name, :Book-author, :Book-state` |
+| `hsd:extends` | no | A shape this one narrows, named by one exact version. It inherits that shape's properties, and access to that shape covers this one. | `hsd:extends <https://shapehub.org/acme/bookshelf@1.0.0#Book>` |
+| `hsd:icon` | no | The shape's own icon. Without one it shows the package's. | `hsd:icon "calendar"` |
+| `hsd:metadataShape` | no | A shape the metadata of each document must fit, such as a required title. | `hsd:metadataShape :BookDetails` |
+| `rdfs:comment` | recommended | What the shape is for, up to 500 characters. ShapeHub keeps it with the version, and agents read it in `get_shape` and as the JSON Schema `description`. Without one the check gives the hint `no_description`. | `rdfs:comment "A book a person owns or wants to read."` |
+| `skos:example` | recommended | A sample document of the shape. See [Examples](#examples). Without one the check gives the hint `no_example`. | `skos:example :Book-example` |
+| `hsd:skill` | no | A skill with rules for this shape. See [Skills](#skills). | `hsd:skill :lending-books` |
+
+Published packages hold data shapes. A file kind, a shape with `hsd:mediaType`, is refused for now.
+
+## On a property
+
+| Term | Required | Meaning | Example |
+| --- | --- | --- | --- |
+| `a hsd:Property` | yes | This node is a property. | `:Book-name a hsd:Property` |
+| `rdfs:label` | recommended | The property's name in the JSON of a document. Without it, `hsd:name` counts, then the end of the address, such as `Book-name`. | `rdfs:label "name"` |
+| `hsd:path` | yes | The predicate it is stored as. Reuse a schema.org one where it fits. | `hsd:path schema:name` |
+| `hsd:minCount` | no | The fewest values. `1` makes it required. Without it, the property is optional. | `hsd:minCount 1` |
+| `hsd:maxCount` | no | The most values. Without it, any number, written as a list in JSON. | `hsd:maxCount 1` |
+| `hsd:datatype` | one of these four | A literal of this datatype. | `hsd:datatype xsd:string` |
+| `hsd:enumeration` | | One of the members of a choice list. | `hsd:enumeration :ReadingState` |
+| `hsd:uri` | | The address of another document, not embedded. | `hsd:uri true` |
+| `hsd:nodeShape` | | A node embedded in the document, checked against that shape. | `hsd:nodeShape :Chapter` |
+| `hsd:oneOf` | | An embedded node that fits one of the shapes listed, each with its own `hsd:targetClass`. | `hsd:oneOf :Chapter, :Interlude` |
+| `hsd:minLength` | no | For text, the fewest characters. `1` refuses an empty value. | `hsd:minLength 1` |
+| `rdfs:comment` | recommended | What the property holds, up to 500 characters. It becomes the property's `description` in the JSON Schema. | `rdfs:comment "The title on the cover."` |
+
+The datatypes the check knows are `xsd:string`, `xsd:boolean`, `xsd:dateTime`, `xsd:decimal`, `xsd:double`, `xsd:float`, `xsd:integer`, and the bounded integers `xsd:long`, `xsd:int`, `xsd:short`, `xsd:byte`, `xsd:nonNegativeInteger`, `xsd:positiveInteger`, `xsd:nonPositiveInteger`, `xsd:negativeInteger`, `xsd:unsignedLong`, `xsd:unsignedInt`, `xsd:unsignedShort` and `xsd:unsignedByte`. The TypeScript type generator supports fewer: the [TypeScript SDK reference](../../reference/typescript-sdk/) lists them.
+
+## On a choice list
+
+| Term | Required | Meaning | Example |
+| --- | --- | --- | --- |
+| `a hsd:Enumeration` | yes | This node is a choice list. | `:ReadingState a hsd:Enumeration` |
+| `rdfs:label` | recommended | The list's name. | `rdfs:label "ReadingState"` |
+| `hsd:member` | yes | Each allowed value, as an address. | `hsd:member :WantToRead, :Reading, :Finished` |
+| `rdfs:comment` | no | What the list is for, up to 500 characters. | `rdfs:comment "Where a book is in its reading."` |
+| `rdfs:label` on a member | recommended | The member's short name, which a document writes. Without it, the end of the member's address counts. | `:WantToRead rdfs:label "WantToRead"` |
+
+A document gives a member by its short name or its full address. Both pass.
+
+## Examples
+
+An example is a sample document of a shape, written in the package as a node with its own address under the version. Write the nodes inside it as `[ ... ]`. A shape has at most 5 examples, each at most 200 statements.
+
+```turtle
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+
+:Book skos:example :Book-example .
+
+:Book-example a schema:Book ;
+    rdfs:label "A novel being read" ;
+    rdfs:comment "A book with an author, in the Reading state." ;
+    schema:name "Middlemarch" ;
+    schema:author "George Eliot" ;
+    :state :Reading .
+```
+
+Name each example with `rdfs:label`, at most 80 characters, and say what it shows with `rdfs:comment`, at most 500. They are not part of the sample document, unless the shape itself has a field with that path.
+
+The check validates each example against its shape, as a document of that shape is checked when it is stored. An example that does not fit stops the publish with `example_does_not_fit`. `get_shape` returns each example with its `name`, its `description` and its `document`: JSON-LD with the shape's context, which an agent can pass as content to `create_resource`.
+
+## Skills
+
+A skill holds your rules and conventions for agents that work with a shape, beyond what a description says: which value to pick, what never to change, how to name things. It follows the [Agent Skills](https://agentskills.io/specification) format: a name, when to use it, and a Markdown body. Name it with `hsd:skill` on a shape, or on the package for rules that span its shapes.
+
+```turtle
+:Book hsd:skill :lending-books .
+
+:lending-books a hsd:Skill ;
+    hsd:name "lending-books" ;
+    rdfs:comment "Use when a person lends a book or gets one back." ;
+    hsd:instructions """Keep the book and set its state to Lent.
+Never delete a book that is lent out.""" .
+```
+
+| Term | Required | Meaning |
+| --- | --- | --- |
+| `a hsd:Skill` | yes | This node is a skill. Its address starts with the version's address. |
+| `hsd:name` | yes | The skill's name: lower-case letters, digits and single hyphens, at most 64. Unique in the package. |
+| `rdfs:comment` | yes | When an agent uses the skill, at most 1,024 characters. |
+| `hsd:instructions` | yes | The rules, in Markdown, at most 8 KB. |
+
+A package has at most 10 skills. Like the rest of the version, a published skill never changes.
+
+For now `get_shape` gives no skills to agents, yours included, so no agent gets rules for a shape through the MCP server. Anyone can read your skills at their address, and a skill never widens what an agent may do. Each skill is served as a `SKILL.md` file at `{version address}/skills/{name}/SKILL.md`, for tools that install skills.
+
+## Point at another package
+
+To embed or extend a shape of another package, use its full address. This package links a meeting to a book in `bookshelf`:
+
+```turtle
+@prefix book: <https://shapehub.org/acme/bookshelf/1.0.0#> .
+
+:Meeting-pick a hsd:Property ;
+    rdfs:label "pick" ;
+    hsd:path schema:workFeatured ;
+    hsd:nodeShape book:Book ;
+    hsd:maxCount 1 .
+```
+
+## What the check answers
+
+Errors stop a publish. Hints do not.
+
+| Code | Kind | Meaning |
+| --- | --- | --- |
+| `invalid_package` | error | The Turtle does not parse, or the package is not one `hsd:Package` with a slug, a version and its contents. |
+| `wrong_package_iri` | error | The package address is not `https://shapehub.org/{your developer name}/{slug}`, or the address the package was first published at, `{base}/shapes/{your developer name}/{slug}`. |
+| `no_path` | error | A property has no `hsd:path`, so none of its values would be stored or checked. |
+| `iri_outside_package` | error | A shape, property or list address does not start with the version's address. |
+| `shape_iri_not_its_name` | error | A shape's address does not end in its `hsd:name`. |
+| `file_kind_not_open` | error | A shape has `hsd:mediaType`. |
+| `does_not_fit` | error | The package cannot be compiled to a context and a schema. The message says why. |
+| `kind_changed` | error | Within one major version, a shape changed its class or the shape it extends. |
+| `version_exists` | error | That version is published. |
+| `description_too_long` | error | A description of a shape, property or choice list has more than 500 characters. |
+| `example_not_a_node` | error | An example is not a node of the package with its own address under the version, or has no statements. |
+| `example_too_large`, `too_many_examples` | error | An example has more than 200 statements, or a shape more than 5 examples. |
+| `example_name_too_long` | error | An example's `rdfs:label` is over 80 characters. |
+| `example_does_not_fit` | error | An example does not fit its shape. The message names what is missing or wrong. |
+| `invalid_skill`, `too_many_skills` | error | A skill lacks its name, its `rdfs:comment` or its instructions, two skills share a name, or the package has more than 10. |
+| `too_many_packages`, `too_many_versions` | error | 20 packages per developer name, 50 versions per package. |
+| `too_many_bytes` | error | The versions under the developer name, drafts included, would hold more than 5 MiB. |
+| `too_many_drafts` | error | The developer name has 10 drafts. Release one or replace one first. A check does not report it; saving a new draft does. |
+| `no_target_class` | hint | A shape has no `hsd:targetClass`. |
+| `newly_required` | hint | A property is required now and was not in the version before. |
+| `removed_in_same_major` | hint | A property of the version before is gone. |
+| `no_description` | hint | One or more shapes have no `rdfs:comment`. |
+| `no_example` | hint | One or more shapes have no `skos:example`. |

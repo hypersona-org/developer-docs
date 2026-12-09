@@ -1,0 +1,88 @@
+---
+title: "Limits and quotas"
+description: "Every number that bounds what a client can do on Hypersona: storage quotas, request rates, sizes, lifetimes, notifications and publishing."
+mode: reference
+verified:
+  commit: e17b8fa312896c4dab38d9d699682a7680da6db5
+  evidence: "Read in code and configuration at this commit: HypersonaConfig quota defaults, the persona limit, the request limits (Limits, application.properties), the LWS and MCP size limits, the token lifetimes and the refresh sliding expiry (ExpiredRows), the consent and approval link lifetimes, the notification limits and the publishing limits (PackagePublishing, ShapePackage, PublishCredentials, including the publish key lifetimes). The shape publishing and check rates, the 5 MiB per developer name, the 10 drafts and the 413 for a file over 1 MiB (THU-809) ran in RequestLimitTest, RestLimitCoverageTest and PackagePublishingTest on the branch that adds them. Each ran in the server's tests named on the engineering server reference. Not measured against staging for this page. Updated 2 Dec 2026: the RDF nesting answers were read in code at 2dd21956 (ConformanceGuard, MetadataService), not run."
+---
+
+These are the limits of the developer preview at `https://app.hypersona.org`. `{base}` is that address. A limit you reach answers with the status in the table, and [Errors](../errors/) says what the body holds.
+
+## Accounts and storage
+
+| Limit | Value | Over the limit |
+| --- | --- | --- |
+| Personas per account | 3, the first one included | `409`, code `persona_limit` |
+| Storage per persona, bytes | 1 GB (1,073,741,824 bytes of content and metadata together) | `507`, code `quota_exceeded`, `limit` `bytes` |
+| Storage per persona, documents | 100,000 data resources. Containers and metadata do not count. | `507`, code `quota_exceeded`, `limit` `resources` |
+
+A delete always works, and so does a replacement of the same size or smaller, so a full storage can be emptied. Hypersona can raise the storage quota for an account: ask through [Developer preview](../../preview/).
+
+## Request rates
+
+| What is counted | Limit | Counted per |
+| --- | --- | --- |
+| LWS writes (`POST`, `PUT`, `PATCH`, `DELETE` under `/p/`) | 1,200 a minute | Caller: a client token by its persona and client, a signed-in session by its account |
+| MCP tool calls | 600 a minute | Caller, as for LWS writes |
+| `POST /oauth/par` | 30 a minute | Network address |
+| `/oauth/authorize` | 60 a minute | Network address |
+| `POST /oauth/token` | 60 a minute | Network address |
+| Shape publishing: `POST https://shapehub.org/` (or `POST {base}/shapes`), `PUT` and `PATCH` of a version address, Publish and approving an agent's publish in the developer area, and the MCP tool `publish_package` | 10 a minute and 60 an hour | Account: every publish key of the account and its signed-in session together. Over MCP, the caller, as for tool calls. A key that does not work counts against its network address |
+| Package checks: `POST https://shapehub.org/checks` (or `POST {base}/shapes/checks`), the check in the package editor and the MCP tool `check_package` | 120 a minute | As for publishing |
+
+Reads, Type Search and `tools/list` are not counted. A bucket refills gradually over its period. Over a limit the answer is `429` with `Retry-After` in whole seconds. Over MCP it is a tool error whose text says when to try again.
+
+## Sizes
+
+| Limit | Value | Over the limit |
+| --- | --- | --- |
+| Request body | 16 MB | `413` |
+| Listing page | 100 members | A `next` link |
+| Type Search filter | 64 KiB, 16 levels of nesting | `413`, `400` |
+| JSON Patch | 1,000 operations, 32 levels of nesting | `413`, `400` |
+| RDF nesting | 256 levels, in metadata and in a document that declares a shape | `400` for metadata, `422` for a document |
+| Links on a resource, besides server-managed links | 1,000 | `422` |
+| Shape violations in one answer | 100 | The rest are not listed |
+| Document the MCP `read` tool parses | 10 MiB | Tool error that points at LWS |
+| Model the MCP `read` tool frames | 50,000 triples | Tool error that points at LWS |
+| Writers waiting on one resource | 16, for up to 5 seconds | `503` with `Retry-After` |
+
+## Lifetimes
+
+| What | Lifetime |
+| --- | --- |
+| Access token from the authorization code flow | 300 seconds |
+| ID token | 300 seconds |
+| Access token from token exchange | 300 seconds |
+| Refresh token | 30 days, renewed on each use. Each use returns a new one. An old one sent again within 30 seconds is answered once more; any later reuse ends the whole chain. |
+| Sign-in on the way to the consent screen | 10 minutes from the redirect to sign in |
+| Consent screen, once open | 10 minutes to decide |
+| Approval link from an agent's request | 24 hours |
+| Approval link for an agent's publish | 24 hours |
+
+## Notifications
+
+| Limit | Value |
+| --- | --- |
+| Subscriptions per subscriber, in one persona | 20 |
+| Topics per subscription | 100 |
+| Subscription lifetime | 1 day by default, 30 days at most |
+| Event stream | Ends after 1 hour; open it again |
+| Event streams open at once for one persona | 32 on each server instance, then `429` with `Retry-After` |
+| MCP listen streams open at once for one persona | 32 |
+| Webhook delivery timeout | 10 seconds |
+| Webhook retries | From 10 seconds, doubling up to 1 hour, 8 attempts in all |
+| Failed webhook deliveries in a row before the subscription is removed | 50 |
+
+## Publishing shapes
+
+| Limit | Value |
+| --- | --- |
+| Packages per developer name | 20 |
+| Versions per package | 50 |
+| Package file | 1 MiB. A larger file is `413` with the code `package_too_large` |
+| All versions under one developer name, drafts included | 5 MiB of package files |
+| Drafts per developer name | 10 at a time |
+| Publish keys per account | 10 that still work |
+| Publish key lifetime | 1, 7, 30 or 90 days, or 1 year, chosen when you make it |

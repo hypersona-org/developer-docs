@@ -1,0 +1,67 @@
+---
+// The numbers of the LWS conformance run this build carries (THU-932), read from docs/conformance/ at build time by
+// conformance.mjs. The Release workflow puts the report of the release commit's own build there; any other build has
+// none and says so. The links are relative: the report files sit beside this page. The commit is printed, not linked:
+// the repository is private.
+import { readConformance } from '../../conformance.mjs'
+
+const report = await readConformance()
+const date = report?.startedAt ? new Date(report.startedAt).toISOString().slice(0, 10) : undefined
+const commit = report?.commit
+---
+
+{report ? (
+  <div class="hs-conformance">
+    <p>
+      <strong>{report.conformant ? 'No MUST test that ran failed.' : 'A MUST test failed or could not be decided.'}</strong>
+      {' '}Touchstone ran {report.tests} tests on {date}
+      {commit ? (
+        <>, against the build of commit <code>{commit.slice(0, 7)}</code></>
+      ) : null}.
+    </p>
+    <table>
+      <thead>
+        <tr><th>Passed</th><th>Failed</th><th>Undecided</th><th>Did not apply</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>{report.passed}</td><td>{report.failed}</td><td>{report.cantTell}</td><td>{report.inapplicable}</td></tr>
+      </tbody>
+    </table>
+    <p>
+      Read the full report: <a href="report.html">HTML</a>, <a href="report.json">JSON</a>, or{' '}
+      <a href="earl.ttl">EARL</a> (Turtle, the W3C format for test results).
+    </p>
+    <h3>Requirements covered by a test</h3>
+    <table>
+      <thead>
+        <tr><th>Level</th><th>Requirements</th><th>Covered by a test</th><th>With a failure</th></tr>
+      </thead>
+      <tbody>
+        {report.levels.map(level => (
+          <tr><td>{level.level}</td><td>{level.total}</td><td>{level.covered}</td><td>{level.failed}</td></tr>
+        ))}
+      </tbody>
+    </table>
+    <h3>Tests by feature</h3>
+    <table>
+      <thead>
+        <tr><th>Feature</th><th>Passed</th><th>Failed</th><th>Did not apply</th></tr>
+      </thead>
+      <tbody>
+        {report.areas.map(area => (
+          <tr>
+            <td>{area.label}</td>
+            <td>{area.passed}</td>
+            <td>{area.failed + area.cantTell}</td>
+            <td>{area.inapplicable}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+) : (
+  <p class="hs-conformance-missing">
+    This build of the pages carries no conformance report. The pages of each release carry the report of that
+    release's own build: read them at <a href="https://developer.hypersona.org/reference/lws-conformance/">developer.hypersona.org</a>.
+  </p>
+)}

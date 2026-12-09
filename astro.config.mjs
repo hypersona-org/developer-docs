@@ -1,0 +1,209 @@
+import { defineConfig } from 'astro/config'
+import starlight from '@astrojs/starlight'
+import starlightTypeDoc, { typeDocSidebarGroup } from 'starlight-typedoc'
+import mermaid from 'astro-mermaid'
+import { agentSkill } from './skill.mjs'
+import { conformanceReport } from './conformance.mjs'
+
+// The developer site, served at https://developer.hypersona.org (Scaleway, docs/Dockerfile); staging serves the same
+// image at https://developer.staging.hypersona.org. The canonical address is production's.
+// DOCS_SITE and DOCS_BASE let the same pages build for another address. Links between pages are relative,
+// so they hold under any base.
+const site = process.env.DOCS_SITE || 'https://developer.hypersona.org'
+const base = (process.env.DOCS_BASE || '/').replace(/\/?$/, '/')
+
+export const starlightOptions = {
+  title: 'Hypersona',
+  description: 'A hosted store for your own typed data. Guides for app developers and agent builders.',
+  logo: {
+    light: './src/assets/brand/hypersona-logo-for-light-backgrounds.svg',
+    dark: './src/assets/brand/hypersona-logo-for-dark-backgrounds.svg',
+    alt: 'Hypersona',
+    replacesTitle: true,
+  },
+  favicon: '/favicon.svg',
+  customCss: ['./src/styles/hypersona.css'],
+  components: {
+    Footer: './src/components/Footer.astro',
+  },
+  expressiveCode: {
+    styleOverrides: {
+      borderRadius: '10px',
+      codeFontFamily: "'JetBrains Mono', ui-monospace, monospace",
+      uiFontFamily: "'IBM Plex Sans', sans-serif",
+    },
+  },
+  plugins: [
+    starlightTypeDoc({
+      entryPoints: ['./typedoc/public.ts'],
+      tsconfig: './typedoc/tsconfig.json',
+      output: 'reference/api',
+      sidebar: {
+        label: 'TypeScript API',
+        collapsed: true,
+      },
+      typeDoc: {
+        name: '@hypersona-org/sdk',
+        entryFileName: 'index.md',
+        disableSources: true,
+        excludeExternals: true,
+        readme: 'none',
+      },
+    }),
+  ],
+  // Seven groups, each one level deeper than the one before (docs rewrite, 2 Dec 2026): start, the model, the To-do
+  // app, guides by interface, how the server works inside, reference. Platform pages come last. Pages keep their
+  // addresses where they can; a moved page leaves a redirect below.
+  sidebar: [
+    {
+      label: 'Start',
+      items: [
+        { label: 'Hypersona for developers', link: '/' },
+        { label: 'Quickstart', link: '/start/quickstart/' },
+        { label: 'Try it with an agent', link: '/start/agent/' },
+        { label: 'Set up your app with a prompt', link: '/start/prompt/' },
+      ],
+    },
+    {
+      label: 'Understand Hypersona',
+      items: [
+        { label: 'How Hypersona works', link: '/how-it-works/' },
+        { label: 'Personas', link: '/understand/personas/' },
+        { label: 'Shapes and ShapeHub', link: '/shapes/' },
+        { label: 'Storage', link: '/understand/storage/' },
+        { label: 'Grants and consent', link: '/understand/grants/' },
+        { label: 'Apps and agents', link: '/understand/apps-and-agents/' },
+      ],
+    },
+    {
+      label: 'Build the To-do app',
+      items: [
+        { label: 'Build a to-do app with no backend', link: '/learn/todo-app/' },
+        { label: 'How the To-do app works', link: '/learn/todo-app-code/' },
+      ],
+    },
+    {
+      label: 'Guides',
+      items: [
+        {
+          label: 'TypeScript SDK',
+          items: [
+            { label: 'Connect with Hypersona', link: '/apps/connect/' },
+            { label: 'Read and write typed data', link: '/apps/read-and-write/' },
+            { label: 'React to changes', link: '/apps/notifications/' },
+            { label: 'Let people choose a persona', link: '/apps/choose-a-persona/' },
+          ],
+        },
+        {
+          label: 'Agents and MCP',
+          items: [
+            { label: 'Connect an agent over MCP', link: '/agents/mcp/' },
+            { label: 'When an agent asks for more', link: '/agents/approval-links/' },
+            { label: 'Give your coding agent the Hypersona skill', link: '/agents/skill/' },
+            { label: 'Let an agent write your shapes', link: '/agents/shape-skill/' },
+          ],
+        },
+        {
+          label: 'LWS over HTTP',
+          items: [
+            { label: 'Discover the authorization server', link: '/how-to/discover-the-authorization-server/' },
+            { label: 'Token exchange for LWS storage', link: '/patterns/token-exchange/' },
+          ],
+        },
+        {
+          label: 'ShapeHub',
+          items: [
+            { label: 'Make your first shape package', link: '/shapes/first-package/' },
+            { label: 'Publish a shape package', link: '/shapes/publish/' },
+            { label: 'Publish a new version', link: '/shapes/new-version/' },
+          ],
+        },
+        {
+          label: 'Ship your app',
+          items: [
+            { label: 'Register your app and get it reviewed', link: '/apps/register/' },
+            { label: 'How app review works', link: '/apps/review/' },
+            { label: 'Brand and wording', link: '/apps/brand/' },
+          ],
+        },
+      ],
+    },
+    {
+      label: 'Inside Hypersona',
+      items: [
+        { label: 'A request and a write, step by step', link: '/understand/request-and-write/' },
+        { label: 'One to-do, an app, and an agent', link: '/patterns/worked-example/' },
+        { label: 'Versions', link: '/shapes/versions/' },
+        { label: 'Discovery', link: '/understand/discovery/' },
+        { label: 'Security and privacy', link: '/security/' },
+      ],
+    },
+    {
+      label: 'Reference',
+      items: [
+        { label: 'TypeScript SDK', link: '/reference/typescript-sdk/' },
+        { label: 'LWS paths, verbs, and limits', link: '/reference/lws/' },
+        { label: 'LWS conformance', link: '/reference/lws-conformance/' },
+        { label: 'MCP tools', link: '/reference/mcp/' },
+        { label: 'OAuth endpoints and tokens', link: '/reference/oauth/' },
+        { label: 'Client ID document checks', link: '/reference/client-id-document/' },
+        { label: 'Package terms', link: '/shapes/package-terms/' },
+        { label: 'Errors', link: '/reference/errors/' },
+        { label: 'Limits and quotas', link: '/reference/limits/' },
+        typeDocSidebarGroup,
+      ],
+    },
+    {
+      label: 'Platform',
+      items: [
+        { label: 'Developer preview', link: '/preview/' },
+        { label: 'About the beta', link: '/about-the-beta/' },
+        { label: 'Roadmap', link: '/roadmap/' },
+      ],
+    },
+  ],
+}
+
+export const redirects = {
+  '/explanation/personas': `${base}understand/personas/`,
+  '/explanation/storage': `${base}understand/storage/`,
+  '/explanation/discovery': `${base}understand/discovery/`,
+  '/explanation/grants-and-consent': `${base}understand/grants/`,
+  '/learn/build-a-first-app': `${base}start/quickstart/`,
+  // The local sandbox needed a checkout of the server, which is not public (8 Dec 2026): the Quickstart replaces both.
+  '/how-to/get-a-developer-sandbox': `${base}start/quickstart/`,
+  '/learn/store-your-first-to-dos': `${base}start/quickstart/`,
+  '/learn/connect-an-mcp-agent': `${base}agents/mcp/`,
+  '/learn/complete-a-to-do-from-an-agent': `${base}agents/mcp/`,
+  '/how-to/run-a-local-instance': `${base}start/quickstart/`,
+  '/how-to/create-a-persona': `${base}apps/choose-a-persona/`,
+  '/how-to/point-an-agent-at-mcp': `${base}agents/mcp/`,
+  '/how-to/sign-in-and-find-your-persona': `${base}apps/register/`,
+  '/how-to/import-the-typescript-sdk': `${base}apps/connect/`,
+  '/how-to/write-a-shaped-document': `${base}apps/read-and-write/`,
+  '/patterns/app-reads-and-writes': `${base}apps/connect/`,
+  '/patterns/consent-and-grants': `${base}apps/connect/`,
+  '/patterns/switching-personas': `${base}apps/choose-a-persona/`,
+  '/patterns/agent-connects-over-mcp': `${base}agents/mcp/`,
+  '/brand/connect-button': `${base}apps/brand/`,
+  '/brand/name-and-logo': `${base}apps/brand/`,
+  '/brand/access-and-refusals': `${base}apps/brand/`,
+  '/understand/shapes': `${base}shapes/`,
+  '/offering': base,
+  '/reference/shipped-and-planned': `${base}preview/`,
+  '/understand/permissions': `${base}understand/grants/`,
+}
+
+export default defineConfig({
+  site,
+  base,
+  redirects,
+  integrations: [
+    // Before starlight(), so fenced mermaid blocks are diagrams, not code.
+    mermaid({ autoTheme: true }),
+    starlight(starlightOptions),
+    agentSkill(),
+    // The LWS conformance report of the release's own build, beside its page (conformance.mjs, THU-932).
+    conformanceReport(),
+  ],
+})

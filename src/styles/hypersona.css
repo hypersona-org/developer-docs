@@ -1,0 +1,346 @@
+/*
+ * Hypersona theme for the Starlight site.
+ *
+ * Brand, surface, border, code, radius, and focus values come from
+ * @thundr-be/hypersona-ui (packages/ui/src/styles/tokens.css in
+ * thundr-be/hypersona-design-system). Starlight needs a longer grey scale than
+ * the tokens have, so the text greys between the token values (dark gray-1 to
+ * gray-4, light gray-1 and gray-2, light accent-low, dark code text) are derived:
+ * the same purple hue, lighter or darker, checked for 4.5:1 text contrast. Starlight
+ * names its scale from "white" (strongest text) to "black" (page background) in
+ * both themes, so the light block lists the same roles in reverse.
+ */
+
+@import '@fontsource/chivo/500.css';
+@import '@fontsource/chivo/600.css';
+@import '@fontsource/chivo/700.css';
+@import '@fontsource/ibm-plex-sans/400.css';
+@import '@fontsource/ibm-plex-sans/400-italic.css';
+@import '@fontsource/ibm-plex-sans/500.css';
+@import '@fontsource/ibm-plex-sans/600.css';
+@import '@fontsource/jetbrains-mono/400.css';
+@import '@fontsource/jetbrains-mono/600.css';
+
+:root {
+  --sl-font: 'IBM Plex Sans';
+  --sl-font-mono: 'JetBrains Mono';
+  --hs-font-heading: 'Chivo', var(--sl-font-system);
+
+  /* Brand constants (tokens.css: --color-brand, --color-on-brand, --color-peach) */
+  --hs-brand: #7c5cbf;
+  --hs-brand-hover: #8d6dd0;
+  --hs-on-brand: #fef9f6;
+  --hs-peach: #fdcc92;
+  --hs-ink: #251540;
+  --hs-focus: #9e83c1;
+  --hs-radius-sm: 6px;
+  --hs-radius-md: 10px;
+  --hs-radius-lg: 14px;
+
+  /* Dark theme: tokens.css `.dark` values, with derived greys */
+  --sl-color-white: #fef9f6;
+  --sl-color-gray-1: #f1eaf6;
+  --sl-color-gray-2: #ddd3e8;
+  --sl-color-gray-3: #b5a3cf;
+  --sl-color-gray-4: #8c79aa;
+  --sl-color-gray-5: #2d1e4a;
+  --sl-color-gray-6: #1e1635;
+  --sl-color-black: #13102a;
+
+  --sl-color-accent-low: #251540;
+  --sl-color-accent: #9e83c1;
+  --sl-color-accent-high: #c4aee0;
+
+  --sl-color-bg-nav: #0b0816;
+  --sl-color-bg-sidebar: #0b0816;
+  --sl-color-hairline: #2d1e4a;
+  --sl-color-hairline-light: #2d1e4a;
+  --sl-color-hairline-shade: #0b0816;
+  --sl-color-bg-inline-code: rgba(158, 131, 193, 0.14);
+  --hs-code-text: #d8c8ec;
+  --sl-color-backdrop-overlay: rgba(11, 8, 22, 0.75);
+}
+
+:root[data-theme='light'] {
+  /* Light theme: tokens.css `@theme` values, with derived greys.
+     Links use text-accent; the darker brand purple gives them 7.7:1. */
+  --sl-color-text-accent: #5a3f9a;
+  --sl-color-white: #251540;
+  --sl-color-gray-1: #2f1f4d;
+  --sl-color-gray-2: #3b2a5a;
+  --sl-color-gray-3: #6d5a8a;
+  --sl-color-gray-4: #9e83c1;
+  --sl-color-gray-5: #e8e0f0;
+  --sl-color-gray-6: #f4f0f9;
+  --sl-color-gray-7: #faf7fc;
+  --sl-color-black: #fef9f6;
+
+  --sl-color-accent-low: #ece5f6;
+  --sl-color-accent: #7c5cbf;
+  --sl-color-accent-high: #5a3f9a;
+
+  --sl-color-bg-nav: #fef9f6;
+  --sl-color-bg-sidebar: #faf7fc;
+  --sl-color-hairline: #e8e0f0;
+  --sl-color-hairline-light: #e8e0f0;
+  --sl-color-hairline-shade: #e8e0f0;
+  --sl-color-bg-inline-code: rgba(124, 92, 191, 0.08);
+  --hs-code-text: #6b4d8a;
+  --sl-color-backdrop-overlay: rgba(37, 21, 64, 0.5);
+}
+
+/* Type: Chivo for headings and the page title, as the wordmark and HHeading use. */
+.sl-markdown-content :is(h1, h2, h3, h4, h5, h6),
+h1#_top,
+.hero h1 {
+  font-family: var(--hs-font-heading);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+}
+h1#_top,
+.hero h1 {
+  font-weight: 700;
+}
+
+/* The wordmark replaces the text title. */
+.site-title img {
+  height: 2.75rem;
+  width: auto;
+}
+
+/* Links: brand purple, underline on hover. */
+.sl-markdown-content a:not(:where(.not-content *)) {
+  text-decoration-color: color-mix(in srgb, currentColor 40%, transparent);
+  text-underline-offset: 0.2em;
+}
+.sl-markdown-content a:not(:where(.not-content *)):hover {
+  text-decoration-color: currentColor;
+}
+
+/* The current page in the sidebar is the filled brand action, as in HSidebar. */
+.sidebar-content a[aria-current='page'],
+.sidebar-content a[aria-current='page']:hover,
+.sidebar-content a[aria-current='page']:focus {
+  background-color: var(--hs-brand);
+  color: var(--hs-on-brand);
+  border-radius: var(--hs-radius-sm);
+}
+
+/* Inline code, as HCode inline. */
+.sl-markdown-content :not(pre) > code {
+  color: var(--hs-code-text);
+  border-radius: 4px;
+  padding: 0.1em 0.35em;
+  border: none;
+}
+
+/* Focus ring from the design system. */
+:focus-visible {
+  outline: 2px solid var(--hs-focus);
+  outline-offset: 3px;
+}
+
+/* Buttons on the start page use the brand fill. */
+.sl-link-button.primary {
+  background: var(--hs-brand);
+  border-color: var(--hs-brand);
+  color: var(--hs-on-brand);
+  border-radius: var(--hs-radius-md);
+  font-weight: 600;
+}
+.sl-link-button.primary:hover {
+  background: var(--hs-brand-hover);
+  border-color: var(--hs-brand-hover);
+}
+.sl-link-button.secondary,
+.sl-link-button.minimal {
+  border-radius: var(--hs-radius-md);
+}
+
+/* Mermaid diagrams take the brand palette in both themes. */
+pre.mermaid .node :is(rect, polygon, circle, path),
+pre.mermaid .actor {
+  fill: var(--sl-color-accent-low) !important;
+  stroke: var(--sl-color-accent) !important;
+}
+pre.mermaid :is(.nodeLabel, text.actor, text.actor > tspan, .messageText) {
+  fill: var(--sl-color-white) !important;
+  color: var(--sl-color-white) !important;
+  font-family: var(--sl-font) !important;
+}
+pre.mermaid :is(.flowchart-link, .messageLine0, .messageLine1, .actor-line) {
+  stroke: var(--sl-color-gray-3) !important;
+}
+pre.mermaid :is(.edgeLabel, .edgeLabel rect, .edgeLabel p, .edgeLabel span, .labelBkg) {
+  background-color: var(--sl-color-black) !important;
+  fill: var(--sl-color-black) !important;
+  color: var(--sl-color-gray-2) !important;
+}
+/* A group of nodes (a subgraph) is a quiet panel, not Mermaid's default yellow. */
+pre.mermaid .cluster rect {
+  fill: var(--sl-color-gray-6) !important;
+  stroke: var(--sl-color-hairline) !important;
+}
+pre.mermaid .cluster-label :is(.nodeLabel, span, p) {
+  color: var(--sl-color-gray-2) !important;
+  fill: var(--sl-color-gray-2) !important;
+}
+/* On a phone a wide diagram keeps a readable size and scrolls sideways, instead of shrinking its text. */
+@media (max-width: 50rem) {
+  pre.mermaid {
+    overflow-x: auto;
+  }
+  pre.mermaid > svg {
+    min-width: 34rem;
+  }
+}
+
+/* Brand guideline pages: swatches and example buttons. */
+.hs-swatches {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9.5rem, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+.hs-swatch {
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: var(--hs-radius-lg);
+  overflow: hidden;
+  font-size: var(--sl-text-xs);
+  line-height: 1.4;
+}
+.hs-swatch > span {
+  display: block;
+  height: 3.5rem;
+}
+.hs-swatch > p {
+  margin: 0;
+  padding: 0.5rem 0.625rem;
+}
+.hs-swatch code {
+  font-size: inherit;
+}
+.hs-example {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+  align-items: center;
+  padding: 1.5rem;
+  margin-top: 1rem;
+  border: 1px solid var(--sl-color-hairline);
+  border-radius: var(--hs-radius-lg);
+  background: var(--sl-color-gray-6);
+}
+.hs-example.on-light {
+  background: #fef9f6;
+}
+.hs-example.on-dark {
+  background: #13102a;
+}
+.hs-example.on-colour {
+  background: #6d7f8a;
+}
+.hs-example img {
+  margin: 0;
+}
+
+/* The reference Connect with Hypersona button (see the brand page). */
+.hs-connect {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0 24px;
+  border-radius: 10px;
+  font-family: 'IBM Plex Sans', sans-serif;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  border: 1px solid transparent;
+  color: #fef9f6;
+  background: #7c5cbf;
+  transition: background-color 200ms ease, box-shadow 200ms ease, transform 200ms ease;
+}
+.hs-connect:hover:not(:disabled) {
+  background: #8d6dd0;
+  box-shadow: 0 0 24px rgba(124, 92, 191, 0.35);
+  transform: translateY(-1px);
+}
+.hs-connect.surface {
+  background: #13102a;
+  border-color: #2d1e4a;
+}
+.hs-connect.surface:hover:not(:disabled) {
+  background: #1a1330;
+  box-shadow: none;
+  transform: none;
+}
+.hs-connect img {
+  width: 26px;
+  height: 20px;
+  margin: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hs-connect {
+    transition: none;
+  }
+  .hs-connect:hover {
+    transform: none;
+  }
+}
+
+/* Start page hero: the glyph, never cropped, at a size that leaves the text first. */
+.hero {
+  padding-block: 2.5rem 1rem;
+}
+.hero > img,
+.hero > .hero-html {
+  max-width: 10rem;
+}
+@media (min-width: 50rem) {
+  .hero > img,
+  .hero > .hero-html {
+    max-width: 13rem;
+  }
+}
+.hero .tagline {
+  color: var(--sl-color-gray-2);
+}
+@media (min-width: 50rem) {
+  .hero h1 {
+    font-size: clamp(2.5rem, 4vw, 3.25rem);
+    line-height: 1.1;
+  }
+}
+
+/* Starlight spaces every sibling in content; the grids set their own gaps. */
+.sl-markdown-content :is(.hs-swatches, .hs-example) > * {
+  margin-top: 0;
+}
+.sl-markdown-content .hs-example > img {
+  height: 4rem;
+  width: auto;
+  max-width: 100%;
+}
+
+/* Ink illustrations (Field notes). Each one ships as a light and a dark drawing; the theme picks one. */
+.hs-illustration {
+  margin: 1.5rem auto;
+  max-width: 22rem;
+}
+.hs-illustration.hs-diagram {
+  max-width: 45rem;
+}
+.hs-illustration img {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0;
+}
+:root[data-theme='light'] .hs-illustration .hs-on-dark,
+:root:not([data-theme='light']) .hs-illustration .hs-on-light {
+  display: none;
+}

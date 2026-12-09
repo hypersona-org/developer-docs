@@ -1,0 +1,119 @@
+---
+title: "Connect an agent over MCP"
+description: "Claude, ChatGPT, VS Code, Codex and other agents connect to a person's Hypersona over MCP in a minute, and read and write the same typed documents as apps, limited by the person's grant."
+mode: explanation
+verified:
+  commit: c90692f5fe8b580a115d9036ca3c574c2d29a3bd
+  evidence: "The approval page and the authorize rule were read in code at this commit. The rest ran against 34127fa with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The authorization code flow for the MCP resource was run with the Claude Code client id from a script, not from Claude Code itself. Tool calls were sent over Streamable HTTP. The grant was inserted by hand. The lines on how a first grant is reached were updated for PR #104 and checked against its tests (AuthorizationServerTest), not run against an instance. On 16 Nov 2026 Claude, connected to the staging service through a connector, ran the tools browse (twice), types, and shapes. browse and types answered from one persona's storage, and shapes answered with the shape list. On 17 Nov 2026, between 07:28 and 07:33 UTC, ChatGPT connected to the staging service on release 3.0.0: it signed in, the person approved on the consent screen and answered two approval requests, and the server log showed no error. Claude Code on its own was not connected. The lines on hosted clients and on discovery were updated on 19 Nov 2026 against 24c8deb: against the staging service a POST to /mcp with no credential answered 401 with resource_metadata in WWW-Authenticate, and Claude, connected through a connector, called whoami and got its persona. A client connected with nothing chosen reconnects without the consent screen until it is turned off: ran in PersonaChoiceFlowTest at 7efc6c6. The list of agents that can connect was checked on 23 Nov 2026 (THU-651): each host's client metadata document was fetched and read, the address each host sends was read in its own source (Codex, Zed, goose, opencode) or published document (VS Code), and the sign-in of each new host was run with those documents in LoopbackContinueTest. VS Code, Codex, Zed, goose and opencode themselves were not connected. Cursor was added on 8 Dec 2026: its document was fetched and read, its redirects and the static CLIENT_ID setting were read in Cursor's MCP documentation, and its sign-in ran in LoopbackContinueTest; Cursor itself was not connected. What a new agent starts with (THU-742) was read in code and ran in ConsentFlowTest and the web app's consent tests on 26 Nov 2026, not against staging."
+---
+
+Give an agent the person's data, not a copy of it. Claude, ChatGPT, VS Code, Codex and the other [agents listed below](#agents-that-can-connect) connect to `{base}/mcp` with no registration, act as one persona, and read and write the same documents the person's apps use, through eighteen tools. Every call is limited by the grant the person approved. `{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the developer preview.
+
+<figure class="hs-illustration">
+  <img class="hs-on-light" src="../../illustrations/agent-light.png" width="336" height="240" alt="A small agent holds out one to-do document and asks may I? A person with a cup looks at it.">
+  <img class="hs-on-dark" src="../../illustrations/agent-dark.png" width="336" height="240" alt="A small agent holds out one to-do document and asks may I? A person with a cup looks at it.">
+</figure>
+
+## Connect your agent
+
+Add Hypersona as an MCP server at `{base}/mcp`. The person signs in, picks a persona, and approves on the consent screen.
+
+The agents below are reviewed by Hypersona and listed under Agents on [ShapeHub](https://shapehub.org/apps), each with a page that shows this address to copy.
+
+- **Claude** (claude.ai, the desktop app and the phone app): open [Hypersona in the Claude directory](https://claude.ai/directory/hypersona) and choose Connect. Or add it yourself: Settings, Connectors, Add custom connector, name `Hypersona`, URL `{base}/mcp`, then Connect.
+- **Claude Code**:
+
+  ```shell
+  claude mcp add --transport http hypersona {base}/mcp
+  ```
+
+  Then run `/mcp` in Claude Code and choose Authenticate. The same as a project file, `.mcp.json`:
+
+  ```json
+  { "mcpServers": { "hypersona": { "type": "http", "url": "{base}/mcp" } } }
+  ```
+
+- **ChatGPT**: Settings, Apps and Connectors, Create, with developer mode on. Name `Hypersona`, MCP server URL `{base}/mcp`, authentication OAuth.
+- **VS Code** (GitHub Copilot and other agents in VS Code): run MCP: Add Server, choose HTTP, and enter `{base}/mcp`. The same as a workspace file, `.vscode/mcp.json`:
+
+  ```json
+  { "servers": { "hypersona": { "type": "http", "url": "{base}/mcp" } } }
+  ```
+
+- **Zed**: Settings, AI, MCP Servers, Add Server, Add Remote Server, with URL `{base}/mcp` and no `Authorization` header. Zed then asks you to sign in.
+- **Cursor** (Grok Build): add the server to `.cursor/mcp.json` or `~/.cursor/mcp.json` with Cursor's own client ID, because Cursor otherwise tries to register itself, which Hypersona does not offer:
+
+  ```json
+  { "mcpServers": { "hypersona": { "url": "{base}/mcp", "auth": { "CLIENT_ID": "https://cursor.com/oauth/mcp-client.json" } } } }
+  ```
+
+- **Codex, goose and opencode**: add `{base}/mcp` as a remote (Streamable HTTP) MCP server with OAuth, the way each one documents. Each opens the browser to sign in.
+
+## Agents that can connect
+
+An agent connects with no registration when Hypersona lists the address of its client metadata document. Hypersona adds a host only after reading the document it publishes.
+
+| Agent | Client metadata document |
+| --- | --- |
+| Claude (claude.ai and the desktop app) | `https://claude.ai/oauth/mcp-oauth-client-metadata` |
+| Claude Code | `https://claude.ai/oauth/claude-code-client-metadata` |
+| ChatGPT | `https://chatgpt.com/oauth/client.json` |
+| Codex | `https://chatgpt.com/oauth/codex/client.json` |
+| VS Code | `https://vscode.dev/oauth/client-metadata.json` |
+| Zed | `https://zed.dev/oauth/client-metadata.json` |
+| goose | `https://goose-docs.ai/oauth/client-metadata.json` |
+| opencode | `https://opencode.ai/oauth/opencode/client.json` |
+| Cursor (Grok Build) | `https://cursor.com/oauth/mcp-client.json` |
+
+An agent on the person's own computer, such as Claude Code, VS Code, Zed or Cursor, always shows the Continue page, even when it connected before: any program on that computer could ask in its name.
+
+Any other agent gets `401` `invalid_client` with the sentence "Hypersona does not know this app yet, so it cannot connect. Use an agent Hypersona lists, or ask the app developer to register it." A person who opens the sign-in link in a browser sees a page that says the agent cannot connect yet and that nothing was shared. Gemini CLI registers itself with Dynamic Client Registration, which Hypersona does not offer, so it cannot connect yet. A developer can [register their own app](../../reference/oauth/#your-own-app).
+
+```mermaid
+sequenceDiagram
+  actor Person
+  participant Agent as MCP client
+  participant AS as Hypersona authorization server
+  participant MCP as /mcp
+  participant Store as Persona storage
+  Agent->>AS: /oauth/authorize (PKCE S256, resource = /mcp)
+  AS-->>Agent: Code
+  Agent->>AS: /oauth/token
+  AS-->>Agent: Access token (sub = persona)
+  Agent->>MCP: initialize, then tools
+  MCP->>Store: Same documents as LWS
+  Store-->>Agent: Result, or a denial
+```
+
+## How the connection works
+
+The flow is the authorization code flow with PKCE (Proof Key for Code Exchange), with `resource` set to `{base}/mcp`. The access token's audience is `{base}/mcp` and its subject is the persona. A token issued for storage is not accepted on `/mcp`, and a token issued for `/mcp` is not accepted on storage.
+
+The [listed agents](#agents-that-can-connect) are pre-trusted: each is identified by its own client metadata document, and none needs registering.
+
+## What a new agent starts with
+
+The consent screen lists what the agent may do, and the person can switch each line on or off before connecting. Most agents, Claude and Claude Code among them, name no kinds when they connect. For a listed agent, or one Hypersona reviewed, every kind the persona holds starts switched on for seeing only, so the agent can read from its first call. Adding, changing and deleting still need the person's OK, through an [approval link](../approval-links/). An agent Hypersona has not reviewed starts with every kind off.
+
+A sensitive kind, such as memories, always starts off and is marked Sensitive, also when the agent asked for it. Allowing it is the person's own choice. An agent that names kinds when it connects starts with those switched on, except a sensitive one, and connects even when the person switches some off.
+
+## The tools read and write the persona's documents
+
+There are eighteen tools. An agent usually starts with `whoami`, which returns the persona's id, name, and description. `shapes` and `get_shape` describe the kinds of document. `types` and `find` say what is in the store. `browse`, `read`, `read_many`, and `read_metadata` read it. `create_resource`, `create_container`, `replace_resource`, `update_facts`, `set_metadata`, `set_home`, and `delete_resource` change it. `check_package` and `publish_package` check and publish a new kind, after the person approves.
+
+A write that declares a shape is checked against it. A refused write is a tool error that carries the violations. [MCP tools](../../reference/mcp/) lists every tool and its arguments.
+
+## The grant decides what a tool returns
+
+With a grant that names the to-do type for read and create:
+
+- `find` and `read` return the to-dos.
+- `browse` lists only the documents the grant covers.
+- `read` on a document of another type is a tool error: "Open this link to let `<agent>` see this data in `<persona>`.", followed by an approval address.
+- `update_facts` is a tool error: "Open this link to let `<agent>` change this data in `<persona>`.", followed by an approval address. The verb follows what the agent asked to do: see, add, change or delete.
+
+The person opens the link, approves or refuses, and the agent's next call with the same token sees the result. [When an agent asks for more](../approval-links/) has the details.
+
+## The agent hears about changes
+
+A committed write, from an app or an agent, sends `notifications/resources/updated` to the agent's open listen stream for that persona: the parent container for a create, the document for a replace, both for a delete. The agent hears only about resources its credential may read. Apps get the same changes as [notifications](../../apps/notifications/).

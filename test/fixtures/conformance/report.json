@@ -1,0 +1,12 @@
+{
+  "run": { "runId": "fixture", "startedAt": "2026-12-06T21:00:31.820Z", "tests": 4, "passed": 2, "failed": 0, "cantTell": 0, "inapplicable": 2, "mustFailures": 0, "advisoryFailures": 0, "mustInapplicable": 1, "conformant": true },
+  "levels": [ { "level": "MUST", "total": 3, "covered": 3, "failed": 0 }, { "level": "SHOULD", "total": 1, "covered": 1, "failed": 0 } ],
+  "leftOut": [],
+  "requirements": [],
+  "tests": [
+    { "id": "core/containers#a", "level": "MUST", "outcome": "passed" },
+    { "id": "core/discovery#b", "level": "MUST", "outcome": "passed" },
+    { "id": "core/moving#c", "level": "MUST", "outcome": "inapplicable" },
+    { "id": "future/module#d", "level": "SHOULD", "outcome": "inapplicable" }
+  ]
+}

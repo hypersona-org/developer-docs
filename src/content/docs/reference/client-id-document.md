@@ -1,0 +1,109 @@
+---
+title: "Client ID document checks"
+description: "The twelve checks Hypersona runs on an app's client ID document, what each one needs, and how to fix it."
+mode: reference
+verified:
+  commit: c1dc9a1a1026549877f74f3f6a724954d2a4053d
+  evidence: "Every check, its order and its message were read in code (ClientMetadataDocument, RemoteClientMetadata, DeveloperClients) and run in DocumentChecksTest, RemoteClientMetadataTest and DeveloperClientLinksTest (THU-585), not run against an instance."
+---
+
+Your app's client ID is the address of its client ID document, a small JSON file that describes the app. Hypersona checks that document in twelve steps. The first ten must pass to register the app. All twelve must pass to ask for review.
+
+`GET {base}/api/admin/developer/clients/checks?clientId=...` runs every check now, for one of your own apps, and answers with each result. A check that could not run because an earlier one failed says so. Each result has `id`, `group`, `key` (the field of the document it reads, if any), `passed`, `detail` and `help`, a link to its section below.
+
+If Hypersona hosts the document for you, the address, reading and contents checks pass by construction. You still add the two review links.
+
+A good document looks like this:
+
+```json
+{
+  "client_id": "https://app.example/client.json",
+  "client_name": "Weekly Plate",
+  "redirect_uris": ["https://app.example/callback"],
+  "token_endpoint_auth_method": "none",
+  "tos_uri": "https://app.example/terms",
+  "policy_uri": "https://app.example/privacy",
+  "logo_uri": "https://app.example/logo.png"
+}
+```
+
+## Address
+
+### `address-https`
+
+The address starts with `https://`, names a host, and that host resolves to a public address. Hypersona does not fetch from private, local or reserved addresses.
+
+### `address-plain`
+
+The address has no user name, no query (the part after `?`) and no fragment (the part after `#`).
+
+### `address-path`
+
+The address points at the file itself, such as `/client.json`, not at a folder ending in `/`.
+
+## Reading
+
+### `reading-answers`
+
+A `GET` of the address answers `200 OK` within 5 seconds. Hypersona does not follow redirects, so publish the document at the exact address you registered.
+
+### `reading-size`
+
+The document is at most 5 KB.
+
+### `reading-json`
+
+The document is one JSON object.
+
+## Contents
+
+### `contents-client-id`
+
+`client_id` is the exact address of the document, character for character.
+
+### `contents-name`
+
+`client_name` is set and at most 200 characters. People see it on the consent screen.
+
+### `contents-redirect-uris`
+
+`redirect_uris` lists at least one address. Each one uses `https` on a public host, or `http` on `localhost` or `127.0.0.1` for an app on the person's own machine. No address has a user name or a fragment.
+
+### `contents-public-client`
+
+`token_endpoint_auth_method` is `none`. Hypersona only accepts apps that sign in without a client secret, with PKCE.
+
+## Review
+
+These two are optional to register and required to ask for review.
+
+### `review-tos`
+
+`tos_uri` is the address of your terms of service. It uses `https` on a public host, is at most 500 characters, and the page answers a `GET` with a 2xx or 3xx status.
+
+### `review-policy`
+
+`policy_uri` is the address of your privacy policy, with the same rules as `tos_uri`.
+
+## Logo
+
+`logo_uri` is optional and is not one of the twelve checks. When it is an `https` address on a public host and Hypersona has reviewed your app, Hypersona shows that picture for your app on the consent screen, in Apps & agents and on ShapeHub. Without it, or when the picture is refused, people see Hypersona's own tile for the app.
+
+- Hypersona fetches the picture itself and serves it from `{base}/client-logo?client_id=...`. People's browsers never load it from your host.
+- It is fetched like the document: no redirects, 5 seconds, from a public address only.
+- PNG, JPEG, GIF or WebP, or an SVG with no script, event handler, embedded document or entity. The type is read from the file, not from your `Content-Type`.
+- At most 256 KB. A square picture of at least 192 by 192 pixels shows best.
+- Hypersona keeps a copy for up to 6 hours, and tries a refused or missing picture again after 10 minutes.
+
+### When Hypersona hosts your document
+
+Upload the logo on your app's page in the developer section instead. Hypersona checks the picture as you upload it, with the same rules, and it must be square and at least 192 by 192 pixels. A reviewer then checks it: a logo uploaded before review is checked with your app, and a new logo on a reviewed app shows once a reviewer approved it. Until then people keep seeing your current logo, or the tile. Once it shows, your document names it as `logo_uri`.
+
+The page sends the picture as the body of `PUT {base}/api/admin/developer/clients/logo?clientId=...`. A picture the checks refuse answers `422` with `reason`: `too_large`, `not_a_picture`, `svg_not_plain`, `too_small`, `not_square` or `empty`. `DELETE` on the same address removes the logo.
+
+## When a check fails
+
+- Registering an app whose document fails one of the first ten checks answers `400`. `detail` names the first failure, and `checks` lists every result.
+- `POST {base}/api/admin/developer/clients/review-requests` for an app with a failing check answers `409`, with `checks`.
+- For a hosted app, set the links with `POST {base}/api/admin/developer/clients/links` and a body `{"clientId": "...", "tosUri": "...", "policyUri": "..."}`. An empty value removes a link. An app with its own document sets `tos_uri` and `policy_uri` there.
+- Changing a link of a reviewed hosted app sends it back to review.

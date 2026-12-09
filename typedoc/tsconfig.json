@@ -1,0 +1,9 @@
+{
+  "extends": "../../packages/sdk/tsconfig.build.json",
+  "compilerOptions": {
+    "rootDir": "../..",
+    "outDir": "../.astro/typedoc-out",
+    "typeRoots": ["../../packages/sdk/node_modules/@types"]
+  },
+  "include": ["./public.ts", "../../packages/sdk/src/**/*.ts"]
+}

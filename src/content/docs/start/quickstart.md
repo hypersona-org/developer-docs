@@ -1,0 +1,83 @@
+---
+title: "Quickstart"
+description: "Run a to-do app that keeps its list in your own Hypersona, with no backend: register it, start it, connect it, and see the three SDK calls that do the work."
+mode: tutorial
+verified:
+  commit: 2dd21956558d354ed3f7fb4f2771962a494340b1
+  evidence: "Ran on 2 Dec 2026 in a cloud session: git clone of hypersona-org/todo-demo at a7fabe0 (SDK 0.3.0), npm install, npm run dev. Picking a developer name, registering the app, the consent screen text, connecting and adding a to-do ran in Chromium against a local dev server at this commit standing in for app.hypersona.org. The code excerpts are copied from src/main.ts at a7fabe0, shortened where marked."
+---
+
+In about ten minutes you will have a to-do app running on your computer that stores its list in your own Hypersona, not in a database of yours. It is the open-source [To-do app](https://github.com/hypersona-org/todo-demo): about 100 lines of TypeScript, with no server.
+
+You need an account on `https://app.hypersona.org` (signing in at `https://app.hypersona.org/sign-in` makes one), Node 22.12 or later, and git. Use made-up to-dos.
+
+## 1. Register the app
+
+Hypersona shows every app by name on its consent screen, so an app is registered before anyone connects it. Yours works for your own account at once.
+
+1. Open `https://app.hypersona.org/admin/developer`. The first time, type a developer name, such as `ada`, and choose **Use ada**. It names your apps and cannot change.
+2. Choose **Register an app**, then **Hypersona hosts the client ID document**.
+3. Fill in **Name** `To-dos`, **App link name** `todos` and **Redirect URI 1** `http://localhost:5173/`, then choose **Register app**.
+
+The app's page shows its client ID, an address: `https://app.hypersona.org/clients/<developer name>/todos`.
+
+## 2. Start it
+
+```shell
+git clone https://github.com/hypersona-org/todo-demo
+cd todo-demo
+npm install
+echo "VITE_CLIENT_ID=https://app.hypersona.org/clients/<developer name>/todos" > .env
+npm run dev
+```
+
+Replace `<developer name>` with yours. Before Vite starts, the SDK writes the types for the shared `todo` shape:
+
+```text
+Wrote src/todo.ts from https://app.hypersona.org/shapes/todo/1.4.0
+```
+
+## 3. Connect and add a to-do
+
+Open `http://localhost:5173/` and press **Connect with Hypersona**. After you sign in, Hypersona asks "Let To-dos use your to-dos?", with the reason the app gives and a switch for what it asks: see, add, change and delete to-dos. Press **Connect to Personal**.
+
+Back in the app, type "Water the plants" and press **Add**. A moment later the footer says **All stored**. The to-do is in your persona: reload the page and it is still there.
+
+## The code that did it
+
+It is all in `src/main.ts`, in three SDK calls. The session names the app and asks for one kind of data:
+
+```ts
+const session = new OAuthSession({
+  issuer: BASE,
+  clientId: CLIENT_ID,
+  redirectUri: new URL(import.meta.env.BASE_URL, location.origin).href,
+  store: localStorage,
+  access: {
+    datatypes: [todoShape.iri, ...EARLIER],
+    actions: ['read', 'create', 'modify', 'delete'],
+    purpose: 'Keep your to-dos in your own Hypersona',
+  },
+})
+```
+
+The **Connect with Hypersona** button takes that session. Once the person is back, the app keeps a synced copy of their to-dos on the device:
+
+```ts
+const todos = openSync(client, todoShape, {
+  container: 'To-dos',
+  folders: true, // and the lists inside it
+  alsoReads: EARLIER,
+  onAuthRequired: () => { $('#welcome').hidden = false; connect.session = session },
+})
+```
+
+Adding a to-do is one call. It shows at once, and the SDK stores it in the background:
+
+```ts
+todos.insert({ name, actionStatus: 'PotentialActionStatus', dateCreated: new Date().toISOString() })
+```
+
+The app holds no schema and no validator: the `todo` shape on ShapeHub says what a to-do is, and Hypersona checks every write against it. [How the To-do app works](../../learn/todo-app-code/) explains each call.
+
+Next, [Build a to-do app with no backend](../../learn/todo-app/) takes the same app offline, into Folio Tasks and Claude, and adds a field in four lines. To see Hypersona from an AI agent first, with no code, [try it with an agent](../agent/).

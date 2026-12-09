@@ -1,0 +1,221 @@
+import assert from 'node:assert/strict'
+import { test } from 'node:test'
+import config, { redirects, starlightOptions } from '../astro.config.mjs'
+import { collections } from '../src/content.config.ts'
+import { createClient, compileValidator, generateShapeModule, parseArgs, run, todoShape } from '../typedoc/public.ts'
+import { defineCollection } from './astro-content-stub.mjs'
+import { resolve } from './loader.mjs'
+import { releaseLine } from '../src/release.mjs'
+import { agentSkill } from '../skill.mjs'
+import { assertNoSecrets, publishReport, readConformance } from '../conformance.mjs'
+
+test('stubs the Astro content module and forwards every other specifier', async () => {
+  const stub = await resolve('astro:content', {}, () => {
+    throw new Error('astro:content should not be forwarded')
+  })
+  assert.equal(stub.shortCircuit, true)
+  const forwarded = await resolve('./astro.config.mjs', {}, () => ({
+    url: 'file:///forwarded',
+    shortCircuit: true,
+  }))
+  assert.equal(forwarded.url, 'file:///forwarded')
+  assert.deepEqual(defineCollection({ loader: 'docs' }), { loader: 'docs' })
+})
+
+test('publishes the developer site', () => {
+  assert.equal(config.site, 'https://developer.hypersona.org')
+  assert.equal(config.base, '/')
+  assert.deepEqual(config.integrations.map(integration => integration.name), ['astro-mermaid', '@astrojs/starlight', 'hypersona-agent-skill', 'hypersona-conformance-report'])
+  assert.equal(starlightOptions.title, 'Hypersona')
+  assert.deepEqual(starlightOptions.sidebar.map(entry => entry.label), [
+    'Start',
+    'Understand Hypersona',
+    'Build the To-do app',
+    'Guides',
+    'Inside Hypersona',
+    'Reference',
+    'Platform',
+  ])
+  assert.equal(redirects['/explanation/personas'], '/understand/personas/')
+  assert.equal(redirects['/explanation/grants-and-consent'], '/understand/grants/')
+  assert.equal(redirects['/learn/build-a-first-app'], '/start/quickstart/')
+  assert.equal(redirects['/how-to/get-a-developer-sandbox'], '/start/quickstart/')
+  assert.equal(redirects['/learn/store-your-first-to-dos'], '/start/quickstart/')
+  assert.equal(redirects['/patterns/agent-connects-over-mcp'], '/agents/mcp/')
+  assert.equal(redirects['/brand/connect-button'], '/apps/brand/')
+  assert.equal(redirects['/understand/shapes'], '/shapes/')
+  assert.equal(redirects['/patterns/switching-personas'], '/apps/choose-a-persona/')
+  assert.equal(redirects['/how-to/run-a-local-instance'], '/start/quickstart/')
+  assert.equal(redirects['/offering'], '/')
+  assert.equal(redirects['/reference/shipped-and-planned'], '/preview/')
+  assert.equal(redirects['/understand/permissions'], '/understand/grants/')
+})
+
+test('re-exports the public SDK surface TypeDoc reads', () => {
+  assert.equal(typeof createClient, 'function')
+  assert.equal(typeof compileValidator, 'function')
+  assert.equal(typeof generateShapeModule, 'function')
+  assert.equal(typeof parseArgs, 'function')
+  assert.equal(typeof run, 'function')
+  assert.equal(typeof todoShape, 'object')
+})
+
+test('accepts editorial frontmatter and rejects an unknown mode', () => {
+  const collection = collections.docs as {
+    schema: (context: { image: () => unknown }) => {
+      parse: (value: unknown) => { mode?: string, published?: boolean }
+    }
+  }
+  const schema = collection.schema({ image: () => ({}) })
+  const parsed = schema.parse({
+    title: 'Personas',
+    mode: 'explanation',
+    status: 'draft',
+    published: false,
+    verified: { commit: 'e04ce6d0b268fb63e33c6a06b601164a61120d96', evidence: 'Read in source.' },
+  })
+  assert.equal(parsed.mode, 'explanation')
+  assert.equal(parsed.published, false)
+  assert.throws(() => schema.parse({ title: 'Personas', mode: 'overview' }))
+  assert.throws(() => schema.parse({ title: 'Personas', verified: {} }))
+})
+
+test('links between pages are relative, so the site works under any base', async () => {
+  const { readdir, readFile } = await import('node:fs/promises')
+  const root = new URL('../src/content/docs/', import.meta.url)
+  const files = (await readdir(root, { recursive: true })).filter(file => /\.mdx?$/.test(file) && !file.startsWith('reference/api'))
+  const absolute = /\]\(\/(?!\/)|(?:src|href)="\/(?!\/)|^\s+link: \//m
+  const offenders = []
+  for (const file of files) {
+    if (absolute.test(await readFile(new URL(file, root), 'utf8'))) offenders.push(file)
+  }
+  assert.deepEqual(offenders, [])
+})
+
+test('every page names the release it documents', () => {
+  assert.equal(starlightOptions.components.Footer, './src/components/Footer.astro')
+  assert.equal(releaseLine('4.1.0'), 'These pages document Hypersona 4.1.0.')
+  assert.equal(releaseLine('v4.1.0'), 'These pages document Hypersona 4.1.0.')
+  assert.equal(releaseLine(undefined), 'These pages document unreleased code on main.')
+  assert.equal(releaseLine('main'), 'These pages document unreleased code on main.')
+})
+
+test('copies the agent skill from the SDK package into the built site', async () => {
+  const { mkdtemp, readFile, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const { pathToFileURL } = await import('node:url')
+  const out = await mkdtemp(join(tmpdir(), 'docs-dist-'))
+  try {
+    await agentSkill().hooks['astro:build:done']({ dir: pathToFileURL(`${out}/`) })
+    const shipped = await readFile(new URL('../../packages/sdk/skills/hypersona/SKILL.md', import.meta.url), 'utf8')
+    assert.equal(await readFile(join(out, 'skill', 'SKILL.md'), 'utf8'), shipped)
+    assert.ok((await readFile(join(out, 'skill', 'examples', 'connect.html'), 'utf8')).length > 0)
+    const shapes = await readFile(new URL('../../packages/sdk/skills/hypersona-shapes/SKILL.md', import.meta.url), 'utf8')
+    assert.equal(await readFile(join(out, 'skills', 'hypersona-shapes', 'SKILL.md'), 'utf8'), shapes)
+    assert.equal(await readFile(join(out, 'skills', 'hypersona', 'SKILL.md'), 'utf8'), shipped)
+    // npx skills add reads the discovery index and checks each archive against its digest.
+    const { createHash } = await import('node:crypto')
+    const { gunzipSync } = await import('node:zlib')
+    const index = JSON.parse(await readFile(join(out, '.well-known', 'agent-skills', 'index.json'), 'utf8'))
+    assert.equal(index.$schema, 'https://schemas.agentskills.io/discovery/0.2.0/schema.json')
+    assert.deepEqual(index.skills.map((skill: { name: string }) => skill.name), ['hypersona', 'hypersona-shapes'])
+    for (const skill of index.skills) {
+      assert.equal(skill.type, 'archive')
+      const archive = await readFile(join(out, '.well-known', 'agent-skills', skill.url))
+      assert.equal(skill.digest, `sha256:${createHash('sha256').update(archive).digest('hex')}`)
+      const tar = gunzipSync(archive)
+      assert.equal(tar.subarray(0, 8).toString(), 'SKILL.md')
+    }
+    const again = await mkdtemp(join(tmpdir(), 'docs-dist-'))
+    await agentSkill().hooks['astro:build:done']({ dir: pathToFileURL(`${again}/`) })
+    assert.equal(await readFile(join(again, '.well-known', 'agent-skills', 'index.json'), 'utf8'), await readFile(join(out, '.well-known', 'agent-skills', 'index.json'), 'utf8'))
+    await rm(again, { recursive: true, force: true })
+  } finally {
+    await rm(out, { recursive: true, force: true })
+  }
+})
+
+test('pages name the service, the docs and the legal pages of the environment that serves them', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const template = await readFile(new URL('../container/default.conf.template', import.meta.url), 'utf8')
+  const swaps = [...template.matchAll(/^\s*sub_filter '([^']+)' '([^']+)';$/gm)].map(([, from, to]) => [from, to])
+  assert.deepEqual(swaps, [
+    ['https://app.hypersona.org', '${HYPERSONA_APP_URL}'],
+    // Problem types are names, the same in every environment: kept as they are, ahead of the docs address swap.
+    ['https://developer.hypersona.org/reference/errors/#', 'https://developer.hypersona.org/reference/errors/#'],
+    ['https://developer.hypersona.org', '${HYPERSONA_DOCS_URL}'],
+    ['https://hypersona.org/legal/', '${HYPERSONA_SITE_URL}/legal/'],
+  ])
+  // Names such as the JSON-LD context and the shipped shapes are the same in every environment, so the website's
+  // address is swapped only in front of /legal/.
+  assert.ok(!swaps.some(([from]) => from === 'https://hypersona.org' || from === 'https://hypersona.org/'))
+  const required = await readFile(new URL('../container/10-require-addresses.sh', import.meta.url), 'utf8')
+  assert.match(required, /for name in HYPERSONA_APP_URL HYPERSONA_DOCS_URL HYPERSONA_SITE_URL; do/)
+})
+
+test('reads the LWS conformance report the build carries, and builds without one', async () => {
+  const { fileURLToPath } = await import('node:url')
+  const { mkdtemp, rm } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const report = await readConformance(fileURLToPath(new URL('./fixtures/conformance/', import.meta.url)))
+  assert.ok(report)
+  assert.equal(report.conformant, true)
+  assert.equal(report.commit, 'd31ed955a0c114be10c11e6dde8fed888f7d93a1')
+  assert.deepEqual([report.tests, report.passed, report.failed, report.cantTell, report.inapplicable], [4, 2, 0, 0, 2])
+  assert.deepEqual(report.levels.map((level: { level: string }) => level.level), ['MUST', 'SHOULD'])
+  // Modules in reading order, discovery before containers; a module the page does not know keeps its id, last.
+  assert.deepEqual(report.areas.map((area: { label: string }) => area.label), [
+    'Discovery and the storage description',
+    'Containers',
+    'Moving resources',
+    'future/module',
+  ])
+  assert.equal(report.areas[2].inapplicable, 1)
+  const empty = await mkdtemp(join(tmpdir(), 'docs-conformance-'))
+  try {
+    assert.equal(await readConformance(empty), undefined)
+  } finally {
+    await rm(empty, { recursive: true, force: true })
+  }
+})
+
+test('publishes the report files beside the page and never one that holds a token', async () => {
+  const { fileURLToPath } = await import('node:url')
+  const { mkdtemp, readdir, rm, writeFile } = await import('node:fs/promises')
+  const { tmpdir } = await import('node:os')
+  const { join } = await import('node:path')
+  const out = await mkdtemp(join(tmpdir(), 'docs-dist-'))
+  try {
+    const copied = await publishReport(fileURLToPath(new URL('./fixtures/conformance/', import.meta.url)), join(out, 'reference', 'lws-conformance'))
+    assert.deepEqual(copied, ['report.html', 'report.json', 'earl.ttl'])
+    assert.deepEqual((await readdir(join(out, 'reference', 'lws-conformance'))).sort(), ['earl.ttl', 'report.html', 'report.json'])
+    assert.deepEqual(await publishReport(join(out, 'nothing-here'), join(out, 'none')), [])
+    const leaky = join(out, 'leaky')
+    await (await import('node:fs/promises')).mkdir(leaky)
+    await writeFile(join(leaky, 'report.html'), 'Authorization: Bearer eyJhbGciOiJFUzI1NiJ9.eyJzdWIiOiJ4eXp6eSJ9.c2ln')
+    await assert.rejects(publishReport(leaky, join(out, 'leaked')), /token or a key/)
+    assert.throws(() => assertNoSecrets('report.json', 'key hs_0123456789abcdefABCDEF'), /token or a key/)
+    assert.doesNotThrow(() => assertNoSecrets('report.html', '"publicKeyJwk":{"kty":"EC"} hs_... Bearer realm'))
+  } finally {
+    await rm(out, { recursive: true, force: true })
+  }
+})
+
+test('the setup prompt links only to pages and files this site serves, and its page shows the same file', async () => {
+  const { readFile, access } = await import('node:fs/promises')
+  const prompt = await readFile(new URL('../public/prompts/setup.md', import.meta.url), 'utf8')
+  const links = [...prompt.matchAll(/https:\/\/developer\.hypersona\.org(\/[^\s)`]*)/g)].map(match => match[1].replace(/\.$/, ''))
+  assert.ok(links.length > 0)
+  for (const path of links) {
+    if (path === '/skill/SKILL.md') await access(new URL('../../packages/sdk/skills/hypersona/SKILL.md', import.meta.url))
+    else if (path.startsWith('/skills/')) await access(new URL(`../../packages/sdk${path}`, import.meta.url))
+    else if (path === '/prompts/setup.md') continue
+    else await access(new URL(`../src/content/docs${path.replace(/\/$/, '')}.md`, import.meta.url))
+  }
+  const page = await readFile(new URL('../src/content/docs/start/prompt.mdx', import.meta.url), 'utf8')
+  assert.match(page, /import setup from '\.\.\/\.\.\/\.\.\/\.\.\/public\/prompts\/setup\.md\?raw'/)
+  assert.match(page, /<Code code=\{setup\}/)
+  assert.match(page, /read https:\/\/developer\.hypersona\.org\/prompts\/setup\.md and follow it/)
+})

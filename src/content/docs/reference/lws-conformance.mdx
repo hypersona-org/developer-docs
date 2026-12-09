@@ -1,0 +1,67 @@
+---
+title: "LWS conformance"
+description: "How Hypersona's storage does on the W3C Linked Web Storage test suite Touchstone, what it tests and what it does not, and the full report of this release."
+mode: reference
+verified:
+  commit: d31ed955a0c114be10c11e6dde8fed888f7d93a1
+  evidence: "The results below are generated from the Touchstone report of the build these pages ship with (docs/conformance.mjs). The feature table and the list of untested features were checked on 7 Dec 2026 against a local run of Touchstone at ea4026c (the LWS drafts of 30 Nov 2026) on a harness build of this branch, the same way the CI cell runs it, with a page size of 2 as the cell now uses: 130 passed, 0 failed, 0 cantTell, 131 inapplicable. Each inapplicable test's reason was read in the report and checked against the LWS and OAuth reference pages, the engineering server reference and the LWS drafts at w3c/lws-protocol c301ba4. Not run against staging or production."
+---
+
+import ConformanceResults from '../../../components/ConformanceResults.astro'
+
+[Touchstone](https://github.com/ebremer/touchstone), an independent test suite for the W3C Linked Web Storage (LWS) drafts, runs against Hypersona's storage on every change to the main branch. A release ships only when no MUST test that ran has failed. The suite does not run every test here: about half do not apply, because Hypersona does not offer that feature or because the test run cannot set up what the test needs. This page says which, so the results are not read as more than they are.
+
+The server follows the LWS core editor's draft of 23 November 2026, and Touchstone tests the drafts of 30 November 2026. [LWS paths, verbs, and limits](../lws/) lists what each address and method does.
+
+## Results of this release
+
+<ConformanceResults />
+
+## How to read the results
+
+- **Passed** and **Failed** are tests that ran. Only a MUST test decides conformance: a failed SHOULD or MAY test is advice.
+- **Undecided** is a test whose outcome the suite could not tell (Touchstone calls it `cantTell`). A MUST test that ends undecided counts as a failure.
+- **Did not apply** is a test that did not run. It is neither a pass nor a failure. The tables below say why each group did not run.
+- The suite runs against a test copy of the server inside CI, with a fresh database. The report names that copy's own address and throwaway persona ids, not the hosted service.
+
+## Feature support
+
+| Feature | Support | Tested by the suite |
+| --- | --- | --- |
+| Discovery and the storage description | Supported | Yes |
+| Data resources: create, read, byte ranges, replace, JSON Patch, delete | Supported | Yes |
+| Containers | Supported. Listings come as JSON-LD in the LWS profile only, and a container must be empty before you delete it. | Yes |
+| Conditional requests | Supported, with entity tags and with dates | Yes |
+| Linksets | Supported. The server's own links cannot be changed. | Yes |
+| Authorization at the storage | Supported | Mostly. Four tests need tokens the suite signs itself. |
+| Token exchange | Supported for ID tokens that Hypersona issues | Partly. The suite exchanges `did:key` credentials, which Hypersona does not accept. |
+| Type index and type search | Supported for type filters. Every search page names its first page, and a `GET` on its `first` or `next` link reads that page. | Partly. Tests that need a second person with partial access or other response formats do not apply. |
+| Pagination of containers and searches | Supported, 100 items a page | Yes. The suite runs against pages of 2 items, so it reaches the next pages. |
+| Notifications: event stream and webhook subscriptions | Supported | Partly. Subscribing is tested. Deliveries are not: they need a receiver the suite hosts, which the run cannot reach. The server's own tests cover deliveries. |
+| Moving resources | Not supported | Only that a move is refused |
+| Access requests and grants as LWS resources | Not supported. Apps and agents get access through OAuth and the consent screen. Since 3 Dec 2026 this is a separate LWS specification. | No |
+| Sign-in with other OpenID providers, `did:key`, controlled identifiers or SAML | Not supported | No |
+
+## Why tests did not run
+
+| Reason | Tests | What it means |
+| --- | --- | --- |
+| The suite would need to host a server Hypersona calls back: an OpenID provider, an identifier document or a webhook receiver | About 40 | Notifications deliveries, webhooks and the OpenID and controlled identifier sign-in tests. Notifications are a Hypersona feature that this run does not test. |
+| Hypersona lists no access grant service | About 30 | Most are tests of LWS access grants. The others use a grant to give a second person partial access, for example to check that a search hides what that person may not read. Hypersona enforces that through its own grants, which the suite cannot create. |
+| Hypersona does not move resources | About 20 | The feature is not offered. |
+| The suite signs in with a `did:key` credential | 16 | Five of them test token exchange, which Hypersona offers with its own ID tokens. |
+| Paging tests that need another page layout | 2 | One needs five items on one page, which pages of 2 cannot hold. The other needs a `last` link, which LWS leaves optional. |
+| The suite would need to sign tokens as Hypersona's authorization server | 4 | Tokens for another storage, from an untrusted issuer, or not yet valid. |
+| Optional features Hypersona does not offer | About 20 | Turtle listings, recursive delete, a storage description in JSON-LD, a linkset as `application/linkset`, updating content and links in one request, searching by `describedby` links, and SAML. |
+
+## Known gaps
+
+None. The two gaps found on 6 December 2026, `GET` on a search page link and `If-Unmodified-Since` on a write, were closed on 7 December 2026.
+
+## What runs, and when
+
+| Suite | What it tests | When it runs |
+| --- | --- | --- |
+| Touchstone, every module, as an authenticated owner and a second caller with no access | LWS core, type index, notifications, webhooks and the authentication suites | Every build of the main branch. A release waits for that build on its own commit. |
+
+The pages of each release carry the report of that release's build, so the numbers above change only when a new release ships. A new version of the LWS drafts or of the suite can change which tests apply.

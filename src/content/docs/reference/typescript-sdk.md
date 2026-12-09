@@ -1,0 +1,432 @@
+---
+title: TypeScript SDK
+description: What you can call from @hypersona-org/sdk on npm, how it works offline, the shape features typegen reads, and what it refuses.
+mode: reference
+verified:
+  commit: 012919155e7c15ff5060111e255ff645ce651d0a
+  evidence: Read packages/sdk/src. The container refusal is the client test against the fixture server. The Connect button, the denial codes on LwsError and credentials omit ran in the package's own tests (test/connect.test.ts, test/lws.test.ts) on THU-313. The persona option, start options, persona-changed and the Connect persona attribute ran in test/oauth.test.ts and test/connect.test.ts against the fake OP on THU-421. On 24 Nov 2026 `npm install @hypersona-org/sdk` into an empty folder installed 0.1.0 from npm (dist-tag latest), with `dist/`, `assets/` and `skill/`, and `import('@hypersona-org/sdk')` loaded its exports in Node (ran). The other snippets were not executed. On 1 Dec 2026 the offline sync and shape feature sections moved here from the package README (read in code, packages/sdk/src/sync.ts, files.ts, typegen.ts). The feature table is rendered from packages/sdk/test/shape-features.ts, and test/typegen.test.ts fails when this copy drifts (ran). Updated 2 Dec 2026, the per-device row key was read in src/sync.ts at 2dd21956, not run. On 6 Dec 2026 the command line's output changed to a first line with a mark, details under it and a Next line (THU-931), and that format ran in shapes-cli.test.ts, project-cli.test.ts and term.test.ts, and against app.hypersona.org for init, search, add, update and pull; the example lines on this page are written in that format, not captured from the hosted service.
+  generated: no. Signatures beside this page are generated at build time by TypeDoc 0.28.20 and starlight-typedoc 0.23.2.
+---
+
+`@hypersona-org/sdk` is the TypeScript client for Hypersona, on npm under the Apache-2.0 licence. It reads and writes typed documents in a persona's store, keeps an offline copy on the device, generates TypeScript bindings from ShapeHub, and runs the OAuth flow behind the Connect with Hypersona button. It does not decide a grant and does not open a consent page: the server does both.
+
+```shell
+npm install @hypersona-org/sdk
+```
+
+The [TypeScript API](../../reference/api/) lists every signature. This page says what the calls do.
+
+## Create a client
+
+```js
+import { createClient } from '@hypersona-org/sdk'
+import { todoShape } from '@hypersona-org/sdk/todo'
+
+const todos = await createClient({ storage, auth: session }).shape(todoShape)
+```
+
+`createClient` takes the persona's storage in one of two forms. Give one form, not both, or it throws a `TypeError`.
+
+| Form | When to use it |
+| --- | --- |
+| `{ storage, fetch?, auth? }` | The usual case. `storage` is the address `session.connection()` gives, `{base}/p/{persona}/storage`, and the client reads `base` and `persona` from it. |
+| `{ base, persona, fetch?, auth? }` | When you already hold the two parts. |
+
+`auth` is a `TokenSource`, such as an `OAuthSession`. `bearerFetch` sends its token as `Authorization: Bearer` on requests to `base` only, and replaces any `Authorization` header the caller set. Without `auth` the SDK sends no token of its own. Requests use `credentials: 'omit'`, so the browser's cookies for the service are never sent: the token is the only credential.
+
+## Collections
+
+`client.shape(binding, options?)` returns a collection of one shape's documents. It loads the shape from `{base}/shapes`, reads the storage description, and opens the shape's **home folder**: the container the server records for the shape, which agents use too.
+
+- The SDK asks `{base}/p/{persona}/types/homes` for the home. Creates go into it.
+- With no home yet, the first create asks the server to make one. That needs create on the shape. Without it, the SDK uses the titled folder below. Create on `https://www.w3.org/ns/lws#Container` alone is refused, and no document is stored.
+- A folder the app made before homes existed, found once by its `container` title (default: the kind's plural, or the shape name plus `s`), is still read, with its folders, and listed in `also`. It never becomes the home.
+
+With `remember` set to a store such as `localStorage`, `shape()` keeps the context, container and type search addresses it found, keyed by server, persona, shape and container title, and sends no request the next time. It keeps no documents. When a remembered container is gone, a read answers `404`: call `forget()` on the collection, then `shape()` again.
+
+| Method | What it does |
+| --- | --- |
+| `list()` | Reads the members, up to six at a time. Skips a member with no node of the shape's class. Rejects with `ShapeMismatchError` when a member of that class fails the binding; the stored document is not rewritten to fit. |
+| `read(key)` | Reads one document. |
+| `create(data)` | Stores a new document in the home. |
+| `update(key, data)` | Writes the document under the binding's shape version. A document saved under an older version with the same major moves to the binding's version and is checked against it. |
+| `remove(key)` | Deletes the document. |
+| `metadata(key)` | Reads the document's metadata. |
+| `in(container)` | The same shape in another container: `create` writes there and `list` reads only that container's members. |
+| `search` | The persona's type search address, on a collection from `client.shape`. |
+
+The client also works with folders directly:
+
+| Call | What it does |
+| --- | --- |
+| `client.containers(parent)` | Lists the containers in `parent`, each with its `dcterms:title` when it has one. |
+| `client.createContainer(parent, title)` | Creates a titled container. |
+| `client.contents(parent)` | Reads one listing and returns both the titled containers and the other members. |
+
+### What `list` skips and what `update` keeps
+
+`list()` skips a member it cannot use as this shape, and calls `skipped(resource, error)` for each when you pass `list({ skipped })`:
+
+| Skipped member | `code` |
+| --- | --- |
+| A document of another kind, or a file that is not RDF (Markdown, images, JSON) | `not-this-shape` |
+| A document that cannot be parsed now, such as broken JSON-LD or one whose `@context` on another site does not load | `unreadable` |
+
+Sync keeps a row it already holds when its document turns `unreadable`, and reads it again later, so a passing failure never removes a row. A context on the Hypersona server that fails to load for another reason than being absent (offline, a server error) rejects the call instead, so a passing outage never shows an empty list.
+
+A member of the shape's class that is invalid, such as one missing a required value or with a status outside the enumeration, makes `list()` reject with `ShapeMismatchError`, as `read()` does. Stored data is never silently dropped.
+
+What a document holds beyond the shape stays. `read` puts it in the entity's `rest`, and `update` writes it back: the node's other properties and types, what nested nodes hold beyond the shape, and every other node the document describes, such as a person a to-do points to. Those other nodes are written as JSON-LD 1.1 included nodes (`@included`). When a document holds more than one node of the shape's class, the SDK reads the one that is the resource itself, or else the first, and keeps the others as they are. An update always writes JSON-LD, so a Turtle document is stored as JSON-LD afterwards, with the same statements.
+
+## Speak LWS directly
+
+`Lws` is the protocol client underneath, for code that needs plain LWS requests. A non-OK response becomes `LwsError`.
+
+| Method | Request |
+| --- | --- |
+| `storage` | The storage description, as `application/cid`. |
+| `list` | A container listing. |
+| `search` | `POST` with `Content-Type: application/lws-query+json`. Groups under one key are ANDed; a group given as an array matches any of its terms, so `{ conformsTo: [[a, b]] }` finds what conforms to `a` or `b`. |
+| `changed`, `read`, `readIfChanged`, `describedBy` | Reads, with or without a check for change, and the metadata link. |
+| `createContainer`, `create`, `replace`, `remove` | Writes. |
+
+`list`, `search` and the subscription calls ask for `application/ld+json; profile="https://www.w3.org/ns/lws/v1"`, the LWS media type since the drafts of 23 Nov 2026. A member's `format` is the first `format` in its `representations`. From a server on the earlier drafts the SDK also reads `application/lws+json`, `application/lws+cid`, and `format` on the member.
+
+## Validate and generate types
+
+`compileValidator(schema)` checks a document against a JSON Schema and returns a list of problems. An empty list means the schema accepted the JSON, not that the server will accept the write.
+
+`hypersona-typegen` writes a TypeScript module for one shape, through `generateShapeModule`. The module's types describe the JSON only. Most apps use `hypersona pull` with [the app manifest](#the-app-manifest) instead.
+
+| Flag | Meaning |
+| --- | --- |
+| `--schema`, `--context` | The shape's JSON Schema and JSON-LD context from ShapeHub. Required. |
+| `--slug`, `--version`, `--iri` | The package, its version and the shape IRI. Required. |
+| `--out` | The file to write. Required. |
+| `--import` | The module the file imports `ShapeBinding` from. An app passes `@hypersona-org/sdk`. Optional. |
+| `--concepts` | Optional. |
+
+A `minLength` on a plain string is copied onto the binding, and `create` and `update` refuse a shorter value with `ClientViolationError` before anything is sent. `@hypersona-org/sdk/todo` exports the binding for `todo` 1.0.0.
+
+## The app manifest
+
+`hypersona.json` describes an app's kinds in three parts. Its JSON Schema, for editors, is at `https://hypersona.org/schemas/hypersona.json/v1.json`.
+
+| Field | Meaning |
+| --- | --- |
+| `manifestVersion` | `1`. A field version 1 does not know is refused. |
+| `developer` | The developer name the package is published under. `check` and `publish` stop when the publish credential publishes under another. |
+| `publish` | The one package the app owns: `name`, `version`, optional `title`, `description` and `icon`, the Turtle `files`, and `"address": "shapehub"`, which names the package at `https://shapehub.org/{developer}/{name}`. `init --publish` writes it for a new package. A package first published without it keeps `{base}/shapes/{developer}/{name}`: never add it to a published package. |
+| `dependencies` | The packages the app reuses, by short name. Either a package and a range, `{"package": "https://shapehub.org/hypersona/todo", "version": "^1.4.0"}`, which `hypersona.lock.json` pins to one version, or the address of one version, such as `https://shapehub.org/hypersona/todo@1.4.0`. Never published. |
+| `generate` | `kinds`, each binding file name with its kind written `package/Kind`, and an optional `folder` (default `src/kinds`). |
+| `service` | The Hypersona `pull` reads shared kinds from. Default `{base}`. |
+
+## The `hypersona` command line
+
+The SDK installs a `hypersona` command. `npx hypersona help <command>` explains one command. `hypersona shapes <command>` is the older spelling and still works.
+
+### Start, find and add
+
+```sh
+npx hypersona init                       # writes hypersona.json, never overwrites; asks in a terminal without flags
+npx hypersona init --publish pantry      # also starts a package of your own in shapes/pantry.ttl
+npx hypersona search recipe              # packages whose name, title, description or kinds match
+npx hypersona add todo                   # todo at ^ its newest version, every kind, then pull
+npx hypersona add todo@^1.4 Todo         # a range, and only the kinds named
+npx hypersona add acme/recipes --as food # a developer's package, under another short name
+npx hypersona update                     # each range to the newest version it takes, then pull
+```
+
+- **Versions.** `add` reads a version as npm does: `1.4.0`, `^1.4`, `~1.4.2`, `1.x` or `latest` (the default, written as `^` and the newest version). `--exact` stores one version.
+- **Addresses.** The full address of a version, or of a kind such as `https://shapehub.org/hypersona/todo@1.5.0#Todo`, adds that exact address, also for a draft or a version that waits for review. The CLI writes every address in the @ form; the older slash form, `todo/1.5.0#Todo`, still works and names the same version.
+- **Names.** A kind whose name another package already uses gets the package's name in front, such as `RecipesTodo`.
+- **Files.** A kind of file, such as a Note, gets no binding. `add` leaves it out and adds the kind of its details; you read and write the files with `fileCollection` ([Files of a kind](#files-of-a-kind)).
+- **Service.** `search`, `add`, `update` and `pull` read `{base}` from `--base`, `HYPERSONA_BASE_URL` or `service` in the manifest. `search` lists what ShapeHub lists for everyone.
+
+`hypersona.lock.json`, next to the manifest, holds the exact version each range resolved to. Commit it: `pull` uses the pinned versions until `update` moves them, and `pull --check` fails when a range is not pinned. `update todo@^2` sets a new range.
+
+A grant covers every version of a kind with the same major version, and a search for a kind finds things saved under any of them. Another major version is another kind. So `add` and `update` warn when a dependency moves to another major version: people are asked to allow the new kinds, and things saved under the old major are not found under the new one.
+
+### Build, publish and pull
+
+| Command | What it does |
+| --- | --- |
+| `hypersona build` | Resolves the relative IRIs in the files under `publish` (such as `<#Task>` and `@prefix bd: <vocab#>`) against the version's address and adds the package node, so one set of files publishes to any Hypersona. |
+| `hypersona check` | Sends the package to the service, which says whether it is fine and what changed against the version before, and stores nothing. Without a file it builds the package under `publish` first, as `build` does. |
+| `hypersona publish --draft` | Saves the package as a draft at the address of its version. Only your own account can use it, and running it again replaces it. |
+| `hypersona release` | Fixes the draft as the published version, which never changes. Takes the package and version under `publish`, or `--package` and `--version`. |
+| `hypersona publish` | Publishes at once, and fixes a draft at that version with the package it sends. Builds the package as `check` does. |
+| `hypersona status` | Says whether that version is a draft or published and whether Hypersona reviewed it, and prints the release command for a draft. Takes the same `--package` and `--version`, and the publish key to know your developer name. |
+| `hypersona pull` | Writes a binding for each kind under `generate` from the schema and context ShapeHub serves. Sends no credential. `--check` writes nothing and exits 1 when a binding is not what ShapeHub serves. |
+
+The version's address is `https://shapehub.org/{developer}/{name}/{version}` on the hosted service, and `{base}/shapes/{developer}/{name}/{version}` on another Hypersona or without `"address": "shapehub"`. `check` and `publish` take `{base}` only from `--base` or `HYPERSONA_BASE_URL`.
+
+### Output
+
+Every answer starts with one line that says the outcome, with the time it took: `✓` worked, `✗` refused or failed, `!` worked with a warning. Under it come the files, kinds or findings, marked `+` added, `~` changed and `-` removed, then `Next:` with the usual next command. Results go to stdout, refusals and warnings to stderr. The exit code is 0 when fine, 1 when refused or failed, and 2 on wrong usage.
+
+Text from the service, such as a refusal or a finding, is printed without control characters, so a service cannot move the cursor or retitle your terminal. The words are the same everywhere; where the command runs decides how they look:
+
+| Where it runs | Look |
+| --- | --- |
+| A terminal | Colour, a badge on the first line, a spinner while it waits on the service, and `Docs:` with a link to the page for the step. `init` without flags asks for the package and developer name. |
+| CI (`CI` or the variable of a known CI service), a pipe, a coding agent, or `--plain` | Plain marks, no spinner, no questions. Colour only where the output is a terminal. `Docs:` only after a failure. |
+| `NO_COLOR`, `TERM=dumb` or `--no-color` | No colour. `FORCE_COLOR` turns it on where the output is not a terminal. |
+| `--quiet` | Only what went wrong. |
+| `--json` | One JSON object, also when it fails: `ok`, the command's fields, `messages`, `durationMs`, and `error` when it fails. `check`, `publish`, `release` and `status` add `package`, `version`, `address`, `status`, `errors`, `hints` and `changes`; `pull` adds `pulled` and `outdated`. |
+
+## Work offline
+
+`@hypersona-org/sdk/sync` keeps a copy of one shape on the device, so an app shows and changes data at once and the SDK stores the writes in the background. It is built on [TanStack DB](https://tanstack.com/db) and its offline transactions, which the app installs next to the SDK (`@tanstack/db` 1.0.0-rc.1.7 and `@tanstack/offline-transactions` 1.2.1 or later).
+
+```js
+import { createClient } from '@hypersona-org/sdk'
+import { openSync } from '@hypersona-org/sdk/sync'
+import { todoShape } from '@hypersona-org/sdk/todo'
+
+const todos = openSync(createClient({ base, persona, auth: session }), todoShape, { container: 'To-dos' })
+await todos.ready // the device copy, or else the first read
+const row = todos.insert({ name: 'Water the plants', actionStatus: 'PotentialActionStatus', dateCreated: new Date().toISOString() })
+todos.update(row.key, { actionStatus: 'CompletedActionStatus' }) // shown at once, stored in the background
+```
+
+### Rows and keys
+
+`todos.rows` is a TanStack DB collection: read it with `useLiveQuery` or any other query. A row's `key` is its resource address, the same on every device.
+
+A row added on this device has a `urn:uuid:` key until the server stores it, and its resource address after. Every method that takes a key still accepts the `urn:uuid:`, and `currentKey(key)` gives the key the row has now. So an app that keeps a key, in a URL for example, looks the row up with `rows.get(todos.currentKey(key))`. Folders made on this device move from a `urn:uuid:` to their container address the same way.
+
+### Writes
+
+- Writes wait in an outbox (IndexedDB, else localStorage) while the device is offline or the server is busy, and are retried with backoff. One tab sends them; the others follow.
+- A create carries an `Idempotency-Key`, so a retry after a lost answer never stores a second document. A change carries `If-Match`.
+- `batch(() => { ... })` makes the inserts, changes and removes inside it one write, stored in order. A write refused for good stops the ones after it, which go back to what is stored. To move a row to another folder, insert the copy and remove the original in one batch: the original is never deleted while the copy is not stored.
+- `status(key)` is `synced`, `saving`, `waiting`, `failed` or `conflict`, and `onStatus` tells the app when one changes.
+
+### Conflicts and refusals
+
+When someone else changed the same document, the SDK merges per property. When both sides changed the same property, the stored value stays and the row is marked `conflict`. `conflict(key)` gives this device's values next to the stored ones; `useMine(key)` writes this device's value after all, and `onConflict` can decide instead.
+
+A write the server refuses for good is `failed`. `failure(key)` gives the server's `detail` and `status` and the row as it was `wanted`; `retry(key)` sends it again and `dismiss(key)` forgets it.
+
+### Changes from other apps and devices
+
+Changes made elsewhere arrive as they happen, and the server sends only what the grant may read.
+
+- **Event stream.** When the storage offers an LWS event stream, `openSync` subscribes (`EventStreamSubscription`, on the home container, or on the whole storage when the type search finds rows elsewhere). It reads what changed a moment after each event, and opens the stream again when it ends. A change to a row it holds is read alone, with `If-None-Match`; anything else reads the home. `live` is true while a stream is open; `live: false` turns streaming off.
+- **One stream per app.** A browser opens only a few connections to a host, so one sync of the app holds the stream for all its tabs, elected under its own lock (apart from the tab that sends the outbox). The other syncs and tabs check every `refreshEvery`, and one of them takes the stream over when its holder closes. With `broadcast: false` there is no election, and every sync holds its own stream.
+- **Subscriptions.** The subscription is kept on the device and opened again on the next visit; `disconnect()` removes it. Hypersona keeps 20 subscriptions per app, and every device that opens the app makes one. When the server refuses a new one, `openSync` removes the app's subscription that ends first, most likely one a device left behind, and subscribes again. A device whose subscription was removed subscribes anew when its stream ends. `lws.subscriptions(endpoint)` lists the ones the app holds.
+- **Without a stream.** The copy is checked every 30 seconds while the page is visible (`refreshEvery`), and when the page comes back into view. A document whose listing did not change is not read again, and one that did is read with `If-None-Match`. `refresh()` reads now.
+
+### Sign-in ending and disconnect
+
+When the token is no longer accepted, `onAuthRequired` is called and the writes wait. Connect again and call `retryNow()`. It is not called after `close()` or `disconnect()`: a request sent before then and refused after belongs to the connection that ended, and must not undo a Connect the app has started since.
+
+`disconnect()` removes the device copy, the outbox and the remembered addresses of this sync only: another persona or shape keeps its pending writes. The device copy holds the person's data, never a token.
+
+### Files of a kind
+
+`openFileSync(client, kind, options)` does the same for files whose body is not RDF, such as Markdown documents. A `FileKind` names the kind's shape IRI, which the file declares with `dcterms:conformsTo`, its media type, and the `details` its metadata may hold, such as a title and the people it mentions. A file of any version with the same major counts as the kind, as for documents: an app moved from `docs@1.0.0` to `docs@1.1.0` still finds the files made before, and an update keeps the version the file states.
+
+```js
+import { openFileSync } from '@hypersona-org/sdk/sync'
+
+const pages = openFileSync(client, {
+  iri: 'https://shapehub.org/hypersona/docs@1.0.0#Document',
+  name: 'Document',
+  mediaType: 'text/markdown',
+  details: {
+    title: { iri: 'http://purl.org/dc/terms/title', kind: 'string', required: false },
+    mentions: { iri: 'https://schema.org/mentions', kind: 'iri', required: false, many: true },
+  },
+}, { container: 'Docs', folders: true })
+const page = pages.insert({ body: '# Shed\n\nA new roof before March.', title: 'Shed plan' })
+pages.update(page.key, { title: 'Shed roof' }) // writes the metadata only
+```
+
+- A row's data is `body` plus the details. A new body is written to the file with `If-Match`; new details are written to the file's metadata (its `describedby` resource) as Turtle about the file by its full IRI, never `<>`, and every other statement there is kept. A change writes only the part that changed. The two parts are two writes, each with its own `If-Match`, not one: when the body is stored and the metadata changed elsewhere meanwhile, the sync reads both again and merges per property, so the body change stays and nothing is lost.
+- A conflict is merged per property as above, the body counting as one property. A change to the metadata does not change the file's listing stamp, so each file is read with `If-None-Match` on every check.
+- A row the type search finds outside the home container and its folders has `elsewhere: true`, for a page another app keeps.
+- `fileCollection(client, kind, options)` from `@hypersona-org/sdk` gives the same reads and writes without the device copy.
+
+### Kinds other apps make
+
+`anywhere: true` reads a shape wherever the type search finds it, with no home container: for suggestions an agent leaves, or the people another app keeps. Nothing is created, and `insert` is refused, so an app that may only read, change or remove a kind needs no grant to create it.
+
+### Links, several values and nested nodes
+
+| Property kind | Read and written as |
+| --- | --- |
+| `iri` | A link, given as its IRI. |
+| marked `many` | An array, in no particular order. |
+| `node` | A node nested in the same document: an object with its own `properties`. |
+
+A binding generated by an SDK newer than 0.5.1 names the nested shape (`node`: its term in the context and its class). The SDK then writes each nested node as it writes the document's own node, with that term as `@type` and its properties under their short names, because the shape's context defines a nested shape's terms only inside a node of its type. The node's class is then in the data, so a search by type finds the document. A type on a nested node is data, and asks no grant for a second kind. A binding generated before has no `node`, and the SDK writes its nested nodes untyped, with their properties under full IRIs: regenerate the bindings to get the short form.
+
+A nested node read from storage keeps what the shape does not name. Its `@id` (a `#fragment` of the document, say), its types and its other properties are held in the entity's `rest` and written back on `update`:
+
+- A nested value written back unchanged gets them back, in any order.
+- A single nested value edited in place keeps them too.
+- A changed value among several is written as a new node. It may replace another one, and a replacement never takes the old node's id or facts.
+
+## Shape features typegen reads
+
+Typegen reads the JSON Schema and JSON-LD context ShapeHub serves for a shape. The table lists each construct and whether typegen accepts it, with the case that shows it. It is rendered from the SDK's own tests, so it matches what the package does.
+
+<!-- generated:typegen-shape-features -->
+| Feature | Support | Code | What the test shows |
+| --- | --- | --- | --- |
+| string | supported |  | The `todo` 1.0.0 shape gives a required `name: string`. |
+| date-time string | supported |  | A string with `format: date-time` and the pattern beside it is accepted. The emitted type is `string`. |
+| string enumeration | supported |  | A local `$ref` to a string enum becomes a union of short names. The full IRI is not a member of that type. |
+| required property | supported |  | A property listed in `required` is emitted without `?`. |
+| optional property (0..1) | supported |  | A property absent from `required` is emitted as optional (`endTime?: string`). |
+| sensitive annotation | supported |  | `sensitive: true` is copied onto the interface as `/** @sensitive */` and onto the binding as `sensitive: true`. `sensitive: false` leaves the property unmarked. |
+| boolean | supported |  | A property of `type: boolean` is emitted as `boolean`. |
+| IRI string | supported |  | A string with `format: uri`, which ShapeHub emits for a property whose value is an IRI, is emitted as `string` of kind `iri`. The context term gives the IRI of the property. |
+| several values | supported |  | A property of `type: array`, which ShapeHub emits for a property without `maxCount 1`, is emitted as an array of its items and marked `many`. The values come in no particular order. |
+| nested node | supported |  | `oneOf` a link or a local node definition, which ShapeHub emits for an `hsd:nodeShape` property, is emitted as an interface of its own and bound as kind `node` with the nested properties. The nested shape's context term gives their IRIs. |
+| minLength on a plain string | supported |  | `minLength` is copied onto the binding. The client refuses a shorter value before it writes. |
+| minLength on a plain string with several values | supported |  | ShapeHub writes the `minLength` of a property without `maxCount 1` beside `items`. It is the shortest each value may be, so it is copied onto the binding and the client checks every value. |
+| whole number with the bounds of its datatype | supported |  | An `integer` with exactly the 64-bit `minimum` and `maximum` ShapeHub emits for `xsd:integer` is emitted as `number` of kind `integer`. Other bounds are refused. |
+| sensitive annotation on an enumeration | supported |  | `sensitive: true` on an enumeration property is copied onto the interface and the binding. |
+| unions | refused | `keyword` | A property set to `oneOf` string or integer. |
+| arrays of arrays | refused | `type` | A property of `type: array` whose items are arrays. |
+| nested objects | refused | `type` | A property of `type: object`. |
+| references to something that is not a definition | refused | `ref` | A `$ref` that is not a local `#/$defs` enumeration. |
+| non-string enumerations | refused | `enum` | An enumeration whose members are numbers. |
+| enumeration members the context does not define | refused | `enum-context` | A string enum member with no IRI in the context. |
+| a second context term that no nested node uses | refused | `multiple-contexts` | A context document with a second top-level term. |
+| a property the context does not map | refused | `context` | A property removed from the shape context. |
+| minLength on a date-time | refused | `keyword` | A `minLength` on a string with a `format`. It is carried only on a plain string. |
+| minLength that is not a whole number | refused | `keyword` | A string property with `minLength: 1.5`. |
+| maxLength | refused | `keyword` | A string property with `maxLength`. |
+| pattern on a plain string | refused | `keyword` | A `pattern` on a string that is not a date-time. |
+| minimum | refused | `keyword` | An integer property with `minimum`. |
+| maximum | refused | `keyword` | An integer property with `maximum`. |
+| const | refused | `keyword` | A property with `const`. |
+| multipleOf | refused | `keyword` | A number property with `multipleOf`. |
+| a constraint on the enumeration definition | refused | `keyword` | `minLength` on the enumeration definition. |
+| a constraint at the schema root | refused | `keyword` | `additionalProperties` on the schema root. |
+| a schema with no title | refused | `no-title` | A schema whose `title` was removed. |
+| a sensitive annotation that is not a boolean | refused | `keyword` | `sensitive` set to a string. |
+| a sensitive annotation on the schema root, which is not a property | refused | `keyword` | `sensitive` on the schema root. |
+| a sensitive annotation on an enumeration definition | refused | `keyword` | `sensitive` on the enumeration definition. |
+<!-- /generated:typegen-shape-features -->
+
+### What generation carries
+
+Constraints are never silently lost: generation carries a keyword or refuses the shape.
+
+- **Carried:** `type`, `format`, `enum`, a `$ref` to a local enumeration, `pattern` only beside `format: date-time`, `minLength` on a plain string, a boolean `sensitive` annotation, and the property hints `sh:name`, `sh:description` and `sh:order`.
+- **Refused:** any other keyword, including `anyOf`, `allOf`, `not` and conditionals, with `UnsupportedShapeError` (`code: 'keyword'`).
+- **Checked before a write:** a `minLength` is copied onto the binding, and `create` and `update` refuse a shorter value with `ClientViolationError` before anything is sent.
+- **Not checked by the type:** the date-time pattern. The server checks it on write.
+- **Dates:** a string with `format: date` binds as the `date` kind, written as `xsd:date`. A pattern beside it is refused.
+
+`sh:name` and `sh:description` on a property become the field's doc comment. `sh:order` (a finite number) orders the fields: a lower value comes first, and a property without `sh:order` comes after the ordered ones, in schema order. Without those keys the fields keep the schema's property order and have no doc comment.
+
+### Sensitive properties
+
+`sensitive` on a property is an annotation, not a constraint. `true` is copied onto the generated interface as `/** @sensitive */` and onto the binding as `sensitive: true`. `false`, or no keyword, leaves the property unmarked, and any other value fails generation. The mark does not remove the property from reads, writes or listings, and it grants nothing.
+
+## Connect button
+
+`@hypersona-org/sdk/connect` defines the `<hypersona-connect>` element when it is imported in a browser, and does nothing in Node. It shows the label "Connect with Hypersona", the brand or `surface` variant, and the `disabled` and `loading` states of the design system's `HConnectButton`, with the same glyph as [Brand and wording](../../apps/brand/). `full-width` fills its column.
+
+Pressing it fires `hypersona-connect`, which bubbles and can be cancelled. When its `session` property is set and the event was not cancelled, it disables itself, sets `aria-busy`, calls `session.start()`, and sends the browser to the address it returns. If `start` fails, it is enabled again and fires `hypersona-connect-error` with the error as `detail.error`. With `persona="ask"` the press calls `session.start({ persona: 'ask' })` instead, which asks the person which persona to use: a switch persona button. `attachConnect(button, { session, persona })` does the same for a plain `<button>`. `defineConnectButton(tag)` defines the element under another name.
+
+`@hypersona-org/sdk/connect` and `@hypersona-org/sdk/oauth` import nothing outside the package. `assets/connect-button.css` and the two glyph files are in the package for a page with no script.
+
+## OAuth helpers
+
+`OAuthSession` runs the whole sign-in for an app: it builds the request, handles the callback, keeps the tokens and refreshes them. The lower-level helpers are `discover`, `createAuthorizationMaterial`, `buildAuthorizationRequest`, `exchangeCode`, `parseCallback` and `bearerFetch`. `discover` reads protected-resource metadata, then `/.well-known/oauth-authorization-server`, and falls back to `/.well-known/openid-configuration`.
+
+### Start and complete
+
+`OAuthSession.start` returns an authorization request: response type `code`, PKCE S256, a new verifier and `state` each time, and a `resource` parameter. `complete` checks `state` once, exchanges the code and keeps the token in memory.
+
+Leave `resource` out when the app does not know the persona yet, which is the usual case. `start` then asks for `openid` with a nonce and sends no `resource`. After `complete`, `connection()` returns:
+
+| Field | Value |
+| --- | --- |
+| `subject` | The persona's identifier, from the ID token's `sub`. |
+| `storage` | The persona's storage, from the identifier document, as [Find the persona after sign-in](../../reference/oauth/#find-the-persona-after-sign-in) describes. Pass it to `createClient`. |
+| `name` | The persona's name, to show to the person, when the ID token has one. |
+
+Both addresses must be on the issuer's origin, or the session keeps no token. `findStorage(subject, { issuer })` does the lookup on its own.
+
+### Ask for access
+
+Pass `access` to say what the app asks for: `{ datatypes, actions, purpose }`. `datatypes` are shape IRIs from ShapeHub; anything else, such as a bare `rdf:type`, gets `400 invalid_authorization_details`. `actions` are `read`, `create`, `modify`, `delete` or `discover`.
+
+With `access`, `start` pushes the request to the server's `pushed_authorization_request_endpoint` with those authorization details, and the address it returns holds only `client_id` and `request_uri`. Without it, `start` sends a plain `/oauth/authorize` request, which a pre-trusted client or a registered app may do.
+
+To ask for different actions on different kinds, pass a list. Each entry becomes its own authorization detail, and its actions apply to its own `datatypes` only. Give the purpose on one entry, or the same purpose on each:
+
+```js
+access: [
+  { datatypes: [person], actions: ['read'] },
+  { datatypes: [doc], actions: ['read', 'create', 'modify', 'delete'], purpose: 'Write your documents' },
+]
+```
+
+The consent screen shows the person what was asked. Asking grants nothing.
+
+### Keep the connection
+
+Nothing is persisted unless the app passes `store`: `sessionStorage` for one tab, or `localStorage` for the browser, also after the app is closed. With a store, the page the person comes back to completes what the earlier page started, and a reloaded page stays connected until `disconnect` is called or the token can no longer be refreshed.
+
+The stored record holds the PKCE verifier until the callback, and the access and refresh tokens after it, so anything that can read the store can use the connection. A stored record is used only when it names the configured issuer and a token endpoint on that issuer's origin. Otherwise the pending request is dropped and discovery runs again.
+
+When the token response has a refresh token, `fresh()` trades it for a new access and refresh token once the access token has expired or expires within a minute. `bearerFetch` calls it before each request to the Hypersona origin. The server accepts each refresh token once and ends the connection when a used one comes back, so one refresh runs at a time, also across a browser's tabs through the Web Locks API. A refused refresh disconnects and keeps the remembered persona; an unreachable server, a `429` or a `5xx` keeps the refresh token for the next request.
+
+### Choose the persona
+
+The `persona` option decides which persona the next connection starts with:
+
+| `persona` | What `start()` sends |
+| --- | --- |
+| `remember`, the default | The `subject` of the last connection as `login_hint`, kept with the session record. After a token expires, the person comes back to the same persona, with no page when it still allows the app. `disconnect()` forgets it; `disconnect({ keepPersona: true })` drops only the token, for an app that lost its access. |
+| `ask` | `prompt=select_account` and no hint, so every connection asks which persona. Nothing about the persona is kept. |
+
+`start` also takes options for one request:
+
+| Option | What it sends |
+| --- | --- |
+| `start({ persona: 'ask' })` | `prompt=select_account` and the remembered hint, so Hypersona asks which persona and marks the one in use without picking it. |
+| `start({ loginHint })` | A persona the app knows, as the `sub` of an earlier ID token. |
+| `start({ review: true })` | `prompt=consent`, so the person sees the consent page and can change what the app may do. |
+| `start('<address>')` | A string is still the `resource_metadata` address. |
+
+A pushed request carries `login_hint` and `prompt` in the pushed body. A session with a `resource` sends no remembered hint: the resource already names the persona. `buildAuthorizationRequest` takes `loginHint` and `prompt` (`none`, `consent`, `select_account`) as well, and refuses an empty hint, a hint with spaces or longer than 600 characters, and `none` with another value.
+
+When a connection completes for another persona than the one before, the session fires `persona-changed` (`PERSONA_CHANGED_EVENT`) with `detail.previous`, the earlier `subject`, and `detail.connection`. Clear what the app kept from the earlier persona's storage there.
+
+### Security
+
+- `AuthorizationRequest.codeVerifier` is a secret. A host that logs the request logs the verifier.
+- Discovery and token requests use `redirect: 'error'` and `credentials: 'omit'`, so a redirect fails instead of sending the code and verifier elsewhere.
+- The callback's `state` is compared in constant time and spent once verified.
+- An `iss` on the callback (RFC 9207) must equal the issuer, and is required when the metadata advertises `authorization_response_iss_parameter_supported`.
+- Callback and token `error` values outside a safe set of characters and length are reported as `server_error`.
+
+## Limits
+
+- The SDK does not check the server's version: the service does not announce one.
+- `OAuthSession` sends `scope` when given, and a `nonce` only when `scope` contains `openid`, which then requires one. It checks the ID token's `nonce` when one was sent, and for a session without a `resource` also that `iss` is the issuer and `aud` holds the client id. It does not verify the ID token's signature: the token is read from the token endpoint's own response. Without `access` it sends a plain `/oauth/authorize` request, which a pre-trusted client or a registered app may do. With `access` it uses `/oauth/par` first.
+- `shape()` creates a container when it finds none with the title. A token limited by a grant may create and title a container when the grant holds `create` on a shape. Without `create`, `shape()` fails with HTTP 403. A container can be titled only right after it is created, while it is empty.
+- Types are not validity. A 422 stays a 422 whether or not the client pre-check passed.
+- Values are returned as stored, with native coercion: a numeric property written as `"007"` may read back as `7`.
+- A shape binding grants nothing. See [Grants and consent](../../understand/grants/).
+- No token persistence unless a `store` is passed, no dynamic client registration, and no retry after a 401 in the OAuth client.
+- Discovery and token requests time out after 10000 milliseconds by default, and use `redirect: 'error'`.
+- The SDK does not model a grant and does not open an approval page.
+
+## Errors
+
+- `LwsError`: the server answered with a status the call does not treat as success. `problem.violations` is present when the body carried them. `code` is the [denial code](../../reference/errors/#denial-codes) when the problem body or the `WWW-Authenticate` challenge named one, and the message is then the server's sentence for the person. A page on another origin cannot read `WWW-Authenticate`, so there a 404 has no code.
+- `ClientViolationError`: the optional JSON Schema pre-check failed before the request.
+- `ShapeMismatchError`: `code` is `not-this-shape`, `missing-required`, `outside-enumeration`, or `unreadable`.
+- `UnsupportedShapeError`: the generator refused a construct.
+- `OAuthError`: `code` is the server's OAuth `error` value, or one of `discovery_failed`, `invalid_request`, `state_mismatch`, `no_pending_authorization`, `invalid_token_response`, `server_error`. The message does not include the authorization code, the PKCE verifier, the state, or the token.

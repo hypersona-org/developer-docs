@@ -1,0 +1,216 @@
+---
+title: "OAuth endpoints and tokens"
+description: "Hypersona's authorization server: discovery documents, the authorize and token endpoints, the tokens they issue, and the errors they return."
+mode: reference
+verified:
+  commit: 091894facc12a62ce32064a3870fa45212cd6d7b
+  evidence: "The openid rule for ID tokens, the persona identifier document and OpenID Provider metadata (verified through discovery, as the LWS OpenID Connect suite describes) were checked against the tests of the CID slice (AuthorizationServerTest), not run against an instance. Discovery, the authorization code flow with PKCE, refresh, token exchange, and the errors ran against 34127fa with a grant inserted by hand. Pushed authorization, client registration, the owner scope, the nonce rule, and the grant check on token exchange were read in code at this commit (AuthorizationServer, ConsentConnect, ParResource, DeveloperClientsApi, ReviewedClients, TokenExchange). The lines on how a first grant is reached were updated for PR #104, the lines on your own app for the developer app review change, and the lines on plain authorize for registered apps, each checked against its tests (AuthorizationServerTest, DeveloperClientsTest), not run against an instance. The login_hint and prompt lines were checked against PersonaChoiceFlowTest (THU-421), not run against an instance. The revocation endpoint, the second use of a code, the at+jwt type, the repeated-parameter rule, the new metadata fields and the client document cache were checked against AuthorizationServerTest and RemoteClientMetadataTest (ran, 23 Nov 2026), not run against an instance. Updated 2 Dec 2026, read in code at 2dd21956 and not run: 401 for an unknown client and 400 for a bad redirect (AuthorizationServer, ConsentConnect), the state limit, the optional nonce, the client document cache, and token exchange for pre-trusted clients only with its 300-second survival (TokenExchange, ConsentTokens)."
+---
+
+Hypersona is its own OAuth authorization server. `{base}` is the address of the Hypersona service, and it is also the issuer. The subject of every token is a persona, written `{base}/cid/{personaId}`.
+
+## Endpoints
+
+| Method and path | What it is |
+| --- | --- |
+| `GET /.well-known/oauth-protected-resource` | Protected resource metadata. A suffix path, such as `/mcp`, is accepted. No credential. `bearer_methods_supported` is `header`: send the token in `Authorization`. |
+| `GET /.well-known/oauth-authorization-server` | Authorization server metadata (RFC 8414). No credential. |
+| `GET /.well-known/openid-configuration` | OpenID Provider metadata, for a verifier that starts from an ID token's `iss`. No credential. A field it shares with the authorization server metadata has the same value. |
+| `POST /oauth/par` | Pushed authorization request (RFC 9126). `application/x-www-form-urlencoded`. |
+| `GET /oauth/authorize` | Authorization endpoint. |
+| `POST /oauth/token` | Token endpoint. `application/x-www-form-urlencoded`. |
+| `POST /oauth/revoke` | Token revocation (RFC 7009). `application/x-www-form-urlencoded`. |
+| `GET /jwks` | Signing keys. |
+| `GET /cid/{personaId}` | The persona's identifier document. It lists the issuers whose ID tokens are accepted for that persona, and the persona's storage. |
+
+## Authorization server metadata
+
+| Field | Value |
+| --- | --- |
+| `issuer` | `{base}` |
+| `authorization_endpoint` | `{base}/oauth/authorize` |
+| `token_endpoint` | `{base}/oauth/token` |
+| `pushed_authorization_request_endpoint` | `{base}/oauth/par` |
+| `jwks_uri` | `{base}/jwks` |
+| `revocation_endpoint` | `{base}/oauth/revoke` |
+| `revocation_endpoint_auth_methods_supported` | `none` |
+| `scopes_supported` | `openid` |
+| `response_types_supported` | `code` |
+| `response_modes_supported` | `query` |
+| `grant_types_supported` | `authorization_code`, `refresh_token`, `urn:ietf:params:oauth:grant-type:token-exchange` |
+| `subject_token_types_supported` | `urn:ietf:params:oauth:token-type:id_token` |
+| `subject_identifier_types_supported` | `https` |
+| `code_challenge_methods_supported` | `S256` |
+| `token_endpoint_auth_methods_supported` | `none` |
+| `client_id_metadata_document_supported` | `true` |
+| `authorization_response_iss_parameter_supported` | `true` |
+
+## Clients
+
+A client is identified by the URL of its client metadata document. Clients are public: there is no client secret.
+
+`/oauth/authorize` without `request_uri` accepts a fixed, pre-trusted list. The list is in code, not configuration:
+
+- `https://claude.ai/oauth/mcp-oauth-client-metadata` (Claude)
+- `https://claude.ai/oauth/claude-code-client-metadata` (Claude Code)
+- `https://chatgpt.com/oauth/client.json` (ChatGPT)
+- `https://chatgpt.com/oauth/codex/client.json` (Codex)
+- `https://vscode.dev/oauth/client-metadata.json` (Visual Studio Code)
+- `https://zed.dev/oauth/client-metadata.json` (Zed)
+- `https://goose-docs.ai/oauth/client-metadata.json` (goose)
+- `https://opencode.ai/oauth/opencode/client.json` (opencode)
+- `https://cursor.com/oauth/mcp-client.json` (Cursor, also called Grok Build)
+- Hypersona's own admin front end, the only client that may ask for the `owner` scope
+
+For those clients `redirect_uri` must be one the document lists, with no query or fragment. A `http://localhost` or `http://127.0.0.1` address listed without a port also matches the same address on any port. A redirect to the person's own computer never gets a code without the person pressing Continue, even when the persona already has a grant for the client, and `prompt=none` answers `interaction_required`. VS Code's `https://vscode.dev/redirect` and Cursor's callbacks on `https://www.cursor.com` count as one, because they hand the code on to the address named in `state` or to the desktop app, which can be on the person's computer. Cursor's document also lists `https://grok.com/connectors-oauth-exchange-code/`, Grok's own server: a code for it also always needs Continue, so a grant the person gave Cursor never reaches Grok without them seeing it.
+
+Any other client gets `401` `invalid_client` at `/oauth/par`, `/oauth/authorize` and `/oauth/token`, unless it is a [registered app](#your-own-app). A browser that opens `/oauth/authorize` sees a page that says the app cannot connect yet and that nothing was shared.
+
+Hypersona keeps a copy of a client metadata document for the time its `Cache-Control: max-age` says, at least a minute and at most an hour. After that it fetches the document again. A redirect, a 4xx answer or a document that no longer passes the checks ends the copy at once, so for those clients removing a redirect address takes effect within the hour. While your host does not answer or answers 5xx, the last good copy is used for at most a day.
+
+## Your own app
+
+A signed-in, approved account can register its own client with `POST {base}/api/admin/developer/clients`: either the URL of a client metadata document, which the server fetches over HTTPS from a public address, or a name, slug, and redirect addresses for a document Hypersona hosts. A hosted document lives at `{base}/clients/{developer name}/{slug}`. You pick your developer name once, with `POST {base}/api/admin/developer/namespace` and a body `{"namespace": "..."}`, before you register a hosted app. Nobody else can take it and it cannot change. A registered client's redirect origins are allowed for cross-origin requests.
+
+A registered app can use a pushed request (`POST {base}/oauth/par`) and then send the person to `/oauth/authorize` with the `request_uri`, or send a plain `/oauth/authorize` request. Either way `redirect_uri` must be one of the redirect addresses it registered, with no query or fragment.
+
+Until Hypersona reviews the app, only the account that registered it sees the consent screen. Any other account gets `403` and a page that says the app is not reviewed yet, with no consent form and no redirect to the app. Once Hypersona marks the app reviewed, any approved account can connect it.
+
+`GET {base}/api/admin/developer/clients` lists your apps. Each one has `review`:
+
+| `review` | Who can connect it |
+| --- | --- |
+| `unreviewed` | Only your own account. |
+| `in_review` | Only your own account. You asked for review with `POST {base}/api/admin/developer/clients/review-requests` and a body `{"clientId": "..."}`. |
+| `reviewed` | Any approved account. |
+
+To ask for review, the app needs a terms of service and a privacy policy: `tos_uri` and `policy_uri` in its own client ID document, or `tosUri` and `policyUri` when you register a hosted app. [Client ID document checks](../client-id-document/) lists every check a document has to pass, and how to fix each one. Changing a link of a reviewed hosted app sends it back to review.
+
+Before your first review request, say who publishes your apps with `PUT {base}/api/admin/developer/publisher`: a person (`kind` `person`, with `name`, `country` and `email`) or an organisation (`kind` `organisation`, also with `companyNumber`, `address` and `website`). You state it once for your account and it covers every app. People see a person's name and country, and every detail of an organisation, on the app's page and the consent screen. Hypersona keeps a person's email and never shows it. Changing the details sends your reviewed apps back to review.
+
+## Authorize
+
+`GET /oauth/authorize`. The person must be signed in to Hypersona with an approved account.
+
+| Parameter | Rule |
+| --- | --- |
+| `response_type` | `code` |
+| `client_id` | A pre-trusted client or a registered app. |
+| `redirect_uri` | Listed in the client's metadata document, or registered for the app. |
+| `code_challenge`, `code_challenge_method` | PKCE (Proof Key for Code Exchange). The method is `S256`. |
+| `resource` | Optional. `{base}/p/{personaId}/storage` or `{base}/mcp`. Left out, it means the storage of the persona that connects, so an app does not need the persona's id before sign-in. See [Find the persona after sign-in](#find-the-persona-after-sign-in). |
+| `state` | Required. At most 500 characters. |
+| `scope` | Optional. At most 500 characters. `owner` is refused for any client but Hypersona's admin front end. |
+| `nonce` | Optional. At most 128 characters. Without it, a request whose `scope` contains `openid` still passes, and the answer carries no ID token. |
+| `login_hint` | Optional. A persona of the signed-in account: its `sub`, `{base}/cid/{personaId}`, or the bare id. At most 600 characters. A persona the account does not own is ignored. See [Let people choose a persona](../../apps/choose-a-persona/). |
+| `prompt` | Optional. `none`, `consent`, `select_account`, or `consent select_account`. `login` is ignored. `none` cannot be combined with another value. |
+| `request_uri` | Instead of the parameters above: the `request_uri` from `/oauth/par`. See [Pushed authorization](#pushed-authorization). |
+
+Success is HTTP 302 to `redirect_uri` with `code`, `state`, and `iss`.
+
+| Outcome | Answer |
+| --- | --- |
+| Unknown client | HTTP 401 `{"error":"invalid_client"}`. No redirect. |
+| A redirect address the client does not list | HTTP 400 `{"error":"invalid_request"}`. No redirect. |
+| `prompt=none` and a page would be needed | Redirect with `error=login_required` (not signed in), `consent_required` (the persona does not allow the client yet), `account_selection_required` (several personas and no hint) or `interaction_required` (the redirect is on the person's computer, such as `http://localhost`, so the person presses Continue first) |
+| Not signed in | A browser is sent to the Hypersona sign-in page and comes back to this request after sign-in. Any other caller gets HTTP 401 `{"error":"login_required"}`, with no redirect. |
+| A missing or malformed parameter | Redirect with `error=invalid_request` |
+| A `resource` that is not the storage of one of the account's personas, or `/mcp` | Redirect with `error=invalid_target` |
+| Account not approved | Redirect with `error=access_denied` |
+| No persona connects without a page, or `prompt` asks for one | The consent screen, as for a pushed request below. A named persona, or the only persona, with a live grant for the client connects without one, unless the redirect is not `https` or is on the person's computer (`localhost`, `127.0.0.1`, `[::1]`): then the screen asks for one click on Continue. |
+| `owner` scope from a client that may not ask for it | Redirect with `error=invalid_scope` |
+
+An error redirect also carries `state` and `iss`.
+
+## Pushed authorization
+
+`POST /oauth/par` accepts the pre-trusted clients, with a `redirect_uri` their metadata document lists, and registered apps, with a `redirect_uri` they registered. It takes `client_id`, `redirect_uri`, `response_type` `code`, `code_challenge` and `code_challenge_method` `S256`, `state`, `resource`, `authorization_details`, and optionally `scope`, `nonce`, `login_hint` and `prompt`, with the same rules as above. The answer is HTTP 201 with `request_uri` and `expires_in`, and `Cache-Control: no-store`.
+
+`authorization_details` is a JSON array of entries of type `https://hypersona.app/ns/rar#persona-data`, each naming data types and actions (RFC 9396):
+
+- The actions of an entry apply to its own data types only, so one request can ask to read one kind and to read and add another. A type named in two entries gets the actions of both.
+- An entry that asks for `read`, `create`, `modify` or `delete` names at least one data type.
+- Every data type is the IRI of a shape ShapeHub holds: access is given by shape. A request that names anything else, such as a bare `rdf:type`, is HTTP 400 `invalid_authorization_details`.
+- All entries name the same `purpose` and `expires_in`, or leave them out.
+
+The consent screen switches on, for each kind, the actions asked for it.
+
+### After the push
+
+The person then opens `GET /oauth/authorize?client_id=...&request_uri=...`, signed in. A browser that is not signed in goes to the sign-in page first; any other caller gets HTTP 401 `login_required`.
+
+| Situation | Answer |
+| --- | --- |
+| A named persona, or the only persona, has a live grant for the client | A redirect with a code. |
+| Otherwise | The consent screen. Approving writes the grant and redirects with a code. Refusing redirects with `error=access_denied`. |
+
+The request lasts 10 minutes from the moment the browser is sent to sign in, so a slow sign-in still reaches the consent screen, and the `request_uri` stays single-use. From the consent screen the person has 10 minutes to decide, whatever `expires_in` said. Past that, the decision is refused and no grant is written.
+
+## Token
+
+`POST /oauth/token`. Any body that is not a form, JSON included, is HTTP 400 `invalid_request`, and so is a parameter sent twice. Every answer is `Cache-Control: no-store`.
+
+| `grant_type` | Parameters | Answer |
+| --- | --- | --- |
+| `authorization_code` | `client_id`, `code`, `redirect_uri`, `code_verifier`, `resource` (the one from the authorization request; left out when that request left it out) | `access_token`, `refresh_token`, `token_type` `Bearer`, `expires_in` 300, and `authorization_details` with the grant's scope: one entry per set of actions, listing the kinds that have them, with `discover` on each entry when the grant allows discovery. `id_token` only when the authorization request's `scope` contained `openid`. |
+| `refresh_token` | `client_id`, `refresh_token`, `resource` (as for the code) | The same fields, with a new refresh token. `id_token` only when the original request's `scope` contained `openid`, with the original `nonce`. |
+| `urn:ietf:params:oauth:grant-type:token-exchange` | `client_id`, `subject_token`, `subject_token_type`, `resource` | `access_token`, `token_type` `Bearer`, `expires_in` 300, `issued_token_type` |
+
+- **A code is used once.** When the same client sends a used code again with its `code_verifier`, the answer is `invalid_grant` and every token the first use gave is revoked, because the code may have been stolen.
+- **A refresh token is replaced on each use.** An old one sent again within 30 seconds of being replaced is answered once more with new tokens, so a client whose answer was lost can repeat the request. Any other use of an old refresh token revokes the whole family, and the person signs in to that app again.
+- **`grant_id` is not a parameter.** A request that sends it is `invalid_request`.
+
+## Revocation
+
+Call `POST /oauth/revoke` when the person signs out of your app or disconnects it. It takes `client_id`, `token` and optionally `token_type_hint` (`refresh_token` or `access_token`), and answers HTTP 200 with no body, also for a token that is unknown, expired or already revoked.
+
+- It ends the token's whole family: every refresh token that came from the same code, every access token minted from them, and any later exchange of their ID tokens.
+- An access token already obtained by token exchange stays valid until it expires, at most 300 seconds.
+- A token issued to another client is `invalid_request` and stays valid.
+- It does not end the person's grant. The next authorization request connects again without asking, unless the person disconnects the app in Hypersona.
+
+## Tokens
+
+All tokens are JWTs signed with ES256. Verify them with the keys at `/jwks`. Access tokens carry `typ` `at+jwt` (RFC 9068). ID tokens are signed with ES256 only. OpenID Connect Discovery asks every provider to offer RS256 as well; Hypersona does not, so a client library that accepts only RS256 cannot verify its ID tokens.
+
+| Token | Claims | Lifetime |
+| --- | --- | --- |
+| Access token from the code flow, `typ` `at+jwt` | `iss`, `sub`, `aud`, `client_id`, `grant_id`, `iat`, `exp`, `jti` | 300 seconds |
+| Access token from token exchange, `typ` `at+jwt` | `iss`, `sub`, `aud`, `client_id`, `grant_id`, `iat`, `exp`, `jti` | 300 seconds |
+| ID token, only for `scope` with `openid` | `iss`, `sub`, `aud` and `azp` (the client), `nonce` when one was sent, `name` (the name of the persona), `iat`, `exp`, `jti` | 300 seconds |
+
+An ID token is not accepted on storage or `/mcp`. Present the access token there.
+
+## Persona identifier document
+
+`GET {base}/cid/{personaId}` answers a W3C Controlled Identifier document. It holds no name, email or account. An unknown persona is HTTP 404.
+
+| Field | Value |
+| --- | --- |
+| `@context` | `https://www.w3.org/ns/cid/v1`, `https://www.w3.org/ns/lws/v1` |
+| `id` | `{base}/cid/{personaId}`, the `sub` of every token for this persona |
+| `service` | One entry of type `https://www.w3.org/ns/lws#OpenIdProvider` whose `serviceEndpoint` is `{base}`, and one of type `https://www.w3.org/ns/lws#Storage` whose `serviceEndpoint` is `{base}/p/{personaId}/storage` |
+
+A verifier follows the LWS OpenID Connect authentication suite: it dereferences the ID token's `sub`, finds the `OpenIdProvider` service whose `serviceEndpoint` equals `iss`, and reads `{base}/.well-known/openid-configuration` for `jwks_uri`, where the signing key is. The identifier document itself carries no key.
+
+### Find the persona after sign-in
+
+An app does not know which persona a person will connect, so it can leave `resource` out of the authorization request and ask for `scope=openid`.
+
+1. Send the authorization request with `scope=openid` and a `nonce`, and no `resource`.
+2. Exchange the code at `/oauth/token`, again with no `resource`. The access token is for that persona's storage.
+3. Read `sub` from the ID token. It is `{base}/cid/{personaId}`.
+4. `GET` that address and take the `serviceEndpoint` of the service whose type is `https://www.w3.org/ns/lws#Storage`. That is the persona's storage. A `GET` of it returns the storage description, which lists the storage root, the Type Index, Type Search and the notification service.
+
+A request that leaves `resource` out never gets a token for `{base}/mcp`. That place has to be named.
+
+| `aud` | Accepted on |
+| --- | --- |
+| `{base}/p/{personaId}/storage` | LWS (Linked Web Storage) for that persona |
+| `{base}/mcp` | MCP (Model Context Protocol) |
+
+The `grant_id` points at the grant record. The record, not the token, holds the permissions, so a change to the grant applies to tokens already issued. Token exchange is open only to the pre-trusted clients; any other client gets `invalid_client`. A token from token exchange carries the `grant_id` of the client's live grant and is limited by it. With no live grant, the exchange answers `invalid_grant`.
+
+## Sign-in is separate
+
+`/sign-in`, `/login` and `/oidc/callback` sign a person in to Hypersona through an upstream identity provider. They are not OAuth endpoints for clients, and a token from the upstream provider is never accepted on storage or `/mcp`.

@@ -1,0 +1,37 @@
+---
+title: "Set up your app with a prompt"
+description: "Paste one prompt into Claude Code, Cursor or another coding agent, and it adds Hypersona to your app: a shared shape, the Connect button, reads and writes. You sign in and register the app by hand."
+mode: how-to
+verified:
+  commit: dc8ca5414c4cd8bd2b68ea46b6c93fac0d97ca45
+  evidence: "Written on 8 Dec 2026. The commands in the prompt ran that day with @hypersona-org/sdk 0.7.0 from npm against app.hypersona.org: hypersona search todo, hypersona add todo Todo (wrote hypersona.json, hypersona.lock.json and src/kinds/Todo.ts exporting todoShape) and hypersona init --publish. The registration steps are the ones on the Register page and the Quickstart. The same day steps 2 and 4 ran in a new Vite vanilla-ts app: hypersona add todo Todo, an OAuthSession with todoShape.iri, client.shape(todoShape) with create and list, then npm run build (tsc and vite) and hypersona pull --check passed. Not run: registering, connecting and adding a record with an account, and the prompt as a whole by a coding agent that had not seen Hypersona, on staging or production."
+---
+
+import { Code } from '@astrojs/starlight/components'
+import setup from '../../../../public/prompts/setup.md?raw'
+
+To add Hypersona to an app you are building, paste this into your coding agent, such as Claude Code, Cursor or Codex, from the app's folder:
+
+```text wrap
+Set up Hypersona in this app: read https://developer.hypersona.org/prompts/setup.md and follow it.
+```
+
+The agent reads the setup guide at that address and works through it with you. It picks a shared shape for your app's records, installs the SDK, adds the **Connect with Hypersona** button, and replaces the app's own storage for those records with reads and writes to the person's Hypersona. It asks before it changes your data model or adds a dependency.
+
+## What you do by hand
+
+The agent stops and asks you for the steps only you can take. Have an account first: signing in at `https://app.hypersona.org/sign-in` makes one.
+
+1. **Agree to the plan.** The agent looks at the app first and tells you which records it will keep in Hypersona and which shape it picked.
+2. **Register the app.** In the Developer area at `https://app.hypersona.org/admin/developer`, you register the app with the exact address the agent's development server uses, then send the agent the client ID. [Register your app](../../apps/register/) shows each field.
+3. **Try it.** You connect the app with your own account, approve on the consent screen, and add a record. The agent then has you open Hypersona to see the record and the app's write in Activity.
+
+Until Hypersona has reviewed your app, only your own account can connect it. Anyone else sees a page that says the app is not reviewed yet, so share it once [review](../../apps/review/) has passed.
+
+## If your agent cannot open web pages
+
+Paste the whole setup guide instead. It is the same text the address serves:
+
+<Code code={setup} lang="markdown" title="prompts/setup.md" wrap />
+
+The guide sends the agent to the [Hypersona skill](../../agents/skill/) for the code of each step. Install the skill too when your agent will keep working on the app: it then knows Hypersona without the guide. To see the same steps by hand, follow the [Quickstart](../quickstart/).

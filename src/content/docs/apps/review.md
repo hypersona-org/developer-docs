@@ -1,0 +1,92 @@
+---
+title: "How app review works"
+description: "What Hypersona checks before other people can connect your app, what sends a reviewed app back to review, how long it takes, and where to ask for help."
+mode: explanation
+verified:
+  commit: 9305ab1ad20dd8a52f3b2e1fd6dec6a66b9e2cdb
+  evidence: "Read in code at this commit: ReviewState (unreviewed, in_review, reviewed), DeveloperClients.requestReview (publisher details and passing checks first), markReviewed (the client ID document must still match, a waiting logo must be the one the reviewer saw), sendBack (a note of 1 to 1000 characters, the app becomes a draft), undoReview and backToReview (publisher details, a terms or privacy link change, or an added redirect URI of a hosted app; setRedirectUris), RegisteredClient.usableBy and MintingOwner (an app that is not reviewed gets no token for another account), ConsentClients (redirects must be registered ones), the reviewer's checklist in AppReviewDetails.vue, the app page in DeveloperAppView.vue and the ask page in DeveloperAskReviewView.vue. DeveloperClientsTest and the developerReview and reviews web tests ran in CI. Not run on staging for this page. The wait is the owner's wording on THU-314; support@hypersona.org is live (THU-613). Updated 2 Dec 2026: the refused refresh while the app waits for review was read in code at 2dd21956 (AuthorizationServer requireMintable), and the reconnect in the SDK (oauth.ts), not run. Updated 3 Dec 2026: the optional company or VAT number in any format was read in code (PublisherDetails.valid) and ran in PublisherRulesTest and the developerReview web tests on its branch."
+---
+
+Review is how Hypersona makes sure people know who they are giving their data to. Your app works for your own account from the moment you register it. After a person at Hypersona has reviewed it, anyone can connect it, and the consent screen says "Reviewed by Hypersona".
+
+Review looks at who publishes the app and whether it is what it says it is. It is not a security audit of your code, and it does not mean Hypersona endorses your app.
+
+## Where an app stands
+
+Your app's page in the Developer area always says which of three states it is in:
+
+| State | What the page says | Who can connect |
+| --- | --- | --- |
+| Not reviewed | "Only you can connect with this app. Other people can after Hypersona reviews it." | Only the account that registered it. |
+| Waiting for review | "Hypersona is reviewing this app. Until then only you can connect with it." | Only the account that registered it. |
+| Reviewed | "People can connect with this app." | Anyone with a Hypersona account. |
+
+While an app is not reviewed, anyone else who tries to connect sees a Hypersona page that says the app is not reviewed yet. They get no consent form and are not sent back to your app, and Hypersona issues no token for their account.
+
+## What you send
+
+Open your app's page and choose **Ask for review**. The page asks for three things:
+
+- **Who publishes your apps.** You say this once for your account: a private person, or an organisation. For an organisation, give its legal name, address, country, contact email address and website, and if you like its company or VAT number, in any format (for example `DE123456789`). For a private person, give a name and a country. People see the publisher on the consent screen and on ShapeHub. For a private person they see only the name and the country. To change it later, open **Developer profile** in the Developer section of the sidebar, or under More on a phone.
+- **A terms of service link and a privacy policy link** for this app. Both must open a page. If Hypersona hosts your client ID document, you type them here. If you host your own, they are `tos_uri` and `policy_uri` in it.
+- **A client ID document that passes every check**, if you host your own. The page lists any check that fails, and you can fix it and check again. A document Hypersona hosts passes by construction. The checks are in [Client ID document](../../reference/client-id-document/).
+
+Hypersona does not accept the request until all three are in order, so a reviewer never sees an app that is not ready.
+
+## What a reviewer checks
+
+A reviewer opens your app's details, its client ID document and both links. Before they can mark it reviewed, they confirm each of these:
+
+- Both links open a real terms page and a real privacy policy.
+- The privacy policy names the publisher you gave.
+- For an organisation: its legal name, address and any number you gave match a public source.
+- The app does what its name and page say.
+- The logo, if you uploaded one, is your app's own brand, with no Hypersona mark in it.
+
+Hypersona also reads your client ID document again at that moment. If its name, redirect URIs, terms or privacy link no longer match what you registered, the app cannot be marked reviewed.
+
+The same rules apply to every app. The [rules for developers](https://hypersona.org/legal/terms) in the terms of service say what an app must do, such as ask only for the kinds of data it needs, tell the truth in its name and links, and follow its own privacy policy.
+
+## How it ends
+
+A review ends one of two ways:
+
+- **Reviewed.** Anyone can connect your app, and the consent screen shows "Reviewed by Hypersona".
+- **Sent back.** The reviewer writes a short note that says what to fix. Your app's page shows "Hypersona sent {your app} back on {date}", the note, and "Fix it, then ask for review again." The app is a draft again, and it works for your own account as before.
+
+Neither outcome changes what people already allowed. Grants stay as they were.
+
+## How long it takes
+
+Usually within a few days. A person at Hypersona reviews each app by hand, and the list they work from puts the app that asked first at the top. If you have heard nothing after a week, write to support.
+
+## What sends a reviewed app back to review
+
+A reviewed app stays reviewed while what the reviewer saw stays true. These changes send it back to Waiting for review:
+
+- **You change your publisher details.** Every reviewed app you publish goes back, since the details belong to your account.
+- **You add a redirect URI** to an app whose document Hypersona hosts. Removing one does not send the app back.
+- **You change the terms or privacy link** of an app whose document Hypersona hosts. An app with its own document must keep the links it was reviewed with: a reviewer cannot approve it again while the document says something else.
+- **Hypersona takes the review back**, for example after a report that the app breaks the rules.
+
+While the app waits for review again, only your own account can connect it, and Hypersona issues no new token to anyone else's. People who already allowed it keep their grant, but Hypersona refuses to refresh their app's token until the app is reviewed again. An app on the TypeScript SDK then asks them to connect again, and the grant they gave is still there. Plan redirect, link and publisher changes with that in mind.
+
+A new logo on a reviewed app does not send the app back. The new picture waits for a reviewer, and people keep seeing your current logo, or Hypersona's tile, until it is approved. A refused logo is never shown.
+
+## What you cannot change on a registered app
+
+The name is fixed when you register. So are the redirect URIs of an app with its own client ID document: they are what the reviewer saw, and a sign-in to any other redirect URI is refused. To change them, register the app again: it gets a new client ID, needs its own review, and people approve it again.
+
+An app whose document Hypersona hosts can change its redirect URIs on its page under **Your apps**: add an address, or remove one as long as one is left. Each new address gets the same checks as at registration, so its host must already resolve in DNS. The change holds from the next sign-in, and the client ID stays the same, so people keep their grants.
+
+## Delete an app
+
+Delete an app you no longer run from its page under **Your apps**: **Delete app** at the bottom. Everyone who connected it loses its access at once, and its sign-ins stop working. A reviewed app leaves ShapeHub. People keep everything they stored with it. You can't undo it: to use the same client ID again, register it again, and it needs its own review, and people approve it again.
+
+## Where to get help
+
+Write to [support@hypersona.org](mailto:support@hypersona.org) with your app's client ID. Write to [security@hypersona.org](mailto:security@hypersona.org) if a credential leaks or your app has a security incident that affects Hypersona users.
+
+## Shape packages are reviewed too
+
+A shape package you publish can be used at once by anyone with its address. ShapeHub lists it for everyone after a reviewer has checked that its names and labels say what the data is, that it does not copy another package, and that nothing in it looks like a trick to collect data. [Publish a shape package](../../shapes/publish/) says more.

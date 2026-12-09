@@ -1,0 +1,65 @@
+---
+editUrl: false
+next: false
+prev: false
+title: "buildAuthorizationRequest"
+---
+
+> **buildAuthorizationRequest**(`input`, `material`): [`AuthorizationRequest`](/reference/api/interfaces/authorizationrequest/)
+
+Public surface TypeDoc reads. This file is not a runtime entry.
+It re-exports the package entry points in packages/sdk/package.json and the typegen bin.
+
+## Parameters
+
+### input
+
+#### authorizationEndpoint
+
+`string`
+
+#### clientId
+
+`string`
+
+#### issuer
+
+`string`
+
+#### loginHint?
+
+`string`
+
+A persona the app wants, as the `sub` of an earlier ID token. The server uses it only for the signed-in person's own persona.
+
+#### nonce?
+
+`string`
+
+Required when `scope` contains `openid`. Ignored otherwise.
+
+#### prompt?
+
+`Prompt`[]
+
+#### redirectUri
+
+`string`
+
+#### resource?
+
+`string`
+
+#### scope?
+
+`string`
+
+Space-separated scope. A nonce is sent only when this contains `openid`.
+
+### material
+
+[`PkceMaterial`](/reference/api/interfaces/pkcematerial/)
+
+## Returns
+
+[`AuthorizationRequest`](/reference/api/interfaces/authorizationrequest/)

@@ -1,0 +1,152 @@
+---
+title: "LWS paths, verbs, and limits"
+description: "Addresses, methods, status codes, and limits for one persona's Linked Web Storage tree."
+mode: reference
+verified:
+  commit: 091894facc12a62ce32064a3870fa45212cd6d7b
+  evidence: "Cross-origin rules and todo 1.1.0 were read in code at this commit. Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The storage description, container and document creation, a shape refusal, a conditional write, a listing, the type index, and type search were exercised. The remaining rows were read in code and in the engineering server reference. The loopback browser origin was read in CorsOrigins at ba07a6e, and ran in the sandbox on 13 Nov 2026. Updated 2 Dec 2026, read in code at 2dd21956 and not run: the write preconditions (Preconditions), the nesting limits (ConformanceGuard, MetadataService, IndexProjector), the index timing (TypeIndexer), and revocation for code-flow and exchanged tokens (ConsentBearerFilter, StoredAccessRevocation)."
+---
+
+`{base}` is the address of the Hypersona service. `{personaId}` is the persona's UUID. The server follows the [LWS 1.0 core editor's draft](https://w3c.github.io/lws-protocol/lws10-core/) of 23 November 2026, which comes after the [Working Draft of 23 October 2026](https://www.w3.org/TR/2026/WD-lws10-core-20261023/). [LWS conformance](../lws-conformance/) shows how this release scores against the LWS test suites.
+
+## Credentials
+
+| Credential | Access |
+| --- | --- |
+| Access token for `{base}/p/{personaId}/storage` | What the client's grant names. |
+| Access token from token exchange | What the client's grant names, for 300 seconds. |
+| Signed-in session of the account that owns the persona | The persona's whole store. |
+
+The storage description answers `GET`, `HEAD` and `OPTIONS` without a credential, so a client can check it after a 401 and before it asks for a token, as LWS discovery validation requires. A persona that does not exist is HTTP 404. Any other request with no credential is HTTP 401 with `WWW-Authenticate: Bearer realm="hypersona", resource_metadata="<metadata URL>"`. A rejected token adds `error="invalid_token"`. The body is never the document. API keys are not accepted on the hosted service.
+
+## Addresses
+
+| Address | Role |
+| --- | --- |
+| `GET /p/{personaId}/storage` | Storage description, `application/cid`. Lists `StorageRoot`, `TypeIndexService`, `TypeSearchService`, and `NotificationService` with `subscriptionType` `EventStreamSubscription` and `WebhookSubscription`. |
+| `/p/{personaId}/r/{id}` | One resource. MCP uses the same IRI. |
+| `/p/{personaId}/r/{id}/linkset` | Linkset for that resource, `application/linkset+json`. |
+| The `describedby` link target | RDF metadata for that resource. |
+| `GET /p/{personaId}/types` | Type index, paged. |
+| `QUERY` or `POST /p/{personaId}/types/search` | Type search. Body `application/lws-query+json`, at most 64 KiB. Both methods give the same answer; use `POST` from a browser, because the hosted service's front end refuses `QUERY`. See [Type index and type search](#type-index-and-type-search). |
+| `GET` on a search page link | The page the `first` or `next` link names. See [Pages](#pages). |
+
+The storage description lists no `AccessRequestService` or `AccessGrantService`: apps and agents ask for access through OAuth and the consent screen. LWS endpoints for access requests and grants come with sharing between people.
+
+A resource id spelled in upper case or with a trailing slash gets HTTP 308 to the canonical IRI. A path that is not a persona id is HTTP 404.
+
+## Verbs
+
+| Request | Result |
+| --- | --- |
+| `POST` to a container | Stores the body with its `Content-Type`. HTTP 201 with `Location` and `ETag`. |
+| `POST` with `Link: <https://www.w3.org/ns/lws#Container>; rel="type"` | Creates a container. |
+| `POST` with `Link: <shape IRI>; rel="http://purl.org/dc/terms/conformsTo"` | Creates the document and declares the shape. Repeatable. |
+| `GET`, `HEAD` on a document | The stored bytes and media type, with `ETag`, `Last-Modified`, and `Accept-Ranges: bytes`. One `Range` returns HTTP 206. |
+| `GET` on a container | Members, with `id`, `type`, `items`, and `totalItems`, 100 a page ([Pages](#pages)). A data resource member gives its media type and size in `representations`, as `[{"format": "text/plain", "size": 5}]`. |
+| `PUT` | Replaces the bytes of a document or of its metadata. A `conformsTo` link can move the document to a newer version of its shape ([Shape check](#shape-check)). |
+| `PATCH` with `application/json-patch+json` | Patches a JSON document as it is at that moment, so a write in between is never overwritten. HTTP 204. HTTP 409 if the patch does not apply, or if other writes kept changing the document meanwhile: read it and send the patch again. HTTP 415 for a document that is not JSON. |
+| `PATCH` on a linkset | Adds and removes links in the metadata. |
+| `DELETE` | Removes a document or an empty container. HTTP 409 when the container has members. |
+
+A body in an RDF media type (JSON-LD, Turtle, TriG, N-Quads), sent with `POST` or `PUT`, must parse as that type, with every JSON-LD `@context` one the service can load. Otherwise it is HTTP 400 and nothing is stored.
+
+### Media types
+
+- Listings, type search pages and subscriptions are `application/ld+json; profile="https://www.w3.org/ns/lws/v1"`, and the storage description is `application/cid`, as in the LWS drafts since 23 Nov 2026. A request with no `Accept` header gets these types too.
+- A container has no other representation. An `Accept` header that admits none of these types, JSON or a wildcard, such as `text/turtle` or `application/lws+json` alone, is HTTP 406. Responses carry `Vary: Accept`.
+- `application/lws+json` and `application/lws+cid`, the types of earlier drafts, are no longer served. Read a member's media type and size from `representations`.
+- A browser sends a CORS preflight before a cross-origin request with the quoted `profile` parameter. The service answers preflights for registered app origins.
+
+### Pages
+
+Containers and type searches return 100 items a page. Every page has a `Link` with `rel="first"`, and one with `rel="next"` unless it is the last. Under a grant a page can hold fewer than 100 items and still link `next`: follow `next` until it is gone, and treat the `after` value as opaque.
+
+A search page link carries the search, so a `GET` on it needs no body, and the same access checks apply. A link whose filter does not unpack, or whose `after` was made for another search, persona or client, is HTTP 404. A `GET` on the search address itself is HTTP 405.
+
+### Metadata
+
+In a metadata `PUT`, relative IRIs resolve against the metadata resource, so `<>` names the metadata and not the document it describes. Name the document by its full IRI, the target of the metadata's `describes` link. A body that says something about the metadata resource and nothing about the document is HTTP 422, and nothing is stored.
+
+### Conditional requests and caching
+
+| Header | Answer |
+| --- | --- |
+| `If-Match`, `If-None-Match` | HTTP 412 or 304. |
+| `If-Modified-Since` on a read | HTTP 304. |
+| `If-Unmodified-Since` on a read | HTTP 412. |
+| `If-Unmodified-Since` on a write without `If-Match` | HTTP 412 when the resource changed after that date, and nothing changes. With `If-Match`, the date is ignored. |
+
+Every response has a `Link` with `rel="https://www.w3.org/ns/lws#storage"`.
+
+Responses under `{base}/p/` are `Cache-Control: private, no-cache`. A browser may keep a copy, but asks the service before it shows it again. Send the `ETag` you hold in `If-None-Match`: an unchanged document answers HTTP 304 with no body.
+
+## Shape check
+
+A document whose metadata says `dcterms:conformsTo` a shape is checked on every write of its content or metadata. A failing write is HTTP 422 `application/problem+json` with up to 100 `violations`, and nothing is stored. A document that declares no shape is not checked.
+
+On a `PUT` of a document, a `Link` header with `rel="http://purl.org/dc/terms/conformsTo"` that names a newer version of the declared shape, at the same major version, moves the document to that version and checks the new content against it. A replace writes the declared shape in the `@` form, whichever spelling it was saved with. It never adds a shape, and never moves to an older or another major version.
+
+A Markdown, plain text, PDF or image file that declares no shape has the base kind of its media type. The service states it as a `type` link on the file's `Link` header and in its linkset. It is server-managed: a linkset `PATCH` that changes it is HTTP 409.
+
+A write that takes away a shape the document declared, without declaring one that extends it, needs a grant that names that shape itself. Access through a broader kind is not enough: HTTP 403 `insufficient_scope`.
+
+Some kinds require facts in the metadata, such as the title and description of an Agent skill. A `POST` cannot carry metadata, so such a kind takes two requests: `POST` the file with no shape, then `PUT` its metadata with `dcterms:conformsTo` and the required facts. The first request needs create on the base kind, so a client granted only the specific kind cannot create it this way. Over MCP, `create_resource` takes the metadata in the same call.
+
+A consent token may `POST` a container when the grant includes create on a shape. Create on `https://www.w3.org/ns/lws#Container` alone is HTTP 403. A container `POST` that also sends `conformsTo` is HTTP 422. The container does not authorize a document of a shape the grant does not create. See [Write a document that follows a shape](../../apps/read-and-write/). Under that grant the client may set the new container's title once, with a metadata `PUT` holding only `dcterms:title`, while the container is under two minutes old, empty and untitled.
+
+The shipped `todo` shapes are `https://shapehub.org/hypersona/todo@1.0.0#Todo` to `https://shapehub.org/hypersona/todo@1.5.0#Todo`, plus `todo@1.3.0#Status` and `todo@1.4.0#Status`. The older spelling with a slash, such as `https://shapehub.org/hypersona/todo/1.4.0#Todo`, still works, and names that one version, in a search too. 1.1.0 refuses an empty `name`. 1.2.0 also does, and adds the optional `due`, `starred`, `description`, and `stepOf`. 1.3.0 adds the optional `statusGroup` and `status`, and the `Status` shape for a list's own statuses. 1.4.0 adds the optional `tags`: any number of non-empty strings.
+
+## Type index and type search
+
+The index is written in the same transaction as the document, so a search finds a document as soon as its write has answered. A search by shape finds documents that declare that shape and passed its check. A search by type finds documents that contain a node of that type anywhere, so a document with a nested node is found under the nested node's type too.
+
+A search body names the shape with `conformsTo`, in the `@` form:
+
+- `todo@1.5.0#Todo` matches that version, `todo@1.5#Todo` every 1.5.x, and `todo@1#Todo` every 1.x. Each also matches what was saved under a shape that extends it.
+- A term in the older slash form, `todo/1.5.0#Todo`, matches that version only.
+- A term that names no shape ShapeHub holds is HTTP 422, as on a create.
+- An app allowed to read a shape may also search by that shape's type, and gets only the resources of that shape and of the shapes that extend it.
+
+A major range finds every version of a kind:
+
+```json
+{"http://purl.org/dc/terms/conformsTo": ["https://shapehub.org/hypersona/todo@1#Todo"]}
+```
+
+For a grant-limited token, the class of a shape the grant gives read is listed. With `discover` on the grant, the index also lists other non-sensitive types, without their documents. A search by shape needs read on that shape. A search by type needs read on a shape that has the type as its class, and returns only documents of shapes the grant gives; a search by any other type is `404`. An empty search needs `discover`.
+
+## What a grant changes
+
+| Request with a grant-limited token | Result |
+| --- | --- |
+| Read a document of a shape the grant names | HTTP 200 |
+| Read any other document | HTTP 404 |
+| List a container | Only the members the grant covers |
+| Create, modify, or delete without that action on the shape | HTTP 403 |
+| Create a document that declares no shape, other than a plain file with a kind for its media type | HTTP 403 |
+| Any request after the grant is revoked | HTTP 401 `invalid_token`. A token from token exchange instead finds nothing (HTTP 404) until it expires, at most 300 seconds later. |
+| Any request under another persona's path | HTTP 401 |
+
+A signed-in person who asks for another persona's path gets HTTP 404.
+
+## Limits
+
+| Limit | Value |
+| --- | --- |
+| Listing page size | 100 |
+| Request body | 16 MB. Above that, HTTP 413. |
+| Type search filter | 64 KiB |
+| JSON patch | 1,000 operations (HTTP 413) and 32 levels of nesting (HTTP 400) |
+| RDF nesting | 256 levels. Metadata nested deeper is HTTP 400. A document that declares a shape and is nested deeper is HTTP 422. A document that declares no shape is stored as sent and not checked; one nested deeper is not indexed. |
+| Links on a resource, besides server-managed links | 1,000 (HTTP 422) |
+| Writers waiting on one resource | 16, for up to 5 seconds, then HTTP 503 with `Retry-After` |
+| Shape violations returned | 100 |
+
+Every other limit is on [Limits and quotas](../limits/).
+
+Errors are `application/problem+json`. HTTP 405 lists the allowed methods in `Allow`.
+
+## ShapeHub
+
+`GET {base}/shapes` and the package, context, and schema addresses under it need no credential. A browser origin is allowed only when a pre-trusted or registered client has a redirect address on that origin: `https` on a public host, or `http://localhost` or `http://127.0.0.1` with the redirect's port. An allowed response exposes `ETag`, `Link`, and `Location`.

@@ -1,0 +1,19 @@
+---
+// Starlight's footer, plus the release these pages document (THU-394). The Release workflow builds the site with
+// DOCS_RELEASE set to the release version; any other build says it documents unreleased code.
+import Default from '@astrojs/starlight/components/Footer.astro'
+import { releaseLine } from '../release.mjs'
+
+const line = releaseLine(process.env.DOCS_RELEASE)
+---
+
+<Default />
+<p class="hs-release">{line}</p>
+
+<style>
+  .hs-release {
+    margin-top: 1.5rem;
+    font-size: var(--sl-text-sm);
+    color: var(--sl-color-gray-3);
+  }
+</style>

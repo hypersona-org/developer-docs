@@ -1,0 +1,89 @@
+---
+title: "Publish a new version"
+description: "Change a published shape package: pick a minor or a major version, read what the check says changed, and know what people must approve again."
+mode: how-to
+verified:
+  commit: 9305ab1ad20dd8a52f3b2e1fd6dec6a66b9e2cdb
+  evidence: "Ran on 24 Nov 2026 against a local server of this commit with the bookshelf package of the tutorial: a 1.1.0 that adds an optional isbn (fine, 'added Book.isbn'), one that also makes author required (fine, with the hint newly_required), and one that changes the class of Book (refused, kind_changed). Grant coverage across a major version was read in code and in GrantVersionsTest. Not run on staging. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. On 6 Dec 2026 the command line's output changed to a first line with a mark, details under it and a Next line (THU-931): that format ran in shapes-cli.test.ts, project-cli.test.ts and term.test.ts, and against app.hypersona.org for init, search, add, update and pull; the example lines on this page are written in that format, not captured from the hosted service."
+---
+
+A published version never changes, so a change is a new version. Pick the number by one question: would a person who approved the old version think they approved this one too? If yes, raise the minor version. If not, raise the major version.
+
+`{base}` is `https://app.hypersona.org`.
+
+## Pick the version number
+
+| Change | Version | What people do |
+| --- | --- | --- |
+| Add an optional property, tighten a check, add a choice, fix a label | Minor, such as 1.0.0 to 1.1.0 | Nothing. A grant on the kind covers every version with the same first number. |
+| Rename the shape, change its class or the shape it extends, add personal details of a new sort, give a property another meaning | Major, such as 1.0.0 to 2.0.0 | Approve it on its own. It is a new kind, and your app asks for it. |
+
+[Versions](../versions/) explains the rule.
+
+## Make the change
+
+1. Copy the package file, and change the version in two places: `hsd:packageVersion`, and the `:` prefix that every shape, property and list address starts with.
+
+   ```turtle
+   @prefix : <https://shapehub.org/acme/bookshelf/1.1.0#> .
+   ...
+       hsd:packageVersion "1.1.0" ;
+   ```
+
+   In the Developer area, open the package in Your shapes and choose **Edit as new version** instead: the editor does both.
+
+2. Make your change. This one adds an optional ISBN:
+
+   ```turtle
+   :Book a hsd:Shape ;
+       ...
+       hsd:property :Book-name, :Book-author, :Book-state, :Book-isbn .
+
+   :Book-isbn a hsd:Property ;
+       rdfs:label "isbn" ;
+       hsd:path schema:isbn ;
+       hsd:datatype xsd:string ;
+       hsd:maxCount 1 .
+   ```
+
+3. Check it. The check compares it with the version before:
+
+   ```shell
+   npx hypersona check bookshelf.ttl
+   ```
+
+   ```text
+   ✓ bookshelf 1.1.0 is fine
+     It would be published at https://shapehub.org/acme/bookshelf/1.1.0
+     Against acme/bookshelf@1.0.0:
+       + Book.isbn
+
+   Next: hypersona publish publishes it
+   ```
+
+4. Read every hint before you publish. A hint does not stop the publish, but it says a document written for the old version may not pass the new one:
+
+   ```text
+     ! newly_required  Property author of Book is required now and was not in version 1.0.0. A document written for that version does not pass this one.
+   ```
+
+   `removed_in_same_major` says the same of a property you took out. Either is a reason to raise the major version instead.
+
+5. Publish it:
+
+   ```shell
+   npx hypersona publish bookshelf.ttl
+   ```
+
+## If the check refuses it
+
+- **`kind_changed`.** You changed a shape's class or the shape it extends within the same major version. A grant on `Book` covers every 1.x version, so this needs a new major version, such as `2.0.0`.
+- **`iri_outside_package`.** An address still starts with the old version. Change the `:` prefix too.
+- **`version_exists`.** That version is published. The answer names the next patch version.
+
+## After you publish
+
+- Your app keeps working on the old version. A document keeps the shape it was saved with, and an app on 1.0.0 reads a 1.1.0 book and ignores the `isbn`.
+- If your app edits documents that other apps write, move it to the newest version you know. An app on 1.0.0 does not know the `isbn`, so it cannot show it, let a person change it, or check it.
+- Generate the types again from the new version's files, as in [step 6 of the tutorial](../first-package/#6-generate-types-for-your-app).
+- ShapeHub lists the new version for everyone after Hypersona reviews it.

@@ -1,0 +1,143 @@
+---
+title: "MCP tools"
+description: "The MCP endpoint, its credentials, the eighteen tools with their arguments, and what a refusal looks like."
+mode: reference
+verified:
+  commit: 34127fa9151c101c1bcbc07a1368da7e9d80cbc1
+  evidence: "Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The tool list was read from tools/list. whoami, shapes-related lookups, types, find, browse, read, create_resource, and update_facts were called. The other tools were read from their schemas. check_package and publish_package, added later, were read in code at commit dd5fc32 and ran in its tests. Updated 2 Dec 2026, read in code at 2dd21956 and not run: the stored form after update_facts (RdfCodec) and API keys in the sandbox (ConsentBearerFilter)."
+---
+
+The MCP (Model Context Protocol) endpoint is `{base}/mcp`, over Streamable HTTP. `{base}` is the address of the Hypersona service. The legacy SSE paths `/mcp/sse` and `/mcp/messages/*` are denied. The tools read and write the same documents as LWS (Linked Web Storage), at the same IRIs.
+
+## Credentials
+
+| Credential | Access |
+| --- | --- |
+| Access token with audience `{base}/mcp` | What the client's grant names. |
+| Signed-in session of the account that owns the persona | The persona's whole store. |
+
+A rejected token is HTTP 401 with `WWW-Authenticate: Bearer realm="hypersona", resource_metadata="{base}/.well-known/oauth-protected-resource/mcp", error="invalid_token"`. A token issued for storage is not accepted. API keys are not accepted. A request with an `Origin` header is HTTP 403 unless the origin is the service's own, whether or not it carries a credential. The body is the plain text `Origin is not allowed`.
+
+When an agent connects, the `initialize` answer carries short instructions: what a persona and a shape are, which tools to start with, and that an approval link goes to the person as it is, after which the agent makes the same call again.
+
+## Tools
+
+Eighteen tools, in four groups. Start with `whoami`, then `types` or `shapes`. A tool that changes or deletes a document takes the `version` the last read returned.
+
+To learn who you act as and what the store holds:
+
+| Tool | Arguments | What it does |
+| --- | --- | --- |
+| `whoami` | none | The persona this credential acts as: `id`, `name`, `root` (the IRI of its storage root), and `description` when it has one. |
+| `types` | `cursor` | The types in the store, each with how many of them you may read. |
+| `shapes` | none | The shapes in ShapeHub and the properties each requires, in the `@` form, such as `todo@1.4.0#Todo`. |
+| `get_shape` | `shape` | Everything needed to write one shape: context, schema and examples. |
+
+To find and read documents:
+
+| Tool | Arguments | What it does |
+| --- | --- | --- |
+| `find` | `type`, `shape`, `cursor` | Documents of a type, or that declare a shape, wherever they are. |
+| `browse` | `container`, `cursor` | One page of a container. Omit `container` for the root. |
+| `read` | `iri`, `frame` | One document with its `version`. |
+| `read_many` | `iris` | Up to 100 documents in one call, each as `read` returns it. |
+| `read_metadata` | `iri` | The document's metadata as JSON-LD, with its version. |
+
+To write:
+
+| Tool | Arguments | What it does |
+| --- | --- | --- |
+| `create_resource` | `container`, `content`, `mediaType`, `metadata`, `shape` | Stores text or RDF in a container. |
+| `replace_resource` | `iri`, `content`, `mediaType`, `version` | Replaces the content. Text only, like `create_resource`. |
+| `update_facts` | `iri`, `add`, `remove`, `version` | Removes and adds RDF facts in one write. `add` and `remove` each hold `jsonld` or `turtle`. |
+| `set_metadata` | `iri`, `jsonld` or `turtle`, `version` | Replaces the metadata. `version` is the one from `read_metadata`. |
+| `create_container` | `container`, `title` | Creates an empty container named `title`. |
+| `delete_resource` | `iri`, `version` | Deletes one resource and its metadata. |
+| `set_home` | `shape`, `container` | Makes a container the shape's home folder. Only the storage owner may call it. |
+
+To add a new kind to ShapeHub:
+
+| Tool | Arguments | What it does |
+| --- | --- | --- |
+| `check_package` | `turtle` | Checks a shape package written in Turtle and changes nothing. |
+| `publish_package` | `turtle` | Publishes a shape package under the person's developer name, after they approve. |
+
+### Find documents
+
+- **By shape.** Name a shape in the `@` form: `todo@1#Todo` finds every 1.x version, `todo@1.4#Todo` every 1.4.x, and `todo@1.4.0#Todo` that version. A shape in the older slash form finds that version only. A shape ShapeHub does not hold is a tool error that says so; `shapes` lists the ones it holds.
+- **By type.** An agent allowed to read a shape may also search by that shape's type, and finds only the documents of that shape and of the shapes that extend it.
+- **Counts.** A count in `types` is the same number `find` with that type gives as `total`.
+- **Home folders.** In `types`, a type that is the class of a shape with a home folder lists it in `homes`, as `shape` and `container`. In `browse`, a shape's home folder lists that shape in `homeOf`, and `holds` lists the shapes of the documents a folder holds at any depth. Hypersona sets both, and each shows only shapes you may read.
+
+### Read documents
+
+`read` returns RDF as JSON-LD, and a text file (Markdown, plain text, JSON, XML, YAML) as its text, with its `iri` and `mediaType`. A file that is not text, such as a PDF, is a tool error that names its media type and size; read it over LWS, which serves the stored bytes at the same IRI.
+
+`read_many` returns `items` in the order asked, each with `iri`, `version`, `mediaType`, and `text` or `document`. A document you may not read, a folder, a file that is not text, or one past the size budget of the call has an `error` instead. Use it to compare many notes with what an agent already holds.
+
+For a file that declares no kind, `read_metadata` also names the kind the service gave it from its media type.
+
+### Write documents
+
+- **Content.** `content` is a string: send JSON-LD as JSON text, with an `@context`. `shape` declares the shape in the same write. A media type that is neither text nor RDF, such as a PDF or an image, is a tool error: store those files over LWS.
+- **Where it goes.** Leave `container` out to store the document in the shape's home folder in the storage root, titled with the kind's plural ("Todos" for Todo). Hypersona makes the folder when the person grants create on the shape, or on the first such call. Content with no shape needs a `container`.
+- **Metadata.** `set_metadata` must keep the `dcterms:conformsTo` the metadata has, or declare a kind that extends it: taking a kind away needs a grant that names that kind itself. The result names `iri` and its `version`, with the metadata's IRI and new version in `metadata` and `metadataVersion`.
+- **Delete.** `delete_resource` deletes exactly the resource you name, with the `version` from `read`, or from `browse` for a container. A container must be empty first. The storage root and metadata resources cannot be deleted.
+- **Home.** After `set_home`, new documents go to the new home; documents stored before stay where they are.
+
+### Write with a shape
+
+`get_shape` returns the shape's JSON-LD context and JSON Schema, its `description`, and its `examples`, each with a `name`, a `description` and a `document` in JSON-LD ready to pass to `create_resource`. Write a document of that shape with this context: `https://hypersona.org/ns/v1` defines only general terms, and a term a context does not define is dropped and then reported as missing.
+
+It does not return the package's skills for now: no agent gets skill text through the MCP server. It also takes the IRI of a shape from a published package that waits for review, which `shapes` does not list yet.
+
+### Publish a shape package
+
+1. Call `shapes` first, and reuse a kind that fits.
+2. `check_package` says whether the package is ok, lists each error and hint in plain words, and the changes against the previous version. Without a developer name, it links to the page where the person picks one.
+3. `publish_package` answers with status `approval_needed` and an `approvalUrl`. The person approves on that page within 24 hours.
+4. Call `publish_package` again with the same package. The answer then has status `published` and the address.
+
+A published version never changes; publish a fix as a new version. Anyone with a version's address can use its shapes at once. `shapes` and the catalog list it after Hypersona reviewed it.
+
+## Behaviour to rely on
+
+- **Versions.** `read` returns a `version`. A write passes it back. The same number is the `ETag` over LWS.
+- **Shape check.** A write that declares a shape is checked before it is stored. A refusal is a tool error whose text carries `detail` and `violations`. If neither the `shape` argument nor the metadata declares a shape, the content is not checked. A type in the content does not select a shape.
+- **Naming a node.** `update_facts` matches facts by subject. A node with no `@id` in the stored document cannot be named, so a `remove` does not match it.
+- **Stored form.** After `update_facts` on a JSON-LD document, the stored bytes are the document's JSON-LD compacted with its own `@context`, not the text that was first sent. When the original has no single top-level object, or the result would nest too deep, they are expanded JSON-LD instead.
+- **Home folders.** A shape's home folder is a place, not a permission. Minor versions of a shape share one home. What an agent may see follows the shape wherever its documents are, so moving a home or storing a document elsewhere changes no access.
+- **Results.** Each result has `content` text and the same data as `structuredContent`. A resource is always `iri` and its media type `mediaType`, except in `browse`, which returns the LWS container representation as LWS names it: `id`, and `format` in `representations`.
+- **Errors.** A call that fails or is refused is a tool result with `isError: true`, not a JSON-RPC error, so the agent reads it. It has text and no `structuredContent`, except `publish_package`, whose `invalid` and `declined` answers keep their result with `status`. A refusal from the grant also names its code in `_meta["org.hypersona/denial"]`: `error`, `error_description`, `error_uri`, and for an approval ask `approval_url` and `approval_request`.
+
+## Refusals from a grant
+
+| Call with a grant-limited token | Result |
+| --- | --- |
+| Read a document the grant does not cover | Tool error: "Open this link to let `<agent>` see this data in `<persona>`." and an approval address |
+| Change a document without modify on its type | Tool error: "Open this link to let `<agent>` change this data in `<persona>`." and an approval address |
+| Delete a document without delete on its type | Tool error: "Open this link to let `<agent>` delete this data in `<persona>`." and an approval address |
+| Create a container that the grant does not cover | Tool error with no approval address. A container can be added once the grant lets the agent add one kind of data. |
+| Read, change, delete or `create_resource` on data with no kind | Tool error with no approval address: "Hypersona gives access per kind of data, and this has no kind, so there is nothing the person can approve." To add data, pass a shape and call again. A Markdown or plain text file gets a kind without one. |
+| `find` or `create_resource` on a kind the grant does not cover | Tool error: "Open this link to let `<agent>` see your `<kinds>` in `<persona>`." (or "add"), with the kind as a plural noun such as "to-dos", and an approval address. A sensitive kind is not named. |
+| `browse`, `find`, `types` | Only what the grant covers |
+
+The approval address is `{base}/consent/approve/{requestId}`. The person opens it while signed in and approves or refuses. `GET {base}/consent/requests/{requestId}` with the agent's own token returns `status`: `pending`, `approved`, `denied` (with `error` `access_denied`) or `expired` (with `error` `expired`). A request expires 24 hours after it was made; after a refusal or expiry, the next ask makes a new request.
+
+## Resources and notifications
+
+`resources/read` on a stored IRI returns the bytes LWS would serve. `resources/list` exposes the Hypersona JSON-LD context. It is not a catalogue of stored documents.
+
+A committed write, from LWS or MCP, sends `notifications/resources/updated` to that persona's listeners. A create notifies the parent container. At most 32 listen streams stay open for one persona.
+
+## Limits
+
+| Limit | Value |
+| --- | --- |
+| Largest document `read` parses | 10 MiB |
+| Largest model `read` frames | 50,000 triples |
+| Largest text file `read` returns | 1 MiB |
+| Most bytes one `read_many` returns, all documents together | 1 MiB |
+| Most documents one `read_many` reads | 100 |
+
+Every other limit is on [Limits and quotas](../limits/).
