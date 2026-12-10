@@ -4,7 +4,7 @@ description: "Hypersona's authorization server: discovery documents, the authori
 mode: reference
 verified:
   commit: 091894facc12a62ce32064a3870fa45212cd6d7b
-  evidence: "The openid rule for ID tokens, the persona identifier document and OpenID Provider metadata (verified through discovery, as the LWS OpenID Connect suite describes) were checked against the tests of the CID slice (AuthorizationServerTest), not run against an instance. Discovery, the authorization code flow with PKCE, refresh, token exchange, and the errors ran against 34127fa with a grant inserted by hand. Pushed authorization, client registration, the owner scope, the nonce rule, and the grant check on token exchange were read in code at this commit (AuthorizationServer, ConsentConnect, ParResource, DeveloperClientsApi, ReviewedClients, TokenExchange). The lines on how a first grant is reached were updated for PR #104, the lines on your own app for the developer app review change, and the lines on plain authorize for registered apps, each checked against its tests (AuthorizationServerTest, DeveloperClientsTest), not run against an instance. The login_hint and prompt lines were checked against PersonaChoiceFlowTest (THU-421), not run against an instance. The revocation endpoint, the second use of a code, the at+jwt type, the repeated-parameter rule, the new metadata fields and the client document cache were checked against AuthorizationServerTest and RemoteClientMetadataTest (ran, 23 Nov 2026), not run against an instance. Updated 2 Dec 2026, read in code at 2dd21956 and not run: 401 for an unknown client and 400 for a bad redirect (AuthorizationServer, ConsentConnect), the state limit, the optional nonce, the client document cache, and token exchange for pre-trusted clients only with its 300-second survival (TokenExchange, ConsentTokens)."
+  evidence: "The openid rule for ID tokens, the persona identifier document and OpenID Provider metadata (verified through discovery, as the LWS OpenID Connect suite describes) were checked against the tests of the CID slice (AuthorizationServerTest), not run against an instance. Discovery, the authorization code flow with PKCE, refresh, token exchange, and the errors ran against 34127fa with a grant inserted by hand. Pushed authorization, client registration, the owner scope, the nonce rule, and the grant check on token exchange were read in code at this commit (AuthorizationServer, ConsentConnect, ParResource, DeveloperClientsApi, ReviewedClients, TokenExchange). The lines on how a first grant is reached were updated for PR #104, the lines on your own app for the developer app review change, and the lines on plain authorize for registered apps, each checked against its tests (AuthorizationServerTest, DeveloperClientsTest), not run against an instance. The login_hint and prompt lines were checked against PersonaChoiceFlowTest (THU-421), not run against an instance. The revocation endpoint, the second use of a code, the at+jwt type, the repeated-parameter rule, the new metadata fields and the client document cache were checked against AuthorizationServerTest and RemoteClientMetadataTest (ran, 23 Nov 2026), not run against an instance. Updated 2 Dec 2026, read in code at 2dd21956 and not run: 401 for an unknown client and 400 for a bad redirect (AuthorizationServer, ConsentConnect), the state limit, the optional nonce, the client document cache, and token exchange for pre-trusted clients only with its 300-second survival (TokenExchange, ConsentTokens). Updated 10 Dec 2026 for the email scope (hypersona-app pull request 906, EmailScopeTest ran locally; not run against an instance; merge this only once that release is live)."
 ---
 
 Hypersona is its own OAuth authorization server. `{base}` is the address of the Hypersona service, and it is also the issuer. The subject of every token is a persona, written `{base}/cid/{personaId}`.
@@ -34,7 +34,7 @@ Hypersona is its own OAuth authorization server. `{base}` is the address of the 
 | `jwks_uri` | `{base}/jwks` |
 | `revocation_endpoint` | `{base}/oauth/revoke` |
 | `revocation_endpoint_auth_methods_supported` | `none` |
-| `scopes_supported` | `openid` |
+| `scopes_supported` | `openid`, `email` |
 | `response_types_supported` | `code` |
 | `response_modes_supported` | `query` |
 | `grant_types_supported` | `authorization_code`, `refresh_token`, `urn:ietf:params:oauth:grant-type:token-exchange` |
@@ -100,7 +100,7 @@ Before your first review request, say who publishes your apps with `PUT {base}/a
 | `code_challenge`, `code_challenge_method` | PKCE (Proof Key for Code Exchange). The method is `S256`. |
 | `resource` | Optional. `{base}/p/{personaId}/storage` or `{base}/mcp`. Left out, it means the storage of the persona that connects, so an app does not need the persona's id before sign-in. See [Find the persona after sign-in](#find-the-persona-after-sign-in). |
 | `state` | Required. At most 500 characters. |
-| `scope` | Optional. At most 500 characters. `owner` is refused for any client but Hypersona's admin front end. |
+| `scope` | Optional. At most 500 characters. `owner` is refused for any client but Hypersona's admin front end. `email` is refused for any client Hypersona has not allowed to ask for it: it is not open to every app. For an allowed client the approval page shows the person the email address they sign in with and that the client will see it, and the person agrees by connecting, once for each persona. |
 | `nonce` | Optional. At most 128 characters. Without it, a request whose `scope` contains `openid` still passes, and the answer carries no ID token. |
 | `login_hint` | Optional. A persona of the signed-in account: its `sub`, `{base}/cid/{personaId}`, or the bare id. At most 600 characters. A persona the account does not own is ignored. See [Let people choose a persona](../../apps/choose-a-persona/). |
 | `prompt` | Optional. `none`, `consent`, `select_account`, or `consent select_account`. `login` is ignored. `none` cannot be combined with another value. |
@@ -118,7 +118,7 @@ Success is HTTP 302 to `redirect_uri` with `code`, `state`, and `iss`.
 | A `resource` that is not the storage of one of the account's personas, or `/mcp` | Redirect with `error=invalid_target` |
 | Account not approved | Redirect with `error=access_denied` |
 | No persona connects without a page, or `prompt` asks for one | The consent screen, as for a pushed request below. A named persona, or the only persona, with a live grant for the client connects without one, unless the redirect is not `https` or is on the person's computer (`localhost`, `127.0.0.1`, `[::1]`): then the screen asks for one click on Continue. |
-| `owner` scope from a client that may not ask for it | Redirect with `error=invalid_scope` |
+| `owner` or `email` scope from a client that may not ask for it | Redirect with `error=invalid_scope`. `POST /oauth/par` answers `400` `invalid_scope`. |
 
 An error redirect also carries `state` and `iss`.
 
@@ -177,7 +177,7 @@ All tokens are JWTs signed with ES256. Verify them with the keys at `/jwks`. Acc
 | --- | --- | --- |
 | Access token from the code flow, `typ` `at+jwt` | `iss`, `sub`, `aud`, `client_id`, `grant_id`, `iat`, `exp`, `jti` | 300 seconds |
 | Access token from token exchange, `typ` `at+jwt` | `iss`, `sub`, `aud`, `client_id`, `grant_id`, `iat`, `exp`, `jti` | 300 seconds |
-| ID token, only for `scope` with `openid` | `iss`, `sub`, `aud` and `azp` (the client), `nonce` when one was sent, `name` (the name of the persona), `iat`, `exp`, `jti` | 300 seconds |
+| ID token, only for `scope` with `openid` | `iss`, `sub`, `aud` and `azp` (the client), `nonce` when one was sent, `name` (the name of the persona), `iat`, `exp`, `jti`. With the `email` scope, for an allowed client and after the person connected on a page that showed the address: `email` and `email_verified` (always `true`: an address the identity provider did not verify is never given). | 300 seconds |
 
 An ID token is not accepted on storage or `/mcp`. Present the access token there.
 
