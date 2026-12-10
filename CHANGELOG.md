@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.0](https://github.com/hypersona-org/developer-docs/compare/v1.1.0...v1.2.0) (2026-12-10)
+
+
+### Features
+
+* serve llms.txt and every page as Markdown for coding agents (THU-962) ([#10](https://github.com/hypersona-org/developer-docs/issues/10)) ([696e40f](https://github.com/hypersona-org/developer-docs/commit/696e40f6dfeab8f6538e7ec9c8fc6c9781f1b8b3))
+
 ## [1.1.0](https://github.com/hypersona-org/developer-docs/compare/v1.0.1...v1.1.0) (2026-12-09)
 
 
