@@ -7,8 +7,8 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --experimental-strip-types --import ./test/register.mjs --test --test-reporter=spec test/site-config.test.ts test/public-pages.test.ts",
-    "coverage": "mkdir -p coverage && node --experimental-strip-types --experimental-test-coverage --test-reporter=lcov --import ./test/register.mjs --test test/site-config.test.ts test/public-pages.test.ts > coverage/lcov.info"
+    "test": "node --experimental-strip-types --import ./test/register.mjs --test --test-reporter=spec test/site-config.test.ts test/public-pages.test.ts test/agents.test.ts",
+    "coverage": "mkdir -p coverage && node --experimental-strip-types --experimental-test-coverage --test-reporter=lcov --import ./test/register.mjs --test test/site-config.test.ts test/public-pages.test.ts test/agents.test.ts > coverage/lcov.info"
   },
   "dependencies": {
     "@astrojs/starlight": "0.43.2",
