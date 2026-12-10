@@ -25,7 +25,7 @@ test('stubs the Astro content module and forwards every other specifier', async 
 test('publishes the developer site', () => {
   assert.equal(config.site, 'https://developer.hypersona.org')
   assert.equal(config.base, '/')
-  assert.deepEqual(config.integrations.map(integration => integration.name), ['astro-mermaid', '@astrojs/starlight', 'hypersona-agent-skill', 'hypersona-conformance-report'])
+  assert.deepEqual(config.integrations.map(integration => integration.name), ['astro-mermaid', '@astrojs/starlight', 'hypersona-agent-skill', 'hypersona-agent-docs', 'hypersona-conformance-report'])
   assert.equal(starlightOptions.title, 'Hypersona')
   assert.deepEqual(starlightOptions.sidebar.map(entry => entry.label), [
     'Start',

@@ -2,6 +2,7 @@ import { defineConfig } from 'astro/config'
 import starlight from '@astrojs/starlight'
 import starlightTypeDoc, { typeDocSidebarGroup } from 'starlight-typedoc'
 import mermaid from 'astro-mermaid'
+import { agentDocs } from './agents.mjs'
 import { agentSkill } from './skill.mjs'
 import { conformanceReport } from './conformance.mjs'
 
@@ -221,6 +222,8 @@ export default defineConfig({
     mermaid({ autoTheme: true }),
     starlight(starlightOptions),
     agentSkill(),
+    // The site for coding agents: /llms.txt and every page as Markdown (agents.mjs, THU-962).
+    agentDocs(),
     // The LWS conformance report of the release's own build, beside its page (conformance.mjs, THU-932).
     conformanceReport(),
   ],
