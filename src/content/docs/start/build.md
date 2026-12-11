@@ -3,8 +3,8 @@ title: "Make an app with Hypersona Build"
 description: "Describe a small app in a sentence and Hypersona Build writes it, builds it and puts it online, with its data in your own Hypersona. No code, no server, no database."
 mode: how-to
 verified:
-  commit: 9e273d298b2cd5ea608001af878a704818447dec
-  evidence: "Read in code in hypersona-org/build at main 9e273d2 (release 0.5.0, 11 Dec 2026): README sections How a turn works, What Hypersona pays for (20 builds and 100 questions a person a month, EUR 200 ceiling), Where a built app lives ({label}.hypersona.eu, draft note, default terms and privacy), legal/terms.md (unreviewed app serves only its maker, free limited preview). Ran 11 Dec 2026: https://build.hypersona.org answers, and its served page offers Connect with Hypersona, Describe a change, Details, History, the Code and Shapes tabs, Publish with Ask for review, and Download source; https://hypersona.eu shows the page about apps made with Build. Not run end to end on production from a new account by this page's author."
+  commit: 969cb538b8dbadeb6a92761394e5ace2d3ffbfc9
+  evidence: "Read in code in Build at release 0.5.0 (969cb53, 11 Dec 2026): its README sections How a turn works, What Hypersona pays for (20 builds and 100 questions a person a month, EUR 200 ceiling), Where a built app lives ({label}.hypersona.eu, draft note, default terms and privacy), legal/terms.md (unreviewed app serves only its maker, free limited preview). Ran 11 Dec 2026: https://build.hypersona.org answers, and its served page offers Connect with Hypersona, Describe a change, Details, History, the Code and Shapes tabs, Publish with Ask for review, and Download source; https://hypersona.eu shows the page about apps made with Build. Not run end to end on production from a new account by this page's author."
 ---
 
 Hypersona Build turns a sentence into a small app that keeps its data in your own Hypersona. You describe the app, a model writes it, and Build builds it and puts it online at an address of its own. You write no code and run no server.
