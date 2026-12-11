@@ -31,6 +31,7 @@ Hypersona is a hosted store for each person's own data, typed by shared shapes. 
 
 | You want to | Start here |
 | --- | --- |
+| Make a small app for yourself, with no code | [Make an app with Hypersona Build](./start/build/): describe it in a sentence, and Build writes it and puts it online |
 | Run an app on it | [Quickstart](./start/quickstart/): start the To-do app, connect it and add a to-do, in five minutes |
 | See it from an AI agent, with no code | [Try it with an agent](./start/agent/): connect Claude or ChatGPT and store a to-do |
 | Learn it by building | [Build a to-do app with no backend](./learn/todo-app/): offline, the same list in other apps, and a new field |

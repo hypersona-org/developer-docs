@@ -28,6 +28,7 @@ There is no charge during the preview.
 | Apps | OAuth with pushed authorization requests, PKCE, refresh tokens, and token exchange. Register your app in the Developer area and connect it with your own account at once. Other accounts connect after Hypersona has reviewed it. |
 | Agents | MCP at `{base}/mcp` with eighteen tools. Claude, Claude Code, ChatGPT, Codex, VS Code, Zed, goose and opencode connect with no registration. An agent that needs more access hands the person an approval link. |
 | The person's controls | A consent screen, Apps & agents to keep fewer kinds or turn a client off, an access log of changes kept 90 days, and export of everything as one zip. |
+| Hypersona Build | A free limited preview at `https://build.hypersona.org` that writes a small app from a sentence and puts it online under `hypersona.eu`, with its data in your own Hypersona. See [Make an app with Hypersona Build](../start/build/). |
 | SDK | `@hypersona-org/sdk` for TypeScript: the Connect with Hypersona button, typed collections, offline sync, and an agent skill for coding agents. |
 
 ## Limits
