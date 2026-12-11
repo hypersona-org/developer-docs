@@ -4,7 +4,7 @@ description: "Run a to-do app that keeps its list in your own Hypersona, with no
 mode: tutorial
 verified:
   commit: 2dd21956558d354ed3f7fb4f2771962a494340b1
-  evidence: "Ran on 2 Dec 2026 in a cloud session: git clone of hypersona-org/todo-demo at a7fabe0 (SDK 0.3.0), npm install, npm run dev. Picking a developer name, registering the app, the consent screen text, connecting and adding a to-do ran in Chromium against a local dev server at this commit standing in for app.hypersona.org. The code excerpts are copied from src/main.ts at a7fabe0, shortened where marked."
+  evidence: "Ran on 2 Dec 2026 in a cloud session: git clone of hypersona-org/todo-demo at a7fabe0 (SDK 0.3.0), npm install, npm run dev. Picking a developer name, registering the app, the consent screen text, connecting and adding a to-do ran in Chromium against a local dev server at this commit standing in for app.hypersona.org. The code excerpts are copied from src/main.ts at a7fabe0, shortened where marked. Ran on 11 Dec 2026: a .env whose line is wrapped in quotes, as echo in the Windows Command Prompt writes it, leaves VITE_CLIENT_ID unset in Vite 7.3.8 (todo-demo at cd4d0ec), so the app falls back to its own client.json."
 ---
 
 In about ten minutes you will have a to-do app running on your computer that stores its list in your own Hypersona, not in a database of yours. It is the open-source [To-do app](https://github.com/hypersona-org/todo-demo): about 100 lines of TypeScript, with no server.
@@ -27,11 +27,23 @@ The app's page shows its client ID, an address: `https://app.hypersona.org/clien
 git clone https://github.com/hypersona-org/todo-demo
 cd todo-demo
 npm install
-echo "VITE_CLIENT_ID=https://app.hypersona.org/clients/<developer name>/todos" > .env
+```
+
+In the `todo-demo` folder, make a file named `.env` that holds this one line, with your developer name in place of `<developer name>`:
+
+```text
+VITE_CLIENT_ID=https://app.hypersona.org/clients/<developer name>/todos
+```
+
+Write it without quotes, and make it in a text editor rather than with `echo` on Windows: the Command Prompt keeps the quotes in the file, and Vite then finds no `VITE_CLIENT_ID`. The app sends its own `client.json` instead, which Hypersona does not know, and connecting fails with `invalid_client`.
+
+Then start the app:
+
+```shell
 npm run dev
 ```
 
-Replace `<developer name>` with yours. Before Vite starts, the SDK writes the types for the shared `todo` shape:
+Before Vite starts, the SDK writes the types for the shared `todo` shape:
 
 ```text
 Wrote src/todo.ts from https://app.hypersona.org/shapes/todo/1.4.0
