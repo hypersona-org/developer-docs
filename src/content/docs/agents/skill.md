@@ -29,7 +29,7 @@ Install the Hypersona plugin where your coding agent has plugins. It brings both
 
 | Coding agent | How to add Hypersona |
 | --- | --- |
-| Claude Code | `/plugin marketplace add hypersona-org/plugins`, then `/plugin install hypersona@hypersona`. For the tools, connect Hypersona from [its listing in the Claude directory](https://claude.ai/directory/hypersona), or run `claude mcp add --transport http hypersona https://app.hypersona.org/mcp`, then `/mcp` and Authenticate. |
+| Claude Code | `/plugin marketplace add hypersona-org/plugins`, then `/plugin install hypersona@hypersona`. For the tools, run `claude mcp add --transport http hypersona https://app.hypersona.org/mcp`, then `/mcp` and Authenticate. |
 | Codex | `codex plugin marketplace add hypersona-org/plugins`, then install Hypersona from the plugin list |
 | Cursor, OpenCode, VS Code and others | `npx skills add https://developer.hypersona.org --skill '*'`, or `npx skills sync -y` from the SDK package |
 
