@@ -4,7 +4,7 @@ description: "Describe a small app in a sentence and Hypersona Build writes it, 
 mode: how-to
 verified:
   commit: 969cb538b8dbadeb6a92761394e5ace2d3ffbfc9
-  evidence: "Read in code in Build at release 0.5.0 (969cb53, 11 Dec 2026): its README sections How a turn works, What Hypersona pays for (20 builds and 100 questions a person a month, EUR 200 ceiling), Where a built app lives ({label}.hypersona.eu, draft note, default terms and privacy), legal/terms.md (unreviewed app serves only its maker, free limited preview). Ran 11 Dec 2026: https://build.hypersona.org answers, and its served page offers Connect with Hypersona, Describe a change, Details, History, the Code and Shapes tabs, Publish with Ask for review, and Download source; https://hypersona.eu shows the page about apps made with Build. Not run end to end on production from a new account by this page's author."
+  evidence: "Read in code in Build at release 0.5.0 (969cb53, 11 Dec 2026): its README sections How a turn works, What Hypersona pays for (20 builds and 100 questions a person a month, EUR 200 ceiling), Where a built app lives ({label}.hypersona.eu, draft note, default terms and privacy), legal/terms.md (unreviewed app serves only its maker, free limited preview). Ran 11 Dec 2026: https://build.hypersona.org answers, and its served page offers Connect with Hypersona, Describe a change, Details, History, the Code and Shapes tabs, Publish with Ask for review, and Download source; https://hypersona.eu shows the page about apps made with Build. Not run end to end on production from a new account by this page's author. The one working day for apps made with Build during its preview is the owner's decision of 11 Dec 2026 (THU-961), said in Build on Publish (Figma v182)."
 ---
 
 Hypersona Build turns a sentence into a small app that keeps its data in your own Hypersona. You describe the app, a model writes it, and Build builds it and puts it online at an address of its own. You write no code and run no server.
@@ -41,7 +41,7 @@ Type what to change under **Describe a change**, for example "Add a note to each
 Until Hypersona reviews it, only you can connect your app. Anyone who opens its address sees that it is a draft. To let other people use it:
 
 1. Open **Publish** and fill in what it asks.
-2. Press **Ask for review**. Hypersona checks the app as it checks every app: [Get your app reviewed](../../apps/review/) says what it looks at.
+2. Press **Ask for review**. Hypersona checks the app as it checks every app: [Get your app reviewed](../../apps/review/) says what it looks at. While Build is in preview, Hypersona reviews an app made with Build within one working day.
 3. After the review, share the address. Each person connects with their own Hypersona and keeps their own data. Nobody sees anyone else's records, including you.
 
 ## Limits
