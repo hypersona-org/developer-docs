@@ -81,6 +81,7 @@ export const starlightOptions = {
         { label: 'Quickstart', link: '/start/quickstart/' },
         { label: 'Try it with an agent', link: '/start/agent/' },
         { label: 'Set up your app with a prompt', link: '/start/prompt/' },
+        { label: 'Make an app with Hypersona Build', link: '/start/build/' },
       ],
     },
     {
