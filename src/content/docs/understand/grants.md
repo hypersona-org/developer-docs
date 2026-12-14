@@ -18,7 +18,7 @@ An app or agent can do only what the person gave it: in one persona, for the kin
 
 Your app asks; Hypersona asks the person. When your app connects, it names the kinds it needs by their shapes and the actions it wants on them. Hypersona shows the consent screen: your app's name and logo, whether Hypersona has reviewed it, the persona it will use, and what the app asks for. An app gets all of it or nothing: if the person switches off a kind the app asked for, the screen waits until it is on again.
 
-An agent is different. A known agent such as Claude names no kinds, so its screen starts with seeing the persona's kinds switched on and sensitive kinds off, and the person can switch any of them off.
+An agent is different. A known agent such as Claude names no kinds, so its screen starts with seeing the persona's kinds switched on and sensitive kinds off, and the person can switch any of them off. On a persona that holds nothing yet, it starts with seeing and adding to-dos instead.
 
 Nothing your app or the server does can make or widen a grant on its own. It changes only when the person approves something or turns something off. [Connect with Hypersona](../../apps/connect/) shows the request from the app's side.
 
