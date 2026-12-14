@@ -4,7 +4,7 @@ description: "Hypersona's authorization server: discovery documents, the authori
 mode: reference
 verified:
   commit: 091894facc12a62ce32064a3870fa45212cd6d7b
-  evidence: "The openid rule for ID tokens, the persona identifier document and OpenID Provider metadata (verified through discovery, as the LWS OpenID Connect suite describes) were checked against the tests of the CID slice (AuthorizationServerTest), not run against an instance. Discovery, the authorization code flow with PKCE, refresh, token exchange, and the errors ran against 34127fa with a grant inserted by hand. Pushed authorization, client registration, the owner scope, the nonce rule, and the grant check on token exchange were read in code at this commit (AuthorizationServer, ConsentConnect, ParResource, DeveloperClientsApi, ReviewedClients, TokenExchange). The lines on how a first grant is reached were updated for PR #104, the lines on your own app for the developer app review change, and the lines on plain authorize for registered apps, each checked against its tests (AuthorizationServerTest, DeveloperClientsTest), not run against an instance. The login_hint and prompt lines were checked against PersonaChoiceFlowTest (THU-421), not run against an instance. The revocation endpoint, the second use of a code, the at+jwt type, the repeated-parameter rule, the new metadata fields and the client document cache were checked against AuthorizationServerTest and RemoteClientMetadataTest (ran, 23 Nov 2026), not run against an instance. Updated 2 Dec 2026, read in code at 2dd21956 and not run: 401 for an unknown client and 400 for a bad redirect (AuthorizationServer, ConsentConnect), the state limit, the optional nonce, the client document cache, and token exchange for pre-trusted clients only with its 300-second survival (TokenExchange, ConsentTokens). Updated 10 Dec 2026 for the email scope (hypersona-app pull request 906, EmailScopeTest ran locally; not run against an instance; merge this only once that release is live). Updated 11 Dec 2026: scopes_supported lists openid only again (hypersona-app pull request 914, EmailScopeTest ran locally; not run against an instance; merge only once that release is live)."
+  evidence: "The openid rule for ID tokens, the persona identifier document and OpenID Provider metadata (verified through discovery, as the LWS OpenID Connect suite describes) were checked against the tests of the CID slice (AuthorizationServerTest), not run against an instance. Discovery, the authorization code flow with PKCE, refresh, token exchange, and the errors ran against 34127fa with a grant inserted by hand. Pushed authorization, client registration, the owner scope, the nonce rule, and the grant check on token exchange were read in code at this commit (AuthorizationServer, ConsentConnect, ParResource, DeveloperClientsApi, ReviewedClients, TokenExchange). The lines on how a first grant is reached were updated for PR #104, the lines on your own app for the developer app review change, and the lines on plain authorize for registered apps, each checked against its tests (AuthorizationServerTest, DeveloperClientsTest), not run against an instance. The login_hint and prompt lines were checked against PersonaChoiceFlowTest (THU-421), not run against an instance. The revocation endpoint, the second use of a code, the at+jwt type, the repeated-parameter rule, the new metadata fields and the client document cache were checked against AuthorizationServerTest and RemoteClientMetadataTest (ran, 23 Nov 2026), not run against an instance. Updated 2 Dec 2026, read in code at 2dd21956 and not run: 401 for an unknown client and 400 for a bad redirect (AuthorizationServer, ConsentConnect), the state limit, the optional nonce, the client document cache, and token exchange for pre-trusted clients only with its 300-second survival (TokenExchange, ConsentTokens). Updated 10 Dec 2026 for the email scope (hypersona-app pull request 906, EmailScopeTest ran locally; not run against an instance; merge this only once that release is live). Updated 11 Dec 2026: scopes_supported lists openid only again (hypersona-app pull request 914, EmailScopeTest ran locally; not run against an instance; merge only once that release is live). Updated 14 Dec 2026 for My circle (app 7.16.0): the circle routes, their reasons and the who-can-connect rows were read in code at hypersona-app main 0ab4021 (DeveloperCircleApi, AppCircles.mayUse, RegisteredClient usableBy via ConsentClients and MintingOwner); AuthorizationServerTest.aCircleMemberConnectsAnUnreviewedAppUntilTheDeveloperTakesThemOut ran in CI."
 ---
 
 Hypersona is its own OAuth authorization server. `{base}` is the address of the Hypersona service, and it is also the issuer. The subject of every token is a persona, written `{base}/cid/{personaId}`.
@@ -74,15 +74,35 @@ A signed-in, approved account can register its own client with `POST {base}/api/
 
 A registered app can use a pushed request (`POST {base}/oauth/par`) and then send the person to `/oauth/authorize` with the `request_uri`, or send a plain `/oauth/authorize` request. Either way `redirect_uri` must be one of the redirect addresses it registered, with no query or fragment.
 
-Until Hypersona reviews the app, only the account that registered it sees the consent screen. Any other account gets `403` and a page that says the app is not reviewed yet, with no consent form and no redirect to the app. Once Hypersona marks the app reviewed, any approved account can connect it.
+Until Hypersona reviews the app, only the account that registered it and the accounts in the app's circle see the consent screen. Any other account gets `403` and a page that says the app is not reviewed yet, with no consent form and no redirect to the app. Once Hypersona marks the app reviewed, any approved account can connect it.
 
 `GET {base}/api/admin/developer/clients` lists your apps. Each one has `review`:
 
 | `review` | Who can connect it |
 | --- | --- |
-| `unreviewed` | Only your own account. |
-| `in_review` | Only your own account. You asked for review with `POST {base}/api/admin/developer/clients/review-requests` and a body `{"clientId": "..."}`. |
+| `unreviewed` | Your own account and your circle. |
+| `in_review` | Your own account and your circle. You asked for review with `POST {base}/api/admin/developer/clients/review-requests` and a body `{"clientId": "..."}`. |
 | `reviewed` | Any approved account. |
+
+### The circle of an app
+
+The circle is the people you let use an app before Hypersona reviews it ([Let people use your app before review](../../apps/review/#let-people-use-your-app-before-review)). With a signed-in session:
+
+- `GET {base}/api/admin/developer/circle?clientId=...` answers `members`, each with `email` and `invitedAt`, oldest first; `allowed`, how many people your plan lets each app have besides you (`-1` for no limit); and `higherPlan`, whether a higher plan allows more.
+- `POST {base}/api/admin/developer/circle` with `{"clientId": "...", "email": "..."}` adds a person by the address they sign in with and answers `201`, also when they are in it already. Hypersona sends them an invitation email.
+- `DELETE {base}/api/admin/developer/circle?clientId=...&email=...` takes them out and answers `204`. It turns off the app's access in every persona of theirs.
+- `GET {base}/api/admin/developer/circle/overview` answers the circle sizes of all your apps at once: `members` maps each app's client ID to how many people are in its circle (apps with nobody are left out), with `allowed` and `higherPlan`.
+
+A refused invite is a problem with `reason`:
+
+| Status | `reason` | Why |
+| --- | --- | --- |
+| `400` | `address` | Not an email address. |
+| `400` | `self` | Your own verified address: you always use your app. |
+| `409` | `full` | Your plan's circle is full. The people in it stay. |
+| `409` | `public` | Hypersona reviewed the app, so anyone can use it. |
+
+Another account's app, an unknown client ID or no sign-in is `404`. Invites count against a limit of 10 a minute and 40 an hour for your account ([Limits](../limits/)).
 
 To ask for review, the app needs a terms of service and a privacy policy: `tos_uri` and `policy_uri` in its own client ID document, or `tosUri` and `policyUri` when you register a hosted app. [Client ID document checks](../client-id-document/) lists every check a document has to pass, and how to fix each one. Changing a link of a reviewed hosted app sends it back to review.
 

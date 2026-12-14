@@ -4,7 +4,7 @@ description: "Change a published shape package: pick a minor or a major version,
 mode: how-to
 verified:
   commit: 9305ab1ad20dd8a52f3b2e1fd6dec6a66b9e2cdb
-  evidence: "Ran on 24 Nov 2026 against a local server of this commit with the bookshelf package of the tutorial: a 1.1.0 that adds an optional isbn (fine, 'added Book.isbn'), one that also makes author required (fine, with the hint newly_required), and one that changes the class of Book (refused, kind_changed). Grant coverage across a major version was read in code and in GrantVersionsTest. Not run on staging. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. On 6 Dec 2026 the command line's output changed to a first line with a mark, details under it and a Next line (THU-931): that format ran in shapes-cli.test.ts, project-cli.test.ts and term.test.ts, and against app.hypersona.org for init, search, add, update and pull; the example lines on this page are written in that format, not captured from the hosted service."
+  evidence: "Ran on 24 Nov 2026 against a local server of this commit with the bookshelf package of the tutorial: a 1.1.0 that adds an optional isbn (fine, 'added Book.isbn'), one that also makes author required (fine, with the hint newly_required), and one that changes the class of Book (refused, kind_changed). Grant coverage across a major version was read in code and in GrantVersionsTest. Not run on staging. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. On 12 Dec 2026 the Your shapes button became New version, and Continue for a package with a draft (Figma v190, THU-1081, app pull request 942): read in code and ran in packages.test.ts and YourShapesBrowserTest against a test server; this pull request merges once that release is live. On 6 Dec 2026 the command line's output changed to a first line with a mark, details under it and a Next line (THU-931): that format ran in shapes-cli.test.ts, project-cli.test.ts and term.test.ts, and against app.hypersona.org for init, search, add, update and pull; the example lines on this page are written in that format, not captured from the hosted service."
 ---
 
 A published version never changes, so a change is a new version. Pick the number by one question: would a person who approved the old version think they approved this one too? If yes, raise the minor version. If not, raise the major version.
@@ -30,7 +30,7 @@ A published version never changes, so a change is a new version. Pick the number
        hsd:packageVersion "1.1.0" ;
    ```
 
-   In the Developer area, open the package in Your shapes and choose **Edit as new version** instead: the editor does both.
+   In the Developer area, choose **New version** on the package's row in Your shapes instead: the editor does both. A package whose next version is already a draft shows **Continue** there.
 
 2. Make your change. This one adds an optional ISBN:
 
