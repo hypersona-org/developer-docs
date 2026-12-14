@@ -31,18 +31,24 @@ Tell the person which records you plan to keep in Hypersona. Keep state that onl
 
 A shape says what one kind of record is, for every app that uses it. Reuse a shape that exists, so the person's records work in other apps too.
 
-```shell
-npx hypersona search <words>
-```
-
-`<words>` describe the record, such as `todo`. Each line is a package, its newest version and its kinds. Pick the package whose kind fits, even loosely: leave out fields you do not need. Tell the person which one you picked and why. Then install the SDK and add it:
+The `hypersona` command comes with the SDK. Install it first (you asked about the dependency in your plan), then search:
 
 ```shell
 npm install @hypersona-org/sdk
+npx hypersona search <words>
+```
+
+Never run `npx hypersona` in a project without the SDK: npm then looks for a package named `hypersona`, which is not Hypersona's. To search before you install, run `npx -p @hypersona-org/sdk hypersona search <words>`.
+
+`<words>` describe the record, such as `todo`. Each line is a package, its newest version and its kinds. Pick the package whose kind fits, even loosely: leave out fields you do not need, and do not reject a shape because a field is named differently. Fitting loosely is not the same as being another thing. Ask: would the person expect to see this record in every other app of that kind? A shopping item is a to-do, so it belongs in their to-do apps. A book on a reading list is not, and showing it in every to-do app would surprise them. When you cannot tell, ask the person. Tell the person which one you picked and why. Then add it:
+
+```shell
 npx hypersona add <package> <Kind>
 ```
 
 For example, `npx hypersona add todo Todo`. It writes `hypersona.json`, `hypersona.lock.json` and a typed binding, `src/kinds/<Kind>.ts`, that exports `<kind>Shape` and the `<Kind>` type. Commit all three.
+
+A shape is shared: the app reads every record of that kind the persona keeps, from every app. When the app should show only its own records, such as one list among the person's to-dos, keep them in a folder of the app's own, as step 4 shows. Do not invent a tag or a field to tell them apart.
 
 Only when no listed shape describes the record at all, tell the person which shapes you looked at and why none fits, and ask whether to make a package of their own. If they agree, follow "A shape of your own" at the end of this file.
 
@@ -67,7 +73,16 @@ Follow the skill's steps 5 to 7:
 
 - Create one `OAuthSession` with the client ID, the redirect URI from step 3, and in `access.datatypes` the `iri` from the binding you added. Ask for the fewest actions the app needs, and write `purpose` in the person's words: the consent screen shows it.
 - Add one **Connect with Hypersona** button with `<hypersona-connect>`. Keep the label word for word.
+- Keep every `await` inside a function, such as an `async function start()` the page calls once. A bundler's default build, such as Vite's, refuses `await` at the top level of a module.
 - Read and write with `client.shape(<kind>Shape)`, or with `openSync` from `@hypersona-org/sdk/sync` when the app should work offline. Replace the app's own storage for those records.
+- When the app keeps only its own records of a shared kind (step 2), make a titled folder inside the kind's home once, with `client.createContainer(collection.container, '<title>')`, and use `collection.in(folder.container)`: its `list` reads that folder only, and other apps still find the records:
+
+  ```js
+  const todos = await client.shape(todoShape)
+  const folder = (await client.containers(todos.container)).find(found => found.title === 'Groceries')
+    ?? await client.createContainer(todos.container, 'Groceries')
+  const groceries = todos.in(folder.container)      // create and list here
+  ```
 - Handle every refusal by its code, as the skill's step 7 lists.
 
 ## 5. Check it with the person

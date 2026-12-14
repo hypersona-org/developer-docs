@@ -4,7 +4,7 @@ description: "Add the Connect with Hypersona button to a web app with the TypeSc
 mode: how-to
 verified:
   commit: c90692f5fe8b580a115d9036ca3c574c2d29a3bd
-  evidence: "The code is the SDK agent skill's connect example at this commit (packages/sdk/skills/hypersona/SKILL.md, examples/connect.html; it was packages/sdk/skill/ until 2 Dec 2026), read and not run on staging. OAuthSession, the Connect element, PAR and the consent flow ran in the SDK's tests and the server's tests (AuthorizationServerTest, DeveloperClientsTest, ConsentConnect tests). The hosted client ID document and the loopback redirect rule were read in code (HostedClientDocument, ClientRegistrationRules, CorsOrigins). On 3 Dec 2026 the client ID in step 1 became the app's own client.json, as hypersona-org/todo-demo does at 3f5a92d; read, not run."
+  evidence: "The code is the SDK agent skill's connect example at this commit (packages/sdk/skills/hypersona/SKILL.md, examples/connect.html; it was packages/sdk/skill/ until 2 Dec 2026), read and not run on staging. OAuthSession, the Connect element, PAR and the consent flow ran in the SDK's tests and the server's tests (AuthorizationServerTest, DeveloperClientsTest, ConsentConnect tests). The hosted client ID document and the loopback redirect rule were read in code (HostedClientDocument, ClientRegistrationRules, CorsOrigins). On 3 Dec 2026 the client ID in step 1 became the app's own client.json, as hypersona-org/todo-demo does at 3f5a92d; read, not run. On 14 Dec 2026 step 3 moved into an async start function (THU-1114): a default Vite 6 build of the old top-level await failed with 'Top-level await is not available in the configured target environment', and the function form built (ran in a scratch Vite project against SDK 0.10.1)."
 ---
 
 Put one **Connect with Hypersona** button in your app. The person presses it, picks a persona on Hypersona, approves what your app asks for, and comes back connected. From then on your app reads and writes their data with a token that can do exactly what they approved.
@@ -75,14 +75,20 @@ On press, the button disables itself, starts the session and sends the person to
 ## 3. Finish the connection when the person comes back
 
 ```js
-const url = new URL(location.href)
-if (url.searchParams.has('state') && (url.searchParams.has('code') || url.searchParams.has('error'))) {
-  await session.complete(location.href)          // throws OAuthError, code 'access_denied' when the person said no
-  history.replaceState(null, '', url.pathname)   // keep the code and state out of the address bar
+async function start() {
+  const url = new URL(location.href)
+  if (url.searchParams.has('state') && (url.searchParams.has('code') || url.searchParams.has('error'))) {
+    await session.complete(location.href)        // throws OAuthError, code 'access_denied' when the person said no
+    history.replaceState(null, '', url.pathname) // keep the code and state out of the address bar
+  }
+  const connection = session.connection()        // { subject, storage, name? }, or undefined before complete()
+  // read and write (step 4)
 }
 
-const connection = session.connection()          // { subject, storage, name? }, or undefined before complete()
+start().catch(error => { /* tell the person what went wrong */ })
 ```
+
+Keep `await` inside a function, as `start` does: a bundler's default build, such as Vite's, refuses `await` at the top level of a module.
 
 `storage` is the persona's storage address, `{base}/p/{personaId}/storage`, and `name` is the persona's name to show. Give `storage` to `createClient` as it is: the client takes the service address and the persona from it, so your app never takes the address apart.
 
