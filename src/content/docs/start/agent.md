@@ -30,7 +30,7 @@ Add Hypersona to your agent as an MCP server at `https://app.hypersona.org/mcp`:
 
 VS Code, Codex, Zed and other MCP clients connect the same way: [Connect an agent over MCP](../../agents/mcp/) has their steps.
 
-Your agent sends you to Hypersona. You see the consent screen: it names the agent, asks which persona it may use, and lists what it may do. Seeing the kinds of data your persona holds starts switched on, except sensitive kinds such as memories. Pick your persona and approve. Back in the agent, Hypersona shows as connected.
+Your agent sends you to Hypersona. You see the consent screen: it names the agent, asks which persona it may use, and lists what it may do. Seeing the kinds of data your persona holds starts switched on, except sensitive kinds such as memories. On a new, empty persona it offers to see and add to-dos instead, switched on, so your agent can add your first to-do straight away. Pick your persona and approve. Back in the agent, Hypersona shows as connected.
 
 ## 3. Store a to-do
 
