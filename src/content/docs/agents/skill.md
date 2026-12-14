@@ -46,7 +46,7 @@ npm install @hypersona-org/sdk
 npx skills sync -y
 ```
 
-`sync` links the skills of your installed packages, so you get both Hypersona skills, `hypersona` and `hypersona-shapes`, and updating the SDK updates them. To link them again after every install, add `skills` as a dev dependency and `"prepare": "skills sync -y"` to the scripts in `package.json`. This needs the SDK release after 0.2.0, the first with the skills in `skills/{name}/`.
+`sync` links the skills of your installed packages, so you get both Hypersona skills, `hypersona` and `hypersona-shapes`, and updating the SDK updates them. To link them again after every install, add `skills` as a dev dependency and `"prepare": "skills sync -y"` to the scripts in `package.json`. This needs SDK 0.3.0 or later, the first with the skills in `skills/{name}/`.
 
 **From this site.** Use this in a project without npm or before you add the SDK, or with `-g` for all your projects. It installs the latest skill this site serves.
 

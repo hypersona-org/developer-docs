@@ -4,7 +4,7 @@ description: What you can call from @hypersona-org/sdk on npm, how it works offl
 mode: reference
 verified:
   commit: 012919155e7c15ff5060111e255ff645ce651d0a
-  evidence: Read packages/sdk/src. The container refusal is the client test against the fixture server. The Connect button, the denial codes on LwsError and credentials omit ran in the package's own tests (test/connect.test.ts, test/lws.test.ts) on THU-313. The persona option, start options, persona-changed and the Connect persona attribute ran in test/oauth.test.ts and test/connect.test.ts against the fake OP on THU-421. On 24 Nov 2026 `npm install @hypersona-org/sdk` into an empty folder installed 0.1.0 from npm (dist-tag latest), with `dist/`, `assets/` and `skill/`, and `import('@hypersona-org/sdk')` loaded its exports in Node (ran). The other snippets were not executed. On 1 Dec 2026 the offline sync and shape feature sections moved here from the package README (read in code, packages/sdk/src/sync.ts, files.ts, typegen.ts). The feature table is SHAPE-FEATURES.md from the installed SDK package (rendered there from its test/shape-features.ts); this site's test/site-config.test.ts fails when this copy drifts (ran, 9 Dec 2026, SDK 0.9.0). Updated 2 Dec 2026, the per-device row key was read in src/sync.ts at 2dd21956, not run. On 6 Dec 2026 the command line's output changed to a first line with a mark, details under it and a Next line (THU-931), and that format ran in shapes-cli.test.ts, project-cli.test.ts and term.test.ts, and against app.hypersona.org for init, search, add, update and pull; the example lines on this page are written in that format, not captured from the hosted service.
+  evidence: Read packages/sdk/src. The container refusal is the client test against the fixture server. The Connect button, the denial codes on LwsError and credentials omit ran in the package's own tests (test/connect.test.ts, test/lws.test.ts) on THU-313. The persona option, start options, persona-changed and the Connect persona attribute ran in test/oauth.test.ts and test/connect.test.ts against the fake OP on THU-421. On 24 Nov 2026 `npm install @hypersona-org/sdk` into an empty folder installed 0.1.0 from npm (dist-tag latest), with `dist/`, `assets/` and `skill/`, and `import('@hypersona-org/sdk')` loaded its exports in Node (ran). The other snippets were not executed. On 1 Dec 2026 the offline sync and shape feature sections moved here from the package README (read in code, packages/sdk/src/sync.ts, files.ts, typegen.ts). The feature table is SHAPE-FEATURES.md from the installed SDK package (rendered there from its test/shape-features.ts); this site's test/site-config.test.ts fails when this copy drifts (ran, 14 Dec 2026, SDK 0.10.1). Updated 2 Dec 2026, the per-device row key was read in src/sync.ts at 2dd21956, not run. On 6 Dec 2026 the command line's output changed to a first line with a mark, details under it and a Next line (THU-931), and that format ran in shapes-cli.test.ts, project-cli.test.ts and term.test.ts, and against app.hypersona.org for init, search, add, update and pull; the example lines on this page are written in that format, not captured from the hosted service.
   generated: no. Signatures beside this page are generated at build time by TypeDoc 0.28.20 and starlight-typedoc 0.23.2.
 ---
 
@@ -289,6 +289,7 @@ Typegen reads the JSON Schema and JSON-LD context ShapeHub serves for a shape. T
 | minLength on a plain string | supported |  | `minLength` is copied onto the binding. The client refuses a shorter value before it writes. |
 | minLength on a plain string with several values | supported |  | ShapeHub writes the `minLength` of a property without `maxCount 1` beside `items`. It is the shortest each value may be, so it is copied onto the binding and the client checks every value. |
 | whole number with the bounds of its datatype | supported |  | An `integer` with exactly the 64-bit `minimum` and `maximum` ShapeHub emits for `xsd:integer` is emitted as `number` of kind `integer`. Other bounds are refused. |
+| decimal number | supported |  | A string with exactly the pattern ShapeHub emits for `xsd:decimal` is emitted as `string` of kind `decimal`: text such as `"12.50"`, so no digit is lost. The client refuses anything else before it writes. |
 | sensitive annotation on an enumeration | supported |  | `sensitive: true` on an enumeration property is copied onto the interface and the binding. |
 | unions | refused | `keyword` | A property set to `oneOf` string or integer. |
 | arrays of arrays | refused | `type` | A property of `type: array` whose items are arrays. |
@@ -301,7 +302,7 @@ Typegen reads the JSON Schema and JSON-LD context ShapeHub serves for a shape. T
 | minLength on a date-time | refused | `keyword` | A `minLength` on a string with a `format`. It is carried only on a plain string. |
 | minLength that is not a whole number | refused | `keyword` | A string property with `minLength: 1.5`. |
 | maxLength | refused | `keyword` | A string property with `maxLength`. |
-| pattern on a plain string | refused | `keyword` | A `pattern` on a string that is not a date-time. |
+| pattern on a plain string | refused | `keyword` | A `pattern` on a string that is not a date-time, other than the pattern of a decimal. |
 | minimum | refused | `keyword` | An integer property with `minimum`. |
 | maximum | refused | `keyword` | An integer property with `maximum`. |
 | const | refused | `keyword` | A property with `const`. |
@@ -309,6 +310,8 @@ Typegen reads the JSON Schema and JSON-LD context ShapeHub serves for a shape. T
 | a constraint on the enumeration definition | refused | `keyword` | `minLength` on the enumeration definition. |
 | a constraint at the schema root | refused | `keyword` | `additionalProperties` on the schema root. |
 | a schema with no title | refused | `no-title` | A schema whose `title` was removed. |
+| a title that is not a plain type name | refused | `title` | A schema whose `title` is `Todo {}; alert(1); interface X`. A title becomes the name of a TypeScript type. |
+| an enumeration property whose name is not a plain identifier | refused | `property` | The enumeration property renamed to `x = 1; export const injected = 1; type Y`. Its name becomes part of the name of a TypeScript type. |
 | a sensitive annotation that is not a boolean | refused | `keyword` | `sensitive` set to a string. |
 | a sensitive annotation on the schema root, which is not a property | refused | `keyword` | `sensitive` on the schema root. |
 | a sensitive annotation on an enumeration definition | refused | `keyword` | `sensitive` on the enumeration definition. |
