@@ -95,7 +95,7 @@ The [listed agents](#agents-that-can-connect) are pre-trusted: each is identifie
 
 The consent screen lists what the agent may do, and the person can switch each line on or off before connecting. Most agents, Claude and Claude Code among them, name no kinds when they connect. For a listed agent, or one Hypersona reviewed, every kind the persona holds starts switched on for seeing only, so the agent can read from its first call. Adding, changing and deleting still need the person's OK, through an [approval link](../approval-links/). An agent Hypersona has not reviewed starts with every kind off.
 
-A new persona holds nothing yet. Then the screen of a listed or reviewed agent offers to see and add to-dos instead, switched on and marked To start with, so the agent can add the first to-do without an approval link. The person can switch it off and still connect. Changing and deleting to-dos still need an approval link.
+A new persona holds nothing yet. Then the screen of a listed or reviewed agent that names no kinds offers to see and add to-dos instead, switched on and marked To start with, so the agent can add the first to-do without an approval link. The person can switch it off and still connect. Changing and deleting to-dos still need an approval link.
 
 A sensitive kind, such as memories, always starts off and is marked Sensitive, also when the agent asked for it. Allowing it is the person's own choice. An agent that names kinds when it connects starts with those switched on, except a sensitive one, and connects even when the person switches some off.
 
