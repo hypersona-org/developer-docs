@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.0](https://github.com/hypersona-org/developer-docs/compare/v1.2.0...v1.3.0) (2026-12-15)
+
+
+### Continuous Integration
+
+* **release:** say how to release docs-only changes ([#27](https://github.com/hypersona-org/developer-docs/issues/27)) ([2f8102e](https://github.com/hypersona-org/developer-docs/commit/2f8102eca54cba2c8b660e6df719e584a6f1a601))
+
 ## [1.2.0](https://github.com/hypersona-org/developer-docs/compare/v1.1.0...v1.2.0) (2026-12-10)
 
 
