@@ -142,7 +142,7 @@ A committed write, from LWS or MCP, sends `notifications/resources/updated` to t
 | Most bytes one `read_many` returns, all documents together | 1 MiB |
 | Most documents one `read_many` reads | 100 |
 
-Content over 10 MiB is a tool error that says nothing was stored and to write the file over LWS with `PUT`, which takes the same 16 MB as any request body. A request over 16 MB is refused with `413` before any tool runs.
+Content over 10 MiB is a tool error that points at LWS `PUT`, and nothing is stored. LWS `PUT` takes the same 16 MB as any request body. A request over 16 MB is refused with `413` before any tool runs.
 
 The agent sends every byte of `content` in the tool call, so its own runtime's limits come first. A tool that runs code, for example, may refuse a long `code` argument with an error such as "aborted" that does not name the size. To copy a file that is online, read it inside that code, for example with `fetch`, and pass its text to `create_resource`, instead of pasting the text into the code.
 
