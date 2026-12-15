@@ -4,7 +4,7 @@ description: "Every number that bounds what a client can do on Hypersona: storag
 mode: reference
 verified:
   commit: e17b8fa312896c4dab38d9d699682a7680da6db5
-  evidence: "Read in code and configuration at this commit: HypersonaConfig quota defaults, the persona limit, the request limits (Limits, application.properties), the LWS and MCP size limits, the token lifetimes and the refresh sliding expiry (ExpiredRows), the consent and approval link lifetimes, the notification limits and the publishing limits (PackagePublishing, ShapePackage, PublishCredentials, including the publish key lifetimes). The shape publishing and check rates, the 5 MiB per developer name, the 10 drafts and the 413 for a file over 1 MiB (THU-809) ran in RequestLimitTest, RestLimitCoverageTest and PackagePublishingTest on the branch that adds them. Each ran in the server's tests named on the engineering server reference. Not measured against staging for this page. Updated 2 Dec 2026: the RDF nesting answers were read in code at 2dd21956 (ConformanceGuard, MetadataService), not run. Updated 14 Dec 2026: the circle-invite bucket (10 a minute, 40 an hour, per account) read in application.properties at hypersona-app main 0ab4021."
+  evidence: "Read in code and configuration at this commit: HypersonaConfig quota defaults, the persona limit, the request limits (Limits, application.properties), the LWS and MCP size limits, the token lifetimes and the refresh sliding expiry (ExpiredRows), the consent and approval link lifetimes, the notification limits and the publishing limits (PackagePublishing, ShapePackage, PublishCredentials, including the publish key lifetimes). The shape publishing and check rates, the 5 MiB per developer name, the 10 drafts and the 413 for a file over 1 MiB (THU-809) ran in RequestLimitTest, RestLimitCoverageTest and PackagePublishingTest on the branch that adds them. Each ran in the server's tests named on the engineering server reference. Not measured against staging for this page. Updated 2 Dec 2026: the RDF nesting answers were read in code at 2dd21956 (ConformanceGuard, MetadataService), not run. Updated 14 Dec 2026: the circle-invite bucket (10 a minute, 40 an hour, per account) read in application.properties at hypersona-app main 0ab4021. Updated 15 Dec 2026: the MCP write limit (WriteTools.withinByteCap, hypersona.mcp.max-resource-bytes) read in code at hypersona-app main 77bf3c8."
 ---
 
 These are the limits of the developer preview at `https://app.hypersona.org`. `{base}` is that address. A limit you reach answers with the status in the table, and [Errors](../errors/) says what the body holds.
@@ -45,6 +45,7 @@ Reads, Type Search and `tools/list` are not counted. A bucket refills gradually 
 | RDF nesting | 256 levels, in metadata and in a document that declares a shape | `400` for metadata, `422` for a document |
 | Links on a resource, besides server-managed links | 1,000 | `422` |
 | Shape violations in one answer | 100 | The rest are not listed |
+| Content the MCP `create_resource` and `replace_resource` tools store | 10 MiB | Tool error that points at LWS |
 | Document the MCP `read` tool parses | 10 MiB | Tool error that points at LWS |
 | Model the MCP `read` tool frames | 50,000 triples | Tool error that points at LWS |
 | Writers waiting on one resource | 16, for up to 5 seconds | `503` with `Retry-After` |
