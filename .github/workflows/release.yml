@@ -4,6 +4,8 @@ name: Release
 # (chore, ci and docs commits, Dependabot's included, release nothing). Merging it (Laurens's call) tags vX.Y.Z and
 # makes the GitHub release. This workflow then runs Pages on that tag, which publishes developer.hypersona.org.
 # A tag made with the workflow token starts no workflow of its own, so this one calls it itself.
+# Most commits here are docs or chore, so pages can wait on main with no release pull request: to release them, merge
+# a commit whose message ends with a `Release-As: X.Y.Z` footer, and release-please opens the pull request for X.Y.Z.
 # To retry a failed release, re-run the failed jobs of its Release run.
 
 on:
