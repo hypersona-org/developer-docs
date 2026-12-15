@@ -17,7 +17,7 @@ verified:
 | Access token from token exchange | What the client's grant names, for 300 seconds. |
 | Signed-in session of the account that owns the persona | The persona's whole store. |
 
-The storage description answers `GET`, `HEAD` and `OPTIONS` without a credential, so a client can check it after a 401 and before it asks for a token, as LWS discovery validation requires. A persona that does not exist is HTTP 404. Any other request with no credential is HTTP 401 with `WWW-Authenticate: Bearer realm="hypersona", resource_metadata="<metadata URL>"`. A rejected token adds `error="invalid_token"`. The body is never the document. API keys are not accepted on the hosted service.
+The storage description answers `GET`, `HEAD` and `OPTIONS` without a credential, so a client can check it after a 401 and before it asks for a token, as LWS discovery validation requires. A persona that does not exist is HTTP 404. Any other request with no credential is HTTP 401 with `WWW-Authenticate: Bearer realm="{base}/p/{personaId}/storage", resource_metadata="<metadata URL>"`; the realm is the audience a token for that address carries. A rejected token adds `error="invalid_token"`. The body is never the document. API keys are not accepted on the hosted service.
 
 ## Addresses
 
