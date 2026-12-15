@@ -4,7 +4,7 @@ description: "The MCP endpoint, its credentials, the eighteen tools with their a
 mode: reference
 verified:
   commit: 34127fa9151c101c1bcbc07a1368da7e9d80cbc1
-  evidence: "Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The tool list was read from tools/list. whoami, shapes-related lookups, types, find, browse, read, create_resource, and update_facts were called. The other tools were read from their schemas. check_package and publish_package, added later, were read in code at commit dd5fc32 and ran in its tests. Updated 2 Dec 2026, read in code at 2dd21956 and not run: the stored form after update_facts (RdfCodec) and API keys in the sandbox (ConsentBearerFilter)."
+  evidence: "Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The tool list was read from tools/list. whoami, shapes-related lookups, types, find, browse, read, create_resource, and update_facts were called. The other tools were read from their schemas. check_package and publish_package, added later, were read in code at commit dd5fc32 and ran in its tests. Updated 2 Dec 2026, read in code at 2dd21956 and not run: the stored form after update_facts (RdfCodec) and API keys in the sandbox (ConsentBearerFilter). Updated 15 Dec 2026, read in code at hypersona-app main 77bf3c8 and not run against staging: the 10 MiB write limit (hypersona.mcp.max-resource-bytes, WriteTools.withinByteCap) and the 16 MB request body (quarkus.http.limits.max-body-size). The advice on code tools follows an external developer report of 15 Dec 2026: a 28 KB file pasted into an agent runtime's execute tool failed with aborted, and the same file fetched inside the code was stored."
 ---
 
 The MCP (Model Context Protocol) endpoint is `{base}/mcp`, over Streamable HTTP. `{base}` is the address of the Hypersona service. The legacy SSE paths `/mcp/sse` and `/mcp/messages/*` are denied. The tools read and write the same documents as LWS (Linked Web Storage), at the same IRIs.
@@ -134,10 +134,16 @@ A committed write, from LWS or MCP, sends `notifications/resources/updated` to t
 
 | Limit | Value |
 | --- | --- |
+| Largest `content` that `create_resource` or `replace_resource` stores | 10 MiB of UTF-8 |
+| Largest MCP request, all arguments together | 16 MB |
 | Largest document `read` parses | 10 MiB |
 | Largest model `read` frames | 50,000 triples |
 | Largest text file `read` returns | 1 MiB |
 | Most bytes one `read_many` returns, all documents together | 1 MiB |
 | Most documents one `read_many` reads | 100 |
+
+Content over 10 MiB is a tool error that points at LWS `PUT`, and nothing is stored. LWS `PUT` takes the same 16 MB as any request body. A request over 16 MB is refused with `413` before any tool runs.
+
+The agent sends every byte of `content` in the tool call, so its own runtime's limits come first. A tool that runs code, for example, may refuse a long `code` argument with an error such as "aborted" that does not name the size. To copy a file that is online, read it inside that code, for example with `fetch`, and pass its text to `create_resource`, instead of pasting the text into the code.
 
 Every other limit is on [Limits and quotas](../limits/).
