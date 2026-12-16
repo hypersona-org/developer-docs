@@ -4,7 +4,7 @@ description: "Addresses, methods, status codes, and limits for one persona's Lin
 mode: reference
 verified:
   commit: 091894facc12a62ce32064a3870fa45212cd6d7b
-  evidence: "Cross-origin rules and todo 1.1.0 were read in code at this commit. Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The storage description, container and document creation, a shape refusal, a conditional write, a listing, the type index, and type search were exercised. The remaining rows were read in code and in the engineering server reference. The loopback browser origin was read in CorsOrigins at ba07a6e, and ran in the sandbox on 13 Nov 2026. Updated 2 Dec 2026, read in code at 2dd21956 and not run: the write preconditions (Preconditions), the nesting limits (ConformanceGuard, MetadataService, IndexProjector), the index timing (TypeIndexer), and revocation for code-flow and exchanged tokens (ConsentBearerFilter, StoredAccessRevocation)."
+  evidence: "Cross-origin rules and todo 1.1.0 were read in code at this commit. Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The storage description, container and document creation, a shape refusal, a conditional write, a listing, the type index, and type search were exercised. The remaining rows were read in code and in the engineering server reference. The loopback browser origin was read in CorsOrigins at ba07a6e, and ran in the sandbox on 13 Nov 2026. Updated 16 Dec 2026, read in code at 5f40d0f (release 7.19.0) and not run: the createdBy, createdWith, modifiedBy and modifiedWith links (LinkHeaders.authors, notify.Authorship; ran in the server test AuthorLinksTest). Updated 2 Dec 2026, read in code at 2dd21956 and not run: the write preconditions (Preconditions), the nesting limits (ConformanceGuard, MetadataService, IndexProjector), the index timing (TypeIndexer), and revocation for code-flow and exchanged tokens (ConsentBearerFilter, StoredAccessRevocation)."
 ---
 
 `{base}` is the address of the Hypersona service. `{personaId}` is the persona's UUID. The server follows the [LWS 1.0 core editor's draft](https://w3c.github.io/lws-protocol/lws10-core/) of 23 November 2026, which comes after the [Working Draft of 23 October 2026](https://www.w3.org/TR/2026/WD-lws10-core-20261023/). [LWS conformance](../lws-conformance/) shows how this release scores against the LWS test suites.
@@ -67,6 +67,19 @@ A search page link carries the search, so a `GET` on it needs no body, and the s
 ### Metadata
 
 In a metadata `PUT`, relative IRIs resolve against the metadata resource, so `<>` names the metadata and not the document it describes. Name the document by its full IRI, the target of the metadata's `describes` link. A body that says something about the metadata resource and nothing about the document is HTTP 422, and nothing is stored.
+
+### Who created it and who changed it last
+
+A container's or a document's `GET` and `HEAD` `Link` header, and its linkset, carry links that Hypersona sets from its own record of each write. A client cannot add, change or remove them: a linkset `PATCH` that tries is HTTP 409.
+
+| Relation | Target |
+| --- | --- |
+| `https://hypersona.org/ns#createdBy` | The person who created it: the identifier of the persona the write was made in, `{base}/cid/{personaId}`. |
+| `https://hypersona.org/ns#createdWith` | The client id of the app or agent that created it. Absent when the person wrote it with no app. |
+| `https://hypersona.org/ns#modifiedBy` | The person who last changed it, as for `createdBy`. |
+| `https://hypersona.org/ns#modifiedWith` | The client id of the app or agent that last changed it. |
+
+A change is a create, a replaced content, or a changed metadata, a linkset `PATCH` included. A new member in a container does not change the container. A client sees these links only on a resource it may read, and never sees a grant. The storage's owner also sees, on each `createdWith` and `modifiedWith` link, the grant the app's token used, as the target attribute `grant` (`grant="g_..."` in the header, `"grant": ["g_..."]` in the linkset). A resource Hypersona knows no writer for has none of these links: a kind's home folder that Hypersona made itself, and anything written before 22 November 2026.
 
 ### Conditional requests and caching
 
