@@ -16,7 +16,7 @@ The MCP (Model Context Protocol) endpoint is `{base}/mcp`, over Streamable HTTP.
 | Access token with audience `{base}/mcp` | What the client's grant names. |
 | Signed-in session of the account that owns the persona | The persona's whole store. |
 
-A rejected token is HTTP 401 with `WWW-Authenticate: Bearer realm="hypersona", resource_metadata="{base}/.well-known/oauth-protected-resource/mcp", error="invalid_token"`. A token issued for storage is not accepted. API keys are not accepted. A request with an `Origin` header is HTTP 403 unless the origin is the service's own, whether or not it carries a credential. The body is the plain text `Origin is not allowed`.
+A rejected token is HTTP 401 with `WWW-Authenticate: Bearer realm="{base}/mcp", resource_metadata="{base}/.well-known/oauth-protected-resource/mcp", error="invalid_token"`. A token issued for storage is not accepted. API keys are not accepted. A request with an `Origin` header is HTTP 403 unless the origin is the service's own, whether or not it carries a credential. The body is the plain text `Origin is not allowed`.
 
 When an agent connects, the `initialize` answer carries short instructions: what a persona and a shape are, which tools to start with, and that an approval link goes to the person as it is, after which the agent makes the same call again.
 

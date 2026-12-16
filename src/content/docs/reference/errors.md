@@ -73,7 +73,7 @@ An account holds at most 3 personas, its first one included. Adding one more is 
 | `invalid_request` | A parameter is missing or malformed, a JSON body, or `grant_id` was sent. |
 | `login_required` | Nobody is signed in at `/oauth/authorize`. |
 | `access_denied` | The account is not approved, or the person refused on the consent screen. |
-| `invalid_target` | `resource` is not this persona's storage or `/mcp`. |
+| `invalid_target` | `resource` is not this persona's storage or `/mcp`. At a token exchange: `resource` is no address in a storage of the service. |
 | `invalid_authorization_details` | HTTP 400 at `/oauth/par` or `/oauth/authorize`. An `authorization_details` entry names something other than a ShapeHub shape, such as a bare `rdf:type`, or breaks another rule of [the request](../oauth/). |
 | `invalid_grant` | The code, verifier, redirect address, or refresh token does not match, was used, or has expired, or the grant is gone. |
 

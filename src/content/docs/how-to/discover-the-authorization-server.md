@@ -19,10 +19,10 @@ Find Hypersona's authorization and token endpoints starting from a resource addr
 
    ```http
    HTTP/1.1 401 Unauthorized
-   WWW-Authenticate: Bearer realm="hypersona", resource_metadata="{base}/.well-known/oauth-protected-resource/p/{personaId}/storage", error="invalid_token"
+   WWW-Authenticate: Bearer realm="{base}/p/{personaId}/storage", resource_metadata="{base}/.well-known/oauth-protected-resource/p/{personaId}/storage", error="invalid_token"
    ```
 
-   For an agent, the resource is `{base}/mcp` and the metadata address ends in `/mcp`.
+   `realm` is the audience a token for this address carries: the persona's storage for anything under `{base}/p/{personaId}`. For an agent, the resource and the realm are `{base}/mcp` and the metadata address ends in `/mcp`.
 
 2. To find the authorization server, `GET` the `resource_metadata` address:
 
