@@ -40,7 +40,7 @@ Get a storage token for a person's data from your server, with no person signed 
    }
    ```
 
-   Hypersona accepts P-256, P-384 and RSA keys of 2048 bits or more, never a key with private parts. It keeps a copy for up to five minutes, so a key you remove stops working within that time.
+   Hypersona accepts P-256, P-384 and RSA keys of 2048 bits or more, never a key with private parts. It keeps a copy for up to five minutes, so a key you add or remove can take that long to count.
 
 3. To get a token, create a `ServiceSession` with the private key and pass it to the client:
 
