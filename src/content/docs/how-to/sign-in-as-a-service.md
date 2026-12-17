@@ -4,7 +4,7 @@ description: "Let your app's server read and write a person's data while they ar
 mode: how-to
 verified:
   commit: pending
-  evidence: "Written against hypersona-app PR 994 (head e1bb0c0, ServiceSignInTest, RemoteServiceKeysTest, ran) and hypersona-org/sdk PR 27 (test/service.test.ts, ran against a fake issuer). Not run against app.hypersona.org: merges only once both are released and the consent screen offers background use."
+  evidence: "Written against hypersona-app PR 994 (head e1bb0c0, ServiceSignInTest, RemoteServiceKeysTest, ran), PR 1002 (the assignee ask, WorksWhileAwayTest, ran) and hypersona-org/sdk PR 27 (test/service.test.ts, ran against a fake issuer). Not run against app.hypersona.org: merges only once both are released and the consent screen offers background use."
 ---
 
 Get a storage token for a person's data from your server, with no person signed in, for example to sync a calendar each night. Your server proves who it is with its own key, following the Linked Web Storage self-issued CID authentication suite. It works only for a persona whose person let your app work while they are away.
@@ -12,7 +12,7 @@ Get a storage token for a person's data from your server, with no person signed 
 ## Before you start
 
 - A registered app whose client id is an `https` address you control, for example `https://digest.example/cid`.
-- A person who connected your app and switched on **Works while you're away** on the approval page. Without it, every attempt answers `invalid_grant`.
+- A person who connected your app and left **Works while you're away** switched on, on the approval page. Without it, every attempt answers `invalid_grant`. The approval page shows that switch only when your app asks for it at Connect: pass `whileAway: true` next to `access` to `OAuthSession`. On the wire, each object of `authorization_details` is then sent a second time with `"assignee"` set to your client id, which asks for the same access for your app itself. Hypersona refuses the request when your document from step 2 lists no key yet, so publish it first.
 - The address of that persona's storage, `{base}/p/{personaId}/storage`, which your app learned when the person connected. `{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the developer preview.
 
 ## Steps
