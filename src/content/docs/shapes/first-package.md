@@ -17,7 +17,7 @@ It takes about 20 minutes. Use made-up books: what you publish is public.
 ## Before you start
 
 - An account on the preview. Signing in at `https://app.hypersona.org/sign-in` makes one.
-- Node.js 20 or later, and npm.
+- Node.js 22.12 or later, and npm.
 - A look at [ShapeHub](../) first. If a kind there fits your data, use it instead: every app that reads it then works with yours. [Reuse a kind before you make one](../#reuse-a-kind-before-you-make-one) says why.
 
 ## 1. Pick your developer name and make a publish key

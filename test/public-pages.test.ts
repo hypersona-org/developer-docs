@@ -81,6 +81,29 @@ export function mermaidKeywordIds(text: string): string[] {
   return problems
 }
 
+/** Shell blocks a reader copies and runs: a placeholder there is a command that fails. */
+const COMMAND_LANGUAGES = new Set(['shell', 'sh', 'bash', 'zsh', 'console'])
+
+/**
+ * The lines of a tutorial, how-to or explanation page that a reader copies with `{base}` in them: a line of a shell
+ * block, or a `"url"` in a config file. Reference pages keep `{base}`, as the editorial guide says.
+ */
+export function placeholderCommands(page: string): string[] {
+  if (/^mode: reference$/m.test(page)) return []
+  const found: string[] = []
+  let language: string | null = null
+  for (const line of page.split('\n')) {
+    const fence = /^\s*```(\S*)/.exec(line)
+    if (fence) {
+      language = language === null ? fence[1] : null
+      continue
+    }
+    if (language === null || !line.includes('{base}')) continue
+    if (COMMAND_LANGUAGES.has(language) || /"url":\s*"\{base\}/.test(line)) found.push(line.trim())
+  }
+  return found
+}
+
 test('finds what a public page must not print', () => {
   assert.deepEqual(leaks('Clone thundr-be/hypersona-app'), [
     '1: names the private server repository (hypersona-app)',
@@ -124,4 +147,27 @@ test('no diagram uses a Mermaid keyword as a node id', () => {
     mermaidKeywordIds(readFileSync(path, 'utf8')).map(problem => `${relative(docs, path)}: ${problem}`),
   )
   assert.deepEqual(problems, [])
+})
+
+test('finds a placeholder in a command a reader copies', () => {
+  assert.deepEqual(placeholderCommands('---\nmode: how-to\n---\n\n```shell\nclaude mcp add hypersona {base}/mcp\n```\n'), [
+    'claude mcp add hypersona {base}/mcp',
+  ])
+  assert.deepEqual(placeholderCommands('---\nmode: how-to\n---\n\n```json\n{ "url": "{base}/mcp" }\n```\n'), ['{ "url": "{base}/mcp" }'])
+  assert.deepEqual(placeholderCommands('---\nmode: how-to\n---\n\n```http\nGET {base}/p/{persona}/r/\n```\nSee `{base}`.\n'), [])
+  assert.deepEqual(placeholderCommands('---\nmode: reference\n---\n\n```shell\ncurl {base}/mcp\n```\n'), [])
+})
+
+test('no command a reader copies on a guide holds the {base} placeholder', () => {
+  const problems = files(pages, ['.md', '.mdx']).flatMap(path =>
+    placeholderCommands(readFileSync(path, 'utf8')).map(line => `${relative(docs, path)}: ${line}`),
+  )
+  assert.deepEqual(problems, [])
+})
+
+test('every page asks for the same Node version', () => {
+  const versions = new Set(files(pages, ['.md', '.mdx']).flatMap(path =>
+    [...rendered(readFileSync(path, 'utf8')).matchAll(/\bNode(?:\.js)? (\d+(?:\.\d+)*) or later\b/g)].map(match => match[1]),
+  ))
+  assert.deepEqual([...versions], ['22.12'])
 })
