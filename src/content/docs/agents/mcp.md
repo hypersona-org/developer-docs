@@ -7,7 +7,7 @@ verified:
   evidence: "The approval page and the authorize rule were read in code at this commit. The rest ran against 34127fa with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The authorization code flow for the MCP resource was run with the Claude Code client id from a script, not from Claude Code itself. Tool calls were sent over Streamable HTTP. The grant was inserted by hand. The lines on how a first grant is reached were updated for PR #104 and checked against its tests (AuthorizationServerTest), not run against an instance. On 16 Nov 2026 Claude, connected to the staging service through a connector, ran the tools browse (twice), types, and shapes. browse and types answered from one persona's storage, and shapes answered with the shape list. On 17 Nov 2026, between 07:28 and 07:33 UTC, ChatGPT connected to the staging service on release 3.0.0: it signed in, the person approved on the consent screen and answered two approval requests, and the server log showed no error. Claude Code on its own was not connected. The lines on hosted clients and on discovery were updated on 19 Nov 2026 against 24c8deb: against the staging service a POST to /mcp with no credential answered 401 with resource_metadata in WWW-Authenticate, and Claude, connected through a connector, called whoami and got its persona. A client connected with nothing chosen reconnects without the consent screen until it is turned off: ran in PersonaChoiceFlowTest at 7efc6c6. The list of agents that can connect was checked on 23 Nov 2026 (THU-651): each host's client metadata document was fetched and read, the address each host sends was read in its own source (Codex, Zed, goose, opencode) or published document (VS Code), and the sign-in of each new host was run with those documents in LoopbackContinueTest. VS Code, Codex, Zed, goose and opencode themselves were not connected. Cursor was added on 8 Dec 2026: its document was fetched and read, its redirects and the static CLIENT_ID setting were read in Cursor's MCP documentation, and its sign-in ran in LoopbackContinueTest; Cursor itself was not connected. What a new agent starts with (THU-742) was read in code and ran in ConsentFlowTest and the web app's consent tests on 26 Nov 2026, not against staging. The to-dos an empty persona starts with (THU-955) ran in the server's StarterKindTest and ConsentBrowserTest on 14 Dec 2026, not against staging."
 ---
 
-Give an agent the person's data, not a copy of it. Claude, ChatGPT, VS Code, Codex and the other [agents listed below](#agents-that-can-connect) connect to `{base}/mcp` with no registration, act as one persona, and read and write the same documents the person's apps use, through eighteen tools. Every call is limited by the grant the person approved. `{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the developer preview.
+Give an agent the person's data, not a copy of it. Claude, ChatGPT, VS Code, Codex and the other [agents listed below](#agents-that-can-connect) connect to `https://app.hypersona.org/mcp` with no registration, act as one persona, and read and write the same documents the person's apps use, through eighteen tools. Every call is limited by the grant the person approved.
 
 <figure class="hs-illustration">
   <img class="hs-on-light" src="../../illustrations/agent-light.png" width="336" height="240" alt="A small agent holds out one to-do document and asks may I? A person with a cup looks at it.">
@@ -16,38 +16,38 @@ Give an agent the person's data, not a copy of it. Claude, ChatGPT, VS Code, Cod
 
 ## Connect your agent
 
-Add Hypersona as an MCP server at `{base}/mcp`. The person signs in, picks a persona, and approves on the consent screen.
+Add Hypersona as an MCP server at `https://app.hypersona.org/mcp`. The person signs in, picks a persona, and approves on the consent screen.
 
 The agents below are reviewed by Hypersona and listed under Agents on [ShapeHub](https://shapehub.org/apps), each with a page that shows this address to copy.
 
-- **Claude** (claude.ai, the desktop app and the phone app): open [Hypersona in the Claude directory](https://claude.ai/directory/hypersona) and choose Connect. Or add it yourself: Settings, Connectors, Add custom connector, name `Hypersona`, URL `{base}/mcp`, then Connect.
+- **Claude** (claude.ai, the desktop app and the phone app): open [Hypersona in the Claude directory](https://claude.ai/directory/hypersona) and choose Connect. Or add it yourself: Settings, Connectors, Add custom connector, name `Hypersona`, URL `https://app.hypersona.org/mcp`, then Connect.
 - **Claude Code**:
 
   ```shell
-  claude mcp add --transport http hypersona {base}/mcp
+  claude mcp add --transport http hypersona https://app.hypersona.org/mcp
   ```
 
   Then run `/mcp` in Claude Code and choose Authenticate. The same as a project file, `.mcp.json`:
 
   ```json
-  { "mcpServers": { "hypersona": { "type": "http", "url": "{base}/mcp" } } }
+  { "mcpServers": { "hypersona": { "type": "http", "url": "https://app.hypersona.org/mcp" } } }
   ```
 
-- **ChatGPT**: Settings, Apps and Connectors, Create, with developer mode on. Name `Hypersona`, MCP server URL `{base}/mcp`, authentication OAuth.
-- **VS Code** (GitHub Copilot and other agents in VS Code): run MCP: Add Server, choose HTTP, and enter `{base}/mcp`. The same as a workspace file, `.vscode/mcp.json`:
+- **ChatGPT**: Settings, Apps and Connectors, Create, with developer mode on. Name `Hypersona`, MCP server URL `https://app.hypersona.org/mcp`, authentication OAuth.
+- **VS Code** (GitHub Copilot and other agents in VS Code): run MCP: Add Server, choose HTTP, and enter `https://app.hypersona.org/mcp`. The same as a workspace file, `.vscode/mcp.json`:
 
   ```json
-  { "servers": { "hypersona": { "type": "http", "url": "{base}/mcp" } } }
+  { "servers": { "hypersona": { "type": "http", "url": "https://app.hypersona.org/mcp" } } }
   ```
 
-- **Zed**: Settings, AI, MCP Servers, Add Server, Add Remote Server, with URL `{base}/mcp` and no `Authorization` header. Zed then asks you to sign in.
+- **Zed**: Settings, AI, MCP Servers, Add Server, Add Remote Server, with URL `https://app.hypersona.org/mcp` and no `Authorization` header. Zed then asks you to sign in.
 - **Cursor** (Grok Build): add the server to `.cursor/mcp.json` or `~/.cursor/mcp.json` with Cursor's own client ID, because Cursor otherwise tries to register itself, which Hypersona does not offer:
 
   ```json
-  { "mcpServers": { "hypersona": { "url": "{base}/mcp", "auth": { "CLIENT_ID": "https://cursor.com/oauth/mcp-client.json" } } } }
+  { "mcpServers": { "hypersona": { "url": "https://app.hypersona.org/mcp", "auth": { "CLIENT_ID": "https://cursor.com/oauth/mcp-client.json" } } } }
   ```
 
-- **Codex, goose and opencode**: add `{base}/mcp` as a remote (Streamable HTTP) MCP server with OAuth, the way each one documents. Each opens the browser to sign in.
+- **Codex, goose and opencode**: add `https://app.hypersona.org/mcp` as a remote (Streamable HTTP) MCP server with OAuth, the way each one documents. Each opens the browser to sign in.
 
 ## Agents that can connect
 
@@ -87,7 +87,7 @@ sequenceDiagram
 
 ## How the connection works
 
-The flow is the authorization code flow with PKCE (Proof Key for Code Exchange), with `resource` set to `{base}/mcp`. The access token's audience is `{base}/mcp` and its subject is the persona. A token issued for storage is not accepted on `/mcp`, and a token issued for `/mcp` is not accepted on storage.
+The flow is the authorization code flow with PKCE (Proof Key for Code Exchange), with `resource` set to `https://app.hypersona.org/mcp`. The access token's audience is `https://app.hypersona.org/mcp` and its subject is the persona. A token issued for storage is not accepted on `/mcp`, and a token issued for `/mcp` is not accepted on storage.
 
 The [listed agents](#agents-that-can-connect) are pre-trusted: each is identified by its own client metadata document, and none needs registering.
 
