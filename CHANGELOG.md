@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/hypersona-org/developer-docs/compare/v1.3.0...v1.3.1) (2026-12-17)
+
+
+### Bug Fixes
+
+* **deps:** bump the npm-minor-and-patch group with 6 updates ([#32](https://github.com/hypersona-org/developer-docs/issues/32)) ([f50ebdb](https://github.com/hypersona-org/developer-docs/commit/f50ebdb737b9bb878cca20d9df135a8ced387dfa))
+
 ## [1.3.0](https://github.com/hypersona-org/developer-docs/compare/v1.2.0...v1.3.0) (2026-12-15)
 
 
