@@ -55,6 +55,6 @@ TypeScript checks the field name against the binding, so `todos.update(row.key, 
 
 ## 5. Clean up
 
-To stop the app reaching your data, open **Apps & agents** in Hypersona and turn To-dos off. Its next request is refused, and the app shows **Connect with Hypersona** again. Your to-dos stay in your persona, and Folio and Claude still see them. Delete the test to-dos in Folio or in the app before you turn it off if you do not want to keep them. The registration stays in the Developer area, ready for the next time you run the app.
+To stop the app reaching your data, open **Apps & assistants** in Hypersona and turn To-dos off. Its next request is refused, and the app shows **Connect with Hypersona** again. Your to-dos stay in your persona, and Folio and Claude still see them. Delete the test to-dos in Folio or in the app before you turn it off if you do not want to keep them. The registration stays in the Developer area, ready for the next time you run the app.
 
 [How the To-do app works](../todo-app-code/) explains each part of `src/main.ts`: the session, the button, the persona and the sync.
