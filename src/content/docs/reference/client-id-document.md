@@ -87,7 +87,7 @@ These two are optional to register and required to ask for review.
 
 ## Logo
 
-`logo_uri` is optional and is not one of the twelve checks. When it is an `https` address on a public host and Hypersona has reviewed your app, Hypersona shows that picture for your app on the consent screen, in Apps & agents and on ShapeHub. Without it, or when the picture is refused, people see Hypersona's own tile for the app.
+`logo_uri` is optional and is not one of the twelve checks. When it is an `https` address on a public host and Hypersona has reviewed your app, Hypersona shows that picture for your app on the consent screen, in Apps & assistants and on ShapeHub. Without it, or when the picture is refused, people see Hypersona's own tile for the app.
 
 - Hypersona fetches the picture itself and serves it from `{base}/client-logo?client_id=...`. People's browsers never load it from your host.
 - It is fetched like the document: no redirects, 5 seconds, from a public address only.

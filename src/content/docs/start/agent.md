@@ -50,6 +50,6 @@ Hypersona checked the document against `Todo` before it stored it. A to-do that 
 
 Open `https://app.hypersona.org/admin`. Your persona's Overview now lists to-dos as a kind of data, with "Water the plants" in it. Open it to see the stored to-do.
 
-Then open Activity: the agent's write is there, with the agent's name and the time. Apps & agents lists your agent and what it may do. Turn its access off there, and its next call is refused.
+Then open Activity: the agent's write is there, with the agent's name and the time. Apps & assistants lists your agent and what it may do. Turn its access off there, and its next call is refused.
 
 You now have a typed to-do in a store that belongs to you, not to the agent. Any app that reads the `Todo` shape sees the same document, and so does every other agent you connect. The [Quickstart](../quickstart/) shows the app side: a to-do app that reads and writes the same list. [How Hypersona works](../../how-it-works/) explains the words you just met.
