@@ -127,6 +127,7 @@ export const starlightOptions = {
           label: 'LWS over HTTP',
           items: [
             { label: 'Discover the authorization server', link: '/how-to/discover-the-authorization-server/' },
+            { label: 'Sign in as a service', link: '/how-to/sign-in-as-a-service/' },
             { label: 'Token exchange for LWS storage', link: '/patterns/token-exchange/' },
           ],
         },
