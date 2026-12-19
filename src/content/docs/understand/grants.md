@@ -4,7 +4,7 @@ description: "A grant records what one app or agent may do in one persona, kind 
 mode: explanation
 verified:
   commit: d99cf4c4ba7f89c09059460f825c952be1133839
-  evidence: "Read in code at this commit: grants per client and persona with read, create, modify and delete per shape; 404 for kinds the grant leaves out and 403 for a missing action; kinds that extend a kind (and the sensitive exception for Memory); a grant covering a whole major version; approvals that only add; the grant read on every call; an app's asked kinds must stay switched on while an agent's may be switched off (ConnectView.vue, ConsentFlowTest per server.md). Ran in the server's consent, grant and permission tests at earlier commits, as recorded on the former Permissions page. The @ form of shape IRIs is served at this commit (server.md, Shapes)."
+  evidence: "Read in code at this commit: grants per client and persona with read, create, modify and delete per shape; 404 for kinds the grant leaves out and 403 for a missing action; kinds that extend a kind (and the sensitive exception for Memory); a grant covering a whole major version; approvals that only add; a later connect that only adds (THU-815, app PR to be linked, ConsentFlowTest.aLaterSmallerAskOnTheConnectScreenAddsAndTakesNothingAway, ran at hypersona-app 1015bda); the grant read on every call; an app's asked kinds must stay switched on while an agent's may be switched off (ConnectView.vue, ConsentFlowTest per server.md). Ran in the server's consent, grant and permission tests at earlier commits, as recorded on the former Permissions page. The @ form of shape IRIs is served at this commit (server.md, Shapes)."
 ---
 
 An app or agent can do only what the person gave it: in one persona, for the kinds of data they chose, and for each kind only the actions they allowed (see, add, change or delete). The record of that choice is a **grant**. Everything else on this page follows from one more fact: the server reads the grant on every request, so what the person did not give is not there for the client, and what they take back is gone on the next call.
@@ -19,6 +19,8 @@ An app or agent can do only what the person gave it: in one persona, for the kin
 Your app asks; Hypersona asks the person. When your app connects, it names the kinds it needs by their shapes and the actions it wants on them. Hypersona shows the consent screen: your app's name and logo, whether Hypersona has reviewed it, the persona it will use, and what the app asks for. An app gets all of it or nothing: if the person switches off a kind the app asked for, the screen waits until it is on again.
 
 An agent is different. A known agent such as Claude names no kinds, so its screen starts with seeing the persona's kinds switched on and sensitive kinds off, and the person can switch any of them off. On a persona that holds nothing yet, it starts with seeing and adding to-dos instead.
+
+An app that connects again, for example another part of the same app, asks only for what that part needs. What the person allows then is added to the grant, and nothing it already gave is taken away: an app that may see, add, change and delete notes and later asks only to see them keeps all four. Taking an action away is done on the Apps page.
 
 Nothing your app or the server does can make or widen a grant on its own. It changes only when the person approves something or turns something off. [Connect with Hypersona](../../apps/connect/) shows the request from the app's side.
 
