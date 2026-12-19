@@ -101,7 +101,7 @@ The same code answers a change that takes away a kind the data declares when you
 
 "This connection to Hypersona has ended. Connect again to continue."
 
-The token has expired, was revoked, or is for another place. Get a new token. A 401 without any code means no credential was sent: start sign-in at the `resource_metadata` address in the challenge.
+The token has expired, was revoked, its grant reached the end date the person chose, or it is for another place. Get a new token. A 401 without any code means no credential was sent: start sign-in at the `resource_metadata` address in the challenge.
 
 ### invalid_client
 
