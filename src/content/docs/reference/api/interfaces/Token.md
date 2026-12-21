@@ -25,7 +25,8 @@ Epoch milliseconds, absent when the server gave no `expires_in`.
 
 > `optional` **name?**: `string`
 
-`name` of the ID token, the persona's name, when the server gave one. Text to show, not an identifier.
+The persona's name, when the server gave one: the ID token's persona name claim, or its `name` from a server that
+sends no such claim. Text to show, not an identifier.
 
 ***
 
@@ -35,6 +36,15 @@ Epoch milliseconds, absent when the server gave no `expires_in`.
 
 The refresh token the server gave with the access token. The session trades it for the next access token when
 this one expires; each refresh token works once.
+
+***
+
+### storage?
+
+> `optional` **storage?**: `string`
+
+The storage the token is for, when the token response names it in `authorization_details` (RFC 9396): the
+`storage` address under the one location its `persona-data` objects give. Absent when the response has none.
 
 ***
 

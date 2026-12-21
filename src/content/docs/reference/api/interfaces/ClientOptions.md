@@ -25,6 +25,19 @@ Server base URL, for example `https://hypersona.example`. Leave out when you giv
 
 ***
 
+### contextOrigins?
+
+> `optional` **contextOrigins?**: `string`[]
+
+More origins a stored document may load its JSON-LD `@context` from, such as `https://schema.org`. By default a
+context is read only from the server's own origin (ShapeHub's address included) and `https://hypersona.org`: any
+other context is never fetched, so a document another app or agent stored cannot make the reader's browser call a
+host of its choosing. A context is read only at the address named: one that answers with a redirect is refused too.
+A member whose context is not allowed is skipped as unreadable. Each entry is an absolute https URL (http only on
+loopback and `.test` names); anything else throws a `TypeError`.
+
+***
+
 ### fetch?
 
 > `optional` **fetch?**: \{(`input`, `init?`): `Promise`\<`Response`\>; (`input`, `init?`): `Promise`\<`Response`\>; \}

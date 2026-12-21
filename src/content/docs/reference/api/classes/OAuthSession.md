@@ -38,6 +38,20 @@ It fires `persona-changed` when a connection completes for another persona than 
 
 `EventTarget.constructor`
 
+## Accessors
+
+### server
+
+#### Get Signature
+
+> **get** **server**(): `string`
+
+The Hypersona server this session connects to: `options.issuer` as given.
+
+##### Returns
+
+`string`
+
 ## Methods
 
 ### complete()
@@ -72,8 +86,12 @@ The persona and storage the person connected, for a session that named no resour
 
 > **disconnect**(`options?`): `void`
 
-Signs the app out: drops the token, a pending request and the remembered persona. With `keepPersona`, the
-remembered persona stays, for an app that lost its access and connects again to the same persona.
+Signs the app out: drops the token, a pending request and the remembered persona, at once, and asks the server to
+revoke the tokens (RFC 7009) so a copy of them stops working too. With `keepPersona`, the remembered persona stays,
+for an app that lost its access and connects again to the same persona.
+
+The revocation is sent in the background, best effort, with `keepalive` so it survives the page closing; its outcome
+changes nothing here. Without network the server's copy lapses on its own, when the refresh token does.
 
 #### Parameters
 

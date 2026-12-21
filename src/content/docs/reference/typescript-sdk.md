@@ -4,7 +4,7 @@ description: What you can call from @hypersona-org/sdk on npm, how it works offl
 mode: reference
 verified:
   commit: 012919155e7c15ff5060111e255ff645ce651d0a
-  evidence: Read packages/sdk/src. The container refusal is the client test against the fixture server. The Connect button, the denial codes on LwsError and credentials omit ran in the package's own tests (test/connect.test.ts, test/lws.test.ts) on THU-313. The persona option, start options, persona-changed and the Connect persona attribute ran in test/oauth.test.ts and test/connect.test.ts against the fake OP on THU-421. On 24 Nov 2026 `npm install @hypersona-org/sdk` into an empty folder installed 0.1.0 from npm (dist-tag latest), with `dist/`, `assets/` and `skill/`, and `import('@hypersona-org/sdk')` loaded its exports in Node (ran). The other snippets were not executed. On 1 Dec 2026 the offline sync and shape feature sections moved here from the package README (read in code, packages/sdk/src/sync.ts, files.ts, typegen.ts). The feature table is SHAPE-FEATURES.md from the installed SDK package (rendered there from its test/shape-features.ts); this site's test/site-config.test.ts fails when this copy drifts (ran, 14 Dec 2026, SDK 0.10.1). Updated 2 Dec 2026, the per-device row key was read in src/sync.ts at 2dd21956, not run. On 6 Dec 2026 the command line's output changed to a first line with a mark, details under it and a Next line (THU-931), and that format ran in shapes-cli.test.ts, project-cli.test.ts and term.test.ts, and against app.hypersona.org for init, search, add, update and pull; the example lines on this page are written in that format, not captured from the hosted service.
+  evidence: Read packages/sdk/src. The container refusal is the client test against the fixture server. The Connect button, the denial codes on LwsError and credentials omit ran in the package's own tests (test/connect.test.ts, test/lws.test.ts) on THU-313. The persona option, start options, persona-changed and the Connect persona attribute ran in test/oauth.test.ts and test/connect.test.ts against the fake OP on THU-421. On 24 Nov 2026 `npm install @hypersona-org/sdk` into an empty folder installed 0.1.0 from npm (dist-tag latest), with `dist/`, `assets/` and `skill/`, and `import('@hypersona-org/sdk')` loaded its exports in Node (ran). The other snippets were not executed. On 1 Dec 2026 the offline sync and shape feature sections moved here from the package README (read in code, packages/sdk/src/sync.ts, files.ts, typegen.ts). The feature table is SHAPE-FEATURES.md from the installed SDK package (rendered there from its test/shape-features.ts); this site's test/site-config.test.ts fails when this copy drifts (ran, 14 Dec 2026, SDK 0.10.1). Updated 2 Dec 2026, the per-device row key was read in src/sync.ts at 2dd21956, not run. On 6 Dec 2026 the command line's output changed to a first line with a mark, details under it and a Next line (THU-931), and that format ran in shapes-cli.test.ts, project-cli.test.ts and term.test.ts, and against app.hypersona.org for init, search, add, update and pull; the example lines on this page are written in that format, not captured from the hosted service. On 21 Dec 2026, for SDK 0.13.0, four rules were added that ran in the SDK's own tests on the commits that release holds, namely contexts only from allowed origins (THU-841, test/data-loss.test.ts), `generate.folder` inside the manifest's folder (THU-844, test/manifest.test.ts), every problem code on LwsError and no retry of 501, 505 and 507 (THU-842, test/lws.test.ts and test/sync.test.ts), and disconnect revoking the tokens (THU-820, test/oauth.test.ts, against the fake OP).
   generated: no. Signatures beside this page are generated at build time by TypeDoc 0.28.20 and starlight-typedoc 0.23.2.
 ---
 
@@ -31,6 +31,8 @@ const todos = await createClient({ storage, auth: session }).shape(todoShape)
 | --- | --- |
 | `{ storage, fetch?, auth? }` | The usual case. `storage` is the address `session.connection()` gives, `{base}/p/{persona}/storage`, and the client reads `base` and `persona` from it. |
 | `{ base, persona, fetch?, auth? }` | When you already hold the two parts. |
+
+The client reads a JSON-LD `@context` only from the server's own origin (a ShapeHub address included) and `https://hypersona.org`. A document that names a context anywhere else is not fetched, and a context that answers with a redirect is not followed, so a document another app or agent stored cannot make your page call a host of its choosing. Pass `contextOrigins`, such as `['https://schema.org']`, to read contexts from more origins. Each entry is an absolute `https` URL, or `createClient` throws a `TypeError`. A context at `https://shapehub.org` is read from a Hypersona server instead. The packages under `hypersona/` come from the server the client talks to, and every other developer's from `https://app.hypersona.org`, so a client of a test server does not read those.
 
 `auth` is a `TokenSource`, such as an `OAuthSession`. `bearerFetch` sends its token as `Authorization: Bearer` on requests to `base` only, and replaces any `Authorization` header the caller set. Without `auth` the SDK sends no token of its own. Requests use `credentials: 'omit'`, so the browser's cookies for the service are never sent: the token is the only credential.
 
@@ -70,7 +72,7 @@ The client also works with folders directly:
 | Skipped member | `code` |
 | --- | --- |
 | A document of another kind, or a file that is not RDF (Markdown, images, JSON) | `not-this-shape` |
-| A document that cannot be parsed now, such as broken JSON-LD or one whose `@context` on another site does not load | `unreadable` |
+| A document that cannot be parsed now, such as broken JSON-LD, one whose `@context` on another site does not load, or one whose `@context` is on an origin the client does not read contexts from | `unreadable` |
 
 Sync keeps a row it already holds when its document turns `unreadable`, and reads it again later, so a passing failure never removes a row. A context on the Hypersona server that fails to load for another reason than being absent (offline, a server error) rejects the call instead, so a passing outage never shows an empty list.
 
@@ -118,7 +120,7 @@ A `minLength` on a plain string is copied onto the binding, and `create` and `up
 | `developer` | The developer name the package is published under. `check` and `publish` stop when the publish credential publishes under another. |
 | `publish` | The one package the app owns: `name`, `version`, optional `title`, `description` and `icon`, the Turtle `files`, and `"address": "shapehub"`, which names the package at `https://shapehub.org/{developer}/{name}`. `init --publish` writes it for a new package. A package first published without it keeps `{base}/shapes/{developer}/{name}`: never add it to a published package. |
 | `dependencies` | The packages the app reuses, by short name. Either a package and a range, `{"package": "https://shapehub.org/hypersona/todo", "version": "^1.4.0"}`, which `hypersona.lock.json` pins to one version, or the address of one version, such as `https://shapehub.org/hypersona/todo@1.4.0`. Never published. |
-| `generate` | `kinds`, each binding file name with its kind written `package/Kind`, and an optional `folder` (default `src/kinds`). |
+| `generate` | `kinds`, each binding file name with its kind written `package/Kind`, and an optional `folder` (default `src/kinds`). The folder is inside the manifest's folder: written relative, with `/`, and without a `..` segment. Any other folder is refused, since `pull` writes there what a package from anyone describes. |
 | `service` | The Hypersona `pull` reads shared kinds from. Default `{base}`. |
 
 ## The `hypersona` command line
@@ -384,6 +386,10 @@ The stored record holds the PKCE verifier until the callback, and the access and
 
 When the token response has a refresh token, `fresh()` trades it for a new access and refresh token once the access token has expired or expires within a minute. `bearerFetch` calls it before each request to the Hypersona origin. The server accepts each refresh token once and ends the connection when a used one comes back, so one refresh runs at a time, also across a browser's tabs through the Web Locks API. A refused refresh disconnects and keeps the remembered persona; an unreachable server, a `429` or a `5xx` keeps the refresh token for the next request.
 
+### Disconnect
+
+`disconnect()` signs the app out at once: it drops the token, a pending request and, unless you pass `keepPersona: true`, the remembered persona. When the server names a `revocation_endpoint` on its own origin, it also sends the refresh token there (RFC 7009), or the access token when there is no refresh token, so a copy of the token stops working too. It does this in the background, with no cookies and `keepalive`, so it still goes out when the page closes. The outcome changes nothing in the app, and without network the server's copy lapses when the refresh token does.
+
 ### Choose the persona
 
 The `persona` option decides which persona the next connection starts with:
@@ -428,7 +434,7 @@ When a connection completes for another persona than the one before, the session
 
 ## Errors
 
-- `LwsError`: the server answered with a status the call does not treat as success. `problem.violations` is present when the body carried them. `code` is the [denial code](../../reference/errors/#denial-codes) when the problem body or the `WWW-Authenticate` challenge named one, and the message is then the server's sentence for the person. A page on another origin cannot read `WWW-Authenticate`, so there a 404 has no code.
+- `LwsError`: the server answered with a status the call does not treat as success. `problem.violations` is present when the body carried them. `code` is the code the problem body names, such as `quota_exceeded` on a 507 or `persona_limit` on a 409, or else a [denial code](../../reference/errors/#denial-codes) from the `WWW-Authenticate` challenge; the message is then the server's sentence for the person. A page on another origin cannot read `WWW-Authenticate`, so there a 404 has no code. `problem.type` and `problem.instance` are the problem body's, and `problem.retryAfter` is the `Retry-After` header in seconds. In offline sync, a write refused with 507 (the storage is full), 501 or 505 is `failed`, with the `code` in `failure(key)`, and is not retried until you call `retry(key)`.
 - `ClientViolationError`: the optional JSON Schema pre-check failed before the request.
 - `ShapeMismatchError`: `code` is `not-this-shape`, `missing-required`, `outside-enumeration`, or `unreadable`.
 - `UnsupportedShapeError`: the generator refused a construct.

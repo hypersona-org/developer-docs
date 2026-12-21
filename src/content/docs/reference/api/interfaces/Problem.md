@@ -9,9 +9,9 @@ title: "Problem"
 
 ### code?
 
-> `optional` **code?**: [`DenialCode`](/reference/api/type-aliases/denialcode/)
+> `optional` **code?**: `ProblemCode`
 
-The denial code, from the problem body or the `WWW-Authenticate` challenge.
+The code, from the problem body, or a denial code from the `WWW-Authenticate` challenge.
 
 ***
 
@@ -20,6 +20,22 @@ The denial code, from the problem body or the `WWW-Authenticate` challenge.
 > `optional` **detail?**: `string`
 
 For a denial, the server's sentence for the person. Show it as it is.
+
+***
+
+### instance?
+
+> `optional` **instance?**: `string`
+
+The address of this occurrence of the problem, when the server gave one.
+
+***
+
+### retryAfter?
+
+> `optional` **retryAfter?**: `number`
+
+Seconds to wait before trying again, from `Retry-After` (a 429 or 503 sets it).
 
 ***
 
@@ -32,6 +48,14 @@ For a denial, the server's sentence for the person. Show it as it is.
 ### title?
 
 > `optional` **title?**: `string`
+
+***
+
+### type?
+
+> `optional` **type?**: `string`
+
+The problem type, an address that documents the problem (RFC 9457).
 
 ***
 

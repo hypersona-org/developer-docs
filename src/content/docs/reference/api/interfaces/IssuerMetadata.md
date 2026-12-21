@@ -35,6 +35,14 @@ RFC 9126: where a client pushes an authorization request, when the server names 
 
 ***
 
+### revocationEndpoint?
+
+> `optional` **revocationEndpoint?**: `string`
+
+RFC 7009: where `disconnect()` revokes the tokens, when the server names it on its own origin.
+
+***
+
 ### tokenEndpoint
 
 > **tokenEndpoint**: `string`
