@@ -4,7 +4,7 @@ description: "Sign in to the Hypersona developer preview, connect an AI agent su
 mode: tutorial
 verified:
   commit: c1dc9a1a1026549877f74f3f6a724954d2a4053d
-  evidence: "The connector steps are the ones in the SDK's agent skill at this commit. Claude connected to staging through a custom connector on 16 Nov 2026 and ChatGPT on 17 Nov 2026 (recorded on the MCP page). The tool sequence (whoami, shapes, create_resource with a shape), the consent screen and the persona overview were read in code and ran in the server's and web app's tests. This walkthrough as a whole has not yet been followed end to end by a new account on staging. Step 3 ran on 24 Nov 2026 from Claude on an existing staging connection whose grant did not include adding to-dos: create_resource answered insufficient_scope with an approval link, as the added paragraph says. The terms step at first sign-in was read in code at d670c17 (router.ts, shell/terms.ts)."
+  evidence: "On 21 Dec 2026 the Claude and ChatGPT steps and their plans were read in Anthropic's and OpenAI's own documentation (help.openai.com article 12584461 and developers.openai.com for ChatGPT), and not run in either product. The connector steps are the ones in the SDK's agent skill at this commit. Claude connected to staging through a custom connector on 16 Nov 2026 and ChatGPT on 17 Nov 2026 (recorded on the MCP page). The tool sequence (whoami, shapes, create_resource with a shape), the consent screen and the persona overview were read in code and ran in the server's and web app's tests. This walkthrough as a whole has not yet been followed end to end by a new account on staging. Step 3 ran on 24 Nov 2026 from Claude on an existing staging connection whose grant did not include adding to-dos: create_resource answered insufficient_scope with an approval link, as the added paragraph says. The terms step at first sign-in was read in code at d670c17 (router.ts, shell/terms.ts)."
 ---
 
 In about ten minutes you will have a to-do in your own Hypersona, written by an AI agent and checked against the shared `Todo` shape. You need no code, no server and no database, only an agent you already use.
@@ -19,14 +19,14 @@ Open `https://app.hypersona.org/sign-in` and sign in, with Google or with a six-
 
 Add Hypersona to your agent as an MCP server at `https://app.hypersona.org/mcp`:
 
-- **Claude** (claude.ai, the desktop app and the phone app): open [Hypersona in the Claude directory](https://claude.ai/directory/hypersona) and press Connect. Or add it yourself: Settings, Connectors, Add custom connector, name `Hypersona`, URL `https://app.hypersona.org/mcp`, then press Connect.
+- **Claude** (claude.ai, the desktop app and the phone app): open [Hypersona in the Claude directory](https://claude.ai/directory/hypersona) and press Connect. Or add it yourself: open [Customize, Connectors](https://claude.ai/customize/connectors), then **Add** and **Add custom connector**. Enter the URL `https://app.hypersona.org/mcp`, press **Continue**, keep the sign-in Claude detected, press **Add**, then **Connect**. Free, Pro and Max accounts can add it themselves, and Free holds one custom connector. On Team and Enterprise an owner adds it first, under Organization settings, Connectors.
 - **Claude Code**: run the command below, then run `/mcp` in Claude Code and choose Authenticate.
 
   ```shell
   claude mcp add --transport http hypersona https://app.hypersona.org/mcp
   ```
 
-- **ChatGPT**: Settings, Apps and Connectors, Create, with developer mode on. Name `Hypersona`, MCP server URL `https://app.hypersona.org/mcp`, authentication OAuth.
+- **ChatGPT** (on the web): open [Plugins](https://chatgpt.com/plugins), press the plus button and choose **Add custom MCP server**. Name it `Hypersona`, enter the server URL `https://app.hypersona.org/mcp`, choose OAuth, accept the warning and press **Create as a plugin**. Install the plugin, then name it in a chat with `@`. OpenAI describes this for Business, Enterprise and Edu workspaces: on Business only admins and owners can create it, on Enterprise and Edu an admin gives you the right. ChatGPT may ask you to confirm before it writes.
 
 VS Code, Codex, Zed and other MCP clients connect the same way: [Connect an agent over MCP](../../agents/mcp/) has their steps.
 
