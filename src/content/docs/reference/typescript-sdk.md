@@ -325,7 +325,7 @@ Constraints are never silently lost: generation carries a keyword or refuses the
 - **Refused:** any other keyword, including `anyOf`, `allOf`, `not` and conditionals, with `UnsupportedShapeError` (`code: 'keyword'`).
 - **Checked before a write:** a `minLength` is copied onto the binding, and `create` and `update` refuse a shorter value with `ClientViolationError` before anything is sent.
 - **Not checked by the type:** the date-time pattern. The server checks it on write.
-- **Dates:** a string with `format: date` binds as the `date` kind, written as `xsd:date`. A pattern beside it is refused.
+- **Dates:** a string with `format: date`, or a plain string that the context types as `xsd:date`, binds as the `date` kind, written as `xsd:date`. A pattern beside it is refused.
 
 `sh:name` and `sh:description` on a property become the field's doc comment. `sh:order` (a finite number) orders the fields: a lower value comes first, and a property without `sh:order` comes after the ordered ones, in schema order. Without those keys the fields keep the schema's property order and have no doc comment.
 
