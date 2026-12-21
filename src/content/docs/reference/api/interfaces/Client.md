@@ -29,6 +29,25 @@ The persona the storage lives under.
 
 ## Methods
 
+### authors()
+
+> **authors**(`resource`): `Promise`\<`Authors`\>
+
+Who created a resource and who changed it last: each the person (their persona's identifier) and the app or agent
+that wrote, read from the server's own links. A client sees them only on what it may read.
+
+#### Parameters
+
+##### resource
+
+`string`
+
+#### Returns
+
+`Promise`\<`Authors`\>
+
+***
+
 ### containers()
 
 > **containers**(`parent`): `Promise`\<[`TitledContainer`](/reference/api/interfaces/titledcontainer/)[]\>

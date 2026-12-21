@@ -44,14 +44,15 @@ It re-exports the package entry points in package.json and the typegen bin.
 
 #### Get Signature
 
-> **get** **code**(): [`DenialCode`](/reference/api/type-aliases/denialcode/) \| `undefined`
+> **get** **code**(): `ProblemCode` \| `undefined`
 
-The denial code, when the server named one. A cross-origin page cannot read `WWW-Authenticate`, so there a 404
-with a code reads as a plain 404: treat it as "not there, or not yours to see".
+The code, when the server named one: a denial code, or another documented code such as `quota_exceeded`. A
+cross-origin page cannot read `WWW-Authenticate`, so there a 404 with a code reads as a plain 404: treat it as
+"not there, or not yours to see".
 
 ##### Returns
 
-[`DenialCode`](/reference/api/type-aliases/denialcode/) \| `undefined`
+`ProblemCode` \| `undefined`
 
 ***
 
