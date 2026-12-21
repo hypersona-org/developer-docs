@@ -39,7 +39,7 @@ Hypersona is a hosted store for each person's own data, typed by shared shapes. 
 
 ## What you no longer build
 
-The To-do app's logic is about 100 lines of TypeScript, with no server behind it, because the parts every app rebuilds are the service. Its data lives in the person's store, and the SDK keeps a copy on the device that works offline and hears about changes other apps make. A shape from ShapeHub says what a to-do is, and the server checks every write against it, whoever sends it. Sign-in and consent are one Connect with Hypersona button, and the person approves on Hypersona's screen. And the person's own agents, Claude, ChatGPT or Claude Code, connect over MCP to the same to-dos without you writing an integration.
+The To-do app's logic is about 150 lines of TypeScript, with no server behind it, because the parts every app rebuilds are the service. Its data lives in the person's store, and the SDK keeps a copy on the device that works offline and hears about changes other apps make. A shape from ShapeHub says what a to-do is, and the server checks every write against it, whoever sends it. Sign-in and consent are one Connect with Hypersona button, and the person approves on Hypersona's screen. And the person's own agents, Claude, ChatGPT or Claude Code, connect over MCP to the same to-dos without you writing an integration.
 
 The person gets something too: their data outlives your app, they see every change in their activity for 90 days, and they can export it all as one zip. The service runs in the EU, on Scaleway in Paris.
 
