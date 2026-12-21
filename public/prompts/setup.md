@@ -63,9 +63,11 @@ Hypersona shows every app by name on its consent screen, so the app is registere
    - For an app deployed at a public `https` address: serve a client ID document at `/client.json` from the app first (the skill's step 3 has it), then choose **I host my own document** and paste its address. The client ID is that address.
 4. Send you the client ID. It is not a secret.
 
-Put the client ID in the app's configuration, such as `VITE_CLIENT_ID` in `.env` for a Vite app, so the local and the deployed app can use different ones.
+Put a client ID that Hypersona hosts in the configuration of the development server only, such as `VITE_CLIENT_ID` in `.env.development` for a Vite app. In `.env` it would end up in the deployed app too, and connecting there would fail. The deployed app uses the address of its own `client.json`: `import.meta.env.VITE_CLIENT_ID ?? new URL('client.json', new URL(import.meta.env.BASE_URL, location.origin)).href`.
 
-Tell the person plainly: until Hypersona reviews the app, only their own account can connect it. Anyone else sees a Hypersona page that says the app is not reviewed yet. https://developer.hypersona.org/apps/review/ explains review.
+Some tools publish the app themselves and show it in a preview, such as Lovable, Bolt, v0 and Replit. There, use the second way with the published address, not the preview's: Hypersona does not open inside a preview, and a preview's address is not the registered one. Have the person publish, register and test on the published address, in its own browser tab.
+
+Tell the person plainly: until Hypersona reviews the app, only their own account and the few people they invite to its circle can connect it. Anyone else sees a Hypersona page that says the app is not reviewed yet. https://developer.hypersona.org/apps/review/ explains review.
 
 ## 4. Connect, read and write
 
@@ -98,7 +100,7 @@ If a step fails, ask for the exact message on screen or in the browser console, 
 
 ## 6. Before other people use it
 
-Tell the person what is left before anyone else can connect: deploy the app at a public `https` address, serve its own `client.json` with `logo_uri`, `tos_uri` and `policy_uri`, register that client ID, and ask for review from the app's page in the developer area. https://developer.hypersona.org/apps/register/ has the details.
+Tell the person what is left before anyone else can connect. Deploy the app at a public `https` address, serve its own `client.json` with `tos_uri` and `policy_uri`, and register that client ID. Then the person invites a few people by email under **My circle** on the app's page in the developer area, or asks for review there to open the app to everyone. https://developer.hypersona.org/apps/put-online/ has each step, with a recipe for GitHub Pages and one for Vercel.
 
 ## Finish
 
