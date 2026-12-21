@@ -11,6 +11,8 @@ Your app works on your own computer. In six steps it gets an address a friend ca
 
 The steps are for a Vite app that has **Connect with Hypersona** and uses a client ID Hypersona hosts for `localhost`, which is what the [setup prompt](../../start/prompt/) leaves you with. An app published by [Lovable](../../start/lovable/), [Bolt](../../start/bolt/), [v0](../../start/v0/) or [Replit](../../start/replit/) already has an address: use its own page.
 
+The build and the client ID steps ran on 21 December 2026. Hypersona has not yet run the two publishing recipes, or registering and inviting, from start to finish.
+
 ## Who can use it
 
 | When | Who can connect |

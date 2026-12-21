@@ -31,7 +31,7 @@ Put the address from step 1 in place of `<your app's address>`. Replit should an
 
 ## 3. Publish again and register
 
-Press **Publish** once more, so the new version goes live. Then open `<your app's address>/client.json` in your browser. You should see a few lines of JSON that name your app. If you see the app itself, tell Replit: "Serve client.json as a static file."
+Press **Republish**, so the new version goes live. Then open `<your app's address>/client.json` in your browser. You should see a few lines of JSON that name your app. If you see the app itself, tell Replit: "Serve client.json as a static file."
 
 Now the step only you can do:
 

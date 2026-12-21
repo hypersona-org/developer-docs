@@ -11,6 +11,8 @@ Claude Code adds Hypersona to an app you already have on your computer: it picks
 
 You need Claude Code, Node 22.12 or later, and a Hypersona account. Signing in at `https://app.hypersona.org/sign-in` makes one.
 
+The guide's code steps ran on 21 December 2026 in a Claude Code cloud session. Hypersona has not yet run this page from start to finish: installing the plugin, registering and connecting are not tested.
+
 ## 1. Install the plugin
 
 The Hypersona plugin gives Claude Code the code for each step, so it does not depend on reading web pages. Start `claude` in your app's folder and run:

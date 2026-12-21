@@ -46,7 +46,7 @@ const BASE = 'https://app.hypersona.org'
 const session = new OAuthSession({
   issuer: BASE,
   clientId: new URL('client.json', location.href).href, // the app's own client ID document
-  redirectUri: `${location.origin}/`,            // one of the redirect URIs you registered
+  redirectUri: new URL('./', location.href).href, // one of the redirect URIs you registered
   store: localStorage,                           // stays connected after a reload or a restart
   access: {
     datatypes: ['https://shapehub.org/hypersona/todo@1#Todo'],
