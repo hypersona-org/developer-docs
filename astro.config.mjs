@@ -81,6 +81,18 @@ export const starlightOptions = {
         { label: 'Quickstart', link: '/start/quickstart/' },
         { label: 'Try it with an agent', link: '/start/agent/' },
         { label: 'Set up your app with a prompt', link: '/start/prompt/' },
+        {
+          label: 'The prompt in your tool',
+          collapsed: true,
+          items: [
+            { label: 'Claude Code', link: '/start/claude-code/' },
+            { label: 'Cursor', link: '/start/cursor/' },
+            { label: 'Lovable', link: '/start/lovable/' },
+            { label: 'Bolt', link: '/start/bolt/' },
+            { label: 'v0', link: '/start/v0/' },
+            { label: 'Replit', link: '/start/replit/' },
+          ],
+        },
         { label: 'Make an app with Hypersona Build', link: '/start/build/' },
       ],
     },
@@ -141,6 +153,7 @@ export const starlightOptions = {
         {
           label: 'Ship your app',
           items: [
+            { label: 'From your machine to your friends', link: '/apps/put-online/' },
             { label: 'Register your app and get it reviewed', link: '/apps/register/' },
             { label: 'How app review works', link: '/apps/review/' },
             { label: 'Brand and wording', link: '/apps/brand/' },
