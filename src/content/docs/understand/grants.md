@@ -35,7 +35,7 @@ A kind is a [shape](../../shapes/): a to-do, a note, an image. For each one the 
 
 The actions are separate, so an app can be allowed to add to-dos without seeing the ones already there. Change and delete only reach what the app can see: a client changes or deletes only what it may read.
 
-A grant on a kind covers every version of that shape with the same first number. An app that asked for `todo@1.4.0#Todo` also sees a to-do saved as 1.5.0 or 1.0.0. A version 2.0.0 would be a new kind that the person approves apart. [Versions](../../shapes/versions/) explains why.
+A grant on a kind covers every version of that shape with the same first number. An app that asked for `todo@1.5.0#Todo` also sees a to-do saved as 1.4.0 or 1.0.0. A version 2.0.0 would be a new kind that the person approves apart. [Versions](../../shapes/versions/) explains why.
 
 ## What the person did not give is not there
 

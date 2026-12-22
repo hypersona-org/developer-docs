@@ -171,3 +171,23 @@ test('every page asks for the same Node version', () => {
   ))
   assert.deepEqual([...versions], ['22.12'])
 })
+
+/** Pages whose to-do version is what another repository pins, until the To-do app moves to the newest one. */
+const FOLLOWS_THE_APP = ['learn/todo-app.md', 'learn/todo-app-code.md', 'start/quickstart.md']
+
+/** The to-do versions in the blocks a reader copies: a request, a command or a document. */
+export function copiedTodoVersions(page: string): string[] {
+  return [...page.matchAll(/^ *```[a-z]+\n([\s\S]*?)^ *```/gm)]
+    .flatMap(block => [...block[1].matchAll(/\btodo[@/](\d+\.\d+\.\d+)/g)].map(match => match[1]))
+}
+
+test('every example a reader copies uses the same version of the to-do shape', () => {
+  const versions = new Set(files(pages, ['.md', '.mdx'])
+    .filter(path => !FOLLOWS_THE_APP.some(page => path.endsWith(page)))
+    .flatMap(path => copiedTodoVersions(rendered(readFileSync(path, 'utf8')))))
+  assert.deepEqual([...versions], ['1.5.0'])
+})
+
+test('a to-do version is found in a block, also an indented one, and not in the text around it', () => {
+  assert.deepEqual(copiedTodoVersions('todo@1.0.0\n\n   ```shell\n   curl todo@1.4.0/Todo\n   ```\n\n```json\n"todo/1.3.0#Todo"\n```\n'), ['1.4.0', '1.3.0'])
+})
