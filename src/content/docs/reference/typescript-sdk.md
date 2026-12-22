@@ -224,7 +224,7 @@ Changes made elsewhere arrive as they happen, and the server sends only what the
 
 When the token is no longer accepted, `onAuthRequired` is called and the writes wait. Connect again and call `retryNow()`. It is not called after `close()` or `disconnect()`: a request sent before then and refused after belongs to the connection that ended, and must not undo a Connect the app has started since.
 
-`disconnect()` removes the device copy, the outbox and the remembered addresses of this sync only: another persona or shape keeps its pending writes. Other open tabs of the app go on sending what they have, but keep none of it on the device until they are loaded again. The device copy holds the person's data, never a token.
+`disconnect()` removes the device copy, the outbox and the remembered addresses of this sync only: another persona or shape keeps its pending writes. Other open tabs of the app go on sending what they have, but keep none of it on the device until they are loaded again. Closing such a tab before it has sent a change loses that change. The device copy holds the person's data, never a token.
 
 ### Files of a kind
 
