@@ -93,6 +93,9 @@ for an app that lost its access and connects again to the same persona.
 The revocation is sent in the background, best effort, with `keepalive` so it survives the page closing; its outcome
 changes nothing here. Without network the server's copy lapses on its own, when the refresh token does.
 
+It also holds against an answer still on its way: tokens of a refresh that arrive later are revoked, not kept, and
+a `complete()` that is still waiting rejects with `no_pending_authorization`.
+
 #### Parameters
 
 ##### options?

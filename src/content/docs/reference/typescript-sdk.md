@@ -196,7 +196,7 @@ todos.update(row.key, { actionStatus: 'CompletedActionStatus' }) // shown at onc
 
 `todos.rows` is a TanStack DB collection: read it with `useLiveQuery` or any other query. A row's `key` is its resource address, the same on every device.
 
-A row added on this device has a `urn:uuid:` key until the server stores it, and its resource address after. Every method that takes a key still accepts the `urn:uuid:`, and `currentKey(key)` gives the key the row has now. So an app that keeps a key, in a URL for example, looks the row up with `rows.get(todos.currentKey(key))`. Folders made on this device move from a `urn:uuid:` to their container address the same way.
+A row added on this device has a `urn:uuid:` key until the server has stored it and no other change is being sent, and its resource address after. Every method that takes a key still accepts the `urn:uuid:`, and `currentKey(key)` gives the key the row has now. So an app that keeps a key, in a URL for example, looks the row up with `rows.get(todos.currentKey(key))`. Folders made on this device move from a `urn:uuid:` to their container address the same way.
 
 ### Writes
 
@@ -280,6 +280,7 @@ Typegen reads the JSON Schema and JSON-LD context ShapeHub serves for a shape. T
 | --- | --- | --- | --- |
 | string | supported |  | The `todo` 1.0.0 shape gives a required `name: string`. |
 | date-time string | supported |  | A string with `format: date-time` and the pattern beside it is accepted. The emitted type is `string`. |
+| date string | supported |  | A string with `format: date`, or one without a format whose context term has `@type` `xsd:date`, as ShapeHub serves it. It is written as an `xsd:date`. The emitted type is `string`. |
 | string enumeration | supported |  | A local `$ref` to a string enum becomes a union of short names. The full IRI is not a member of that type. |
 | required property | supported |  | A property listed in `required` is emitted without `?`. |
 | optional property (0..1) | supported |  | A property absent from `required` is emitted as optional (`endTime?: string`). |
@@ -327,7 +328,7 @@ Constraints are never silently lost: generation carries a keyword or refuses the
 - **Refused:** any other keyword, including `anyOf`, `allOf`, `not` and conditionals, with `UnsupportedShapeError` (`code: 'keyword'`).
 - **Checked before a write:** a `minLength` is copied onto the binding, and `create` and `update` refuse a shorter value with `ClientViolationError` before anything is sent.
 - **Not checked by the type:** the date-time pattern. The server checks it on write.
-- **Dates:** a string with `format: date` binds as the `date` kind, written as `xsd:date`. A pattern beside it is refused.
+- **Dates:** a string with `format: date`, or a plain string that the context types as `xsd:date`, binds as the `date` kind, written as `xsd:date`. A pattern beside it is refused.
 
 `sh:name` and `sh:description` on a property become the field's doc comment. `sh:order` (a finite number) orders the fields: a lower value comes first, and a property without `sh:order` comes after the ordered ones, in schema order. Without those keys the fields keep the schema's property order and have no doc comment.
 
@@ -390,7 +391,7 @@ When the token response has a refresh token, `fresh()` trades it for a new acces
 
 ### Disconnect
 
-`disconnect()` signs the app out at once: it drops the token, a pending request and, unless you pass `keepPersona: true`, the remembered persona. When the server names a `revocation_endpoint` on its own origin, it also sends the refresh token there (RFC 7009), or the access token when there is no refresh token, so a copy of the token stops working too. It does this in the background, with no cookies and `keepalive`, so it still goes out when the page closes. The outcome changes nothing in the app, and without network the server's copy lapses when the refresh token does.
+`disconnect()` signs the app out at once: it drops the token, a pending request and, unless you pass `keepPersona: true`, the remembered persona. When the server names a `revocation_endpoint` on its own origin, it also sends the refresh token there (RFC 7009), or the access token when there is no refresh token, so a copy of the token stops working too. It does this in the background, with no cookies and `keepalive`, so it still goes out when the page closes. The outcome changes nothing in the app, and without network the server's copy lapses when the refresh token does. It also holds against an answer still on its way: tokens that arrive later are revoked, not kept, and a `complete()` that is still waiting rejects with `no_pending_authorization`.
 
 ### Choose the persona
 
