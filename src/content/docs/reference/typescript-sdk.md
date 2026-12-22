@@ -196,7 +196,7 @@ todos.update(row.key, { actionStatus: 'CompletedActionStatus' }) // shown at onc
 
 `todos.rows` is a TanStack DB collection: read it with `useLiveQuery` or any other query. A row's `key` is its resource address, the same on every device.
 
-A row added on this device has a `urn:uuid:` key until the server stores it, and its resource address after. Every method that takes a key still accepts the `urn:uuid:`, and `currentKey(key)` gives the key the row has now. So an app that keeps a key, in a URL for example, looks the row up with `rows.get(todos.currentKey(key))`. Folders made on this device move from a `urn:uuid:` to their container address the same way.
+A row added on this device has a `urn:uuid:` key until the server has stored it and no other change is being sent, and its resource address after. Every method that takes a key still accepts the `urn:uuid:`, and `currentKey(key)` gives the key the row has now. So an app that keeps a key, in a URL for example, looks the row up with `rows.get(todos.currentKey(key))`. Folders made on this device move from a `urn:uuid:` to their container address the same way.
 
 ### Writes
 
