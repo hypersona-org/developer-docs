@@ -4,7 +4,7 @@ description: "Addresses, methods, status codes, and limits for one persona's Lin
 mode: reference
 verified:
   commit: 091894facc12a62ce32064a3870fa45212cd6d7b
-  evidence: "Cross-origin rules and todo 1.1.0 were read in code at this commit. Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The storage description, container and document creation, a shape refusal, a conditional write, a listing, the type index, and type search were exercised. The remaining rows were read in code and in the engineering server reference. The loopback browser origin was read in CorsOrigins at ba07a6e, and ran in the sandbox on 13 Nov 2026. Updated 16 Dec 2026, read in code at 5f40d0f (release 7.19.0) and not run: the createdBy, createdWith, modifiedBy and modifiedWith links (LinkHeaders.authors, notify.Authorship; ran in the server test AuthorLinksTest). Updated 2 Dec 2026, read in code at 2dd21956 and not run: the write preconditions (Preconditions), the nesting limits (ConformanceGuard, MetadataService, IndexProjector), the index timing (TypeIndexer), and revocation for code-flow and exchanged tokens (ConsentBearerFilter, StoredAccessRevocation). Updated 21 Dec 2026, read in code at hypersona-app adc6da0 and not run: a search by type also finds documents that state the type but declare no shape, unchecked; a grant-limited search filters every hit by the grant's shapes (TypeIndex.searchKinds, THU-837)."
+  evidence: "Cross-origin rules and todo 1.1.0 were read in code at this commit. Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The storage description, container and document creation, a shape refusal, a conditional write, a listing, the type index, and type search were exercised. The remaining rows were read in code and in the engineering server reference. The loopback browser origin was read in CorsOrigins at ba07a6e, and ran in the sandbox on 13 Nov 2026. Updated 16 Dec 2026, read in code at 5f40d0f (release 7.19.0) and not run: the createdBy, createdWith, modifiedBy and modifiedWith links (LinkHeaders.authors, notify.Authorship; ran in the server test AuthorLinksTest). Updated 2 Dec 2026, read in code at 2dd21956 and not run: the write preconditions (Preconditions), the nesting limits (ConformanceGuard, MetadataService, IndexProjector), the index timing (TypeIndexer), and revocation for code-flow and exchanged tokens (ConsentBearerFilter, StoredAccessRevocation). Updated 21 Dec 2026, read in code at hypersona-app adc6da0 and not run: a search by type also finds documents that state the type but declare no shape, unchecked; a grant-limited search filters every hit by the grant's shapes (TypeIndex.searchKinds, THU-837). Updated 22 Dec 2026: the links of a read, their limits and the preference ran in the server tests ReadLinksTest, PersonLinksTest and SharedVisitTest on the branch for THU-1226. Publish only once that change is live."
 ---
 
 `{base}` is the address of the Hypersona service. `{personaId}` is the persona's UUID. The server follows the [LWS 1.0 core editor's draft](https://w3c.github.io/lws-protocol/lws10-core/) of 23 November 2026, which comes after the [Working Draft of 23 October 2026](https://www.w3.org/TR/2026/WD-lws10-core-20261023/). [LWS conformance](../lws-conformance/) shows how this release scores against the LWS test suites.
@@ -54,7 +54,7 @@ A body in an RDF media type (JSON-LD, Turtle, TriG, N-Quads), sent with `POST` o
 ### Media types
 
 - Listings, type search pages and subscriptions are `application/ld+json; profile="https://www.w3.org/ns/lws/v1"`, and the storage description is `application/cid`, as in the LWS drafts since 23 Nov 2026. A request with no `Accept` header gets these types too.
-- A container has no other representation. An `Accept` header that admits none of these types, JSON or a wildcard, such as `text/turtle` or `application/lws+json` alone, is HTTP 406. Responses carry `Vary: Accept`.
+- A container has no other representation. An `Accept` header that admits none of these types, JSON or a wildcard, such as `text/turtle` or `application/lws+json` alone, is HTTP 406. Responses carry `Vary: Accept, Prefer`.
 - `application/lws+json` and `application/lws+cid`, the types of earlier drafts, are no longer served. Read a member's media type and size from `representations`.
 - A browser sends a CORS preflight before a cross-origin request with the quoted `profile` parameter. The service answers preflights for registered app origins.
 
@@ -67,6 +67,17 @@ A search page link carries the search, so a `GET` on it needs no body, and the s
 ### Metadata
 
 In a metadata `PUT`, relative IRIs resolve against the metadata resource, so `<>` names the metadata and not the document it describes. Name the document by its full IRI, the target of the metadata's `describes` link. A body that says something about the metadata resource and nothing about the document is HTTP 422, and nothing is stored.
+
+### Links
+
+A `GET` or `HEAD` of a document or a container sends the links of its linkset as `Link` headers: the ones Hypersona sets, and the ones a person or app added, such as `license`. The linkset is the complete list. The header leaves out:
+
+- a relation that does not fit. The links stay within 8 KiB, and at most 50 of them are links a person or app added. A relation is sent with all its targets or not at all.
+- `first`, `prev`, `previous`, `next` and `last` that a person or app put on a container. In the header these always come from Hypersona, as [page links](#pages).
+- a link to a shape your grant does not show you.
+- on something another person shared with you, every link they or their apps added.
+
+To leave relations out, send `Prefer: return=representation; omit="describedby author"`. `type`, `up`, `linkset`, the storage link and a container's page links are always sent. To put relations first when they may not all fit, name them in `include`. The answer states what was applied in `Preference-Applied`.
 
 ### Who created it and who changed it last
 

@@ -4,14 +4,14 @@ description: "How Hypersona's storage does on the W3C Linked Web Storage test su
 mode: reference
 verified:
   commit: d31ed955a0c114be10c11e6dde8fed888f7d93a1
-  evidence: "The results below are generated from the Touchstone report of the build these pages ship with (docs/conformance.mjs). The feature table and the list of untested features were checked on 7 Dec 2026 against a local run of Touchstone at ea4026c (the LWS drafts of 30 Nov 2026) on a harness build of this branch, the same way the CI cell runs it, with a page size of 2 as the cell now uses: 130 passed, 0 failed, 0 cantTell, 131 inapplicable. Each inapplicable test's reason was read in the report and checked against the LWS and OAuth reference pages, the engineering server reference and the LWS drafts at w3c/lws-protocol c301ba4. Not run against staging or production."
+  evidence: "The results below are generated from the Touchstone report of the build these pages ship with (docs/conformance.mjs). The feature table and the list of untested features were checked on 7 Dec 2026 against a local run of Touchstone at ea4026c (the LWS drafts of 30 Nov 2026) on a harness build of this branch, the same way the CI cell runs it, with a page size of 2 as the cell now uses: 130 passed, 0 failed, 0 cantTell, 131 inapplicable. Each inapplicable test's reason was read in the report and checked against the LWS and OAuth reference pages, the engineering server reference and the LWS drafts at w3c/lws-protocol c301ba4. Updated 22 Dec 2026: Touchstone at 214bb58 (the LWS drafts of 18 Dec 2026) on a harness build of the branch for THU-1226 gave 138 passed, 2 failed (one SHOULD, one MAY), 0 cantTell, 133 inapplicable. Publish only once that change is live. Not run against staging or production."
 ---
 
 import ConformanceResults from '../../../components/ConformanceResults.astro'
 
 [Touchstone](https://github.com/ebremer/touchstone), an independent test suite for the W3C Linked Web Storage (LWS) drafts, runs against Hypersona's storage on every change to the main branch. A release ships only when no MUST test that ran has failed. The suite does not run every test here: about half do not apply, because Hypersona does not offer that feature or because the test run cannot set up what the test needs. This page says which, so the results are not read as more than they are.
 
-The server follows the LWS core editor's draft of 23 November 2026, and Touchstone tests the drafts of 30 November 2026. [LWS paths, verbs, and limits](../lws/) lists what each address and method does.
+The server follows the LWS core editor's draft of 23 November 2026, and Touchstone tests the drafts of 18 December 2026. [LWS paths, verbs, and limits](../lws/) lists what each address and method does.
 
 ## Results of this release
 
@@ -56,7 +56,10 @@ The server follows the LWS core editor's draft of 23 November 2026, and Touchsto
 
 ## Known gaps
 
-None. The two gaps found on 6 December 2026, `GET` on a search page link and `If-Unmodified-Since` on a write, were closed on 7 December 2026.
+No MUST test fails. Two advisory tests do:
+
+- The type index and type search services in the storage description do not name the specification they follow (SHOULD).
+- Type search filters by type and shape, not by other links such as `license` (MAY).
 
 ## What runs, and when
 
