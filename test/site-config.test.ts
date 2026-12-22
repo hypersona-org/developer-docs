@@ -190,6 +190,14 @@ test('shows the shape feature table of the SDK release it documents', async () =
   )
 })
 
+test('names the TanStack DB version the SDK release it documents asks for', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const { peerDependencies } = JSON.parse(await readFile(new URL('../node_modules/@hypersona-org/sdk/package.json', import.meta.url), 'utf8'))
+  const page = await readFile(new URL('../src/content/docs/reference/typescript-sdk.md', import.meta.url), 'utf8')
+  const named = [...page.matchAll(/\b1\.0\.0-rc\.[\d.]*\d/g)].map(match => match[0])
+  assert.deepEqual(named, [peerDependencies['@tanstack/db']], 'reference/typescript-sdk.md must name the one version of @tanstack/db that installs with this SDK')
+})
+
 test('reads the LWS conformance report the build carries, and builds without one', async () => {
   const { fileURLToPath } = await import('node:url')
   const { mkdtemp, rm } = await import('node:fs/promises')

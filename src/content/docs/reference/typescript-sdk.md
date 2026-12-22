@@ -179,7 +179,7 @@ Text from the service, such as a refusal or a finding, is printed without contro
 
 ## Work offline
 
-`@hypersona-org/sdk/sync` keeps a copy of one shape on the device, so an app shows and changes data at once and the SDK stores the writes in the background. It is built on [TanStack DB](https://tanstack.com/db) and its offline transactions, which the app installs next to the SDK (`@tanstack/db` 1.0.0-rc.1.7 and `@tanstack/offline-transactions` 1.2.1 or later).
+`@hypersona-org/sdk/sync` keeps a copy of one shape on the device, so an app shows and changes data at once and the SDK stores the writes in the background. It is built on [TanStack DB](https://tanstack.com/db) and its offline transactions, which the app installs next to the SDK: `@tanstack/offline-transactions` 1.2.1 or later, and the one version of `@tanstack/db` this SDK asks for, 1.0.0-rc.1.10.
 
 ```js
 import { createClient } from '@hypersona-org/sdk'
