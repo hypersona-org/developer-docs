@@ -4,7 +4,7 @@ description: "Create a container, post a Todo document that declares its shape, 
 mode: how-to
 verified:
   commit: 95dafa2e48fd925212222a57854871524aab162b
-  evidence: "The HTTP steps ran again on 3 Dec 2026 against an instance of this commit in the sandbox profile, with the persona's own hs_ key as the credential: the storage description, the container, the create with the @ shape and context addresses, the search with todo@1#Todo and the 422. Each response shown is the one received, shortened. Earlier, at 34127fa, the same steps ran with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live."
+  evidence: "The HTTP steps ran again on 3 Dec 2026 against an instance of this commit in the sandbox profile, with the persona's own hs_ key as the credential: the storage description, the container, the create with the @ shape and context addresses, the search with todo@1#Todo and the 422. Each response shown is the one received, shortened. Earlier, at 34127fa, the same steps ran with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. On 22 Dec 2026 every request on this page was sent again with todo 1.5.0 to a local server at bbb5d49c (8.3.0, sandbox profile, ShapeHub at https://shapehub.org), with the persona's own hs_ key: the answers are the same but for the version."
 ---
 
 Store a to-do that the server checks against the shared `Todo` shape, find it again by its shape, and handle a refusal. With the SDK this is a few lines; underneath it is plain HTTP, shown step by step here.
@@ -59,8 +59,8 @@ const all = await todos.list()
    ```shell
    curl -i -X POST "$CONTAINER" -H "Authorization: Bearer $TOKEN" \
      -H 'Content-Type: application/ld+json' \
-     -H 'Link: <https://shapehub.org/hypersona/todo@1.0.0#Todo>; rel="http://purl.org/dc/terms/conformsTo"' \
-     --data '{"@context": "'"$BASE"'/shapes/todo@1.0.0/Todo.context.jsonld",
+     -H 'Link: <https://shapehub.org/hypersona/todo@1.5.0#Todo>; rel="http://purl.org/dc/terms/conformsTo"' \
+     --data '{"@context": "'"$BASE"'/shapes/todo@1.5.0/Todo.context.jsonld",
               "@id": "",
               "@type": "Todo", "name": "Pay rent",
               "actionStatus": "PotentialActionStatus",
@@ -83,7 +83,7 @@ const all = await todos.list()
 
 | Property | Rule |
 | --- | --- |
-| `@context` | The shape's context address, such as `https://shapehub.org/hypersona/todo@1.0.0/Todo.context.jsonld`. ShapeHub's list names it in the older slash spelling, which works too, and so does the address the file had before, `{base}/shapes/todo@1.0.0/Todo.context.jsonld`. |
+| `@context` | The shape's context address, such as `https://shapehub.org/hypersona/todo@1.5.0/Todo.context.jsonld`. ShapeHub's list names it in the older slash spelling, which works too, and so does the address the file had before, `{base}/shapes/todo@1.5.0/Todo.context.jsonld`. |
 | `@id` | Optional. Give one, so another client can name the to-do when it changes a fact. |
 | `@type` | `Todo` |
 | `name` | Exactly one. |
@@ -91,17 +91,19 @@ const all = await todos.list()
 | `dateCreated` | Exactly one date-time. |
 | `endTime` | At most one date-time. |
 
+The shape also has `due`, `starred`, `description`, `tags`, `stepOf`, `status` and `statusGroup`. All of them are optional.
+
 ## If the write is refused
 
 **HTTP 422.** The document does not match the shape, and nothing was stored. The body lists each violation:
 
 ```json
 {"status": 422,
- "detail": "The content does not conform to [https://hypersona.org/shapehub/todo/1.0.0#Todo]: 2 violations",
+ "detail": "The content does not conform to [https://hypersona.org/shapehub/todo/1.5.0#Todo]: 2 violations",
  "violations": [
-  {"shape": "https://shapehub.org/hypersona/todo@1.0.0#Todo", "kind": "MISSING",
+  {"shape": "https://shapehub.org/hypersona/todo@1.5.0#Todo", "kind": "MISSING",
    "path": "name", "message": "Value is missing", …},
-  {"shape": "https://shapehub.org/hypersona/todo@1.0.0#Todo", "kind": "NOT_IN_ENUMERATION",
+  {"shape": "https://shapehub.org/hypersona/todo@1.5.0#Todo", "kind": "NOT_IN_ENUMERATION",
    "path": "actionStatus", "message": "Not a member of TodoStatus", …}]}
 ```
 
@@ -115,7 +117,7 @@ Fix the document and send it again.
 
 A document posted without the `Link` header is stored without a check. Its `@type` does not select a shape. Only the declaration does.
 
-The JSON Schema at `https://shapehub.org/hypersona/todo@1.0.0/Todo.schema.json` checks the JSON text, and the server checks the RDF the document parses to. They can disagree on unusual spellings, so write the plain form shown here.
+The JSON Schema at `https://shapehub.org/hypersona/todo@1.5.0/Todo.schema.json` checks the JSON text, and the server checks the RDF the document parses to. They can disagree on unusual spellings, so write the plain form shown here.
 
 ## The container comes with the shape
 
