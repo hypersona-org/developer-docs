@@ -29,7 +29,7 @@ A delete always works, and so does a replacement of the same size or smaller, so
 | `/oauth/authorize` | 60 a minute | Network address |
 | `POST /oauth/token` | 60 a minute | Network address |
 | Shape publishing: `POST https://shapehub.org/` (or `POST {base}/shapes`), `PUT` and `PATCH` of a version address, Publish and approving an agent's publish in the developer area, and the MCP tool `publish_package` | 10 a minute and 60 an hour | Account: every publish key of the account and its signed-in session together. Over MCP, the caller, as for tool calls. A key that does not work counts against its network address |
-| Invites to an app's circle: `POST {base}/api/admin/developer/circle` | 10 a minute and 40 an hour | Account |
+| Invites to an app: `POST {base}/api/admin/developer/circle` | 10 a minute and 40 an hour | Account |
 | Package checks: `POST https://shapehub.org/checks` (or `POST {base}/shapes/checks`), the check in the package editor and the MCP tool `check_package` | 120 a minute | As for publishing |
 
 Reads, Type Search and `tools/list` are not counted. A bucket refills gradually over its period. Over a limit the answer is `429` with `Retry-After` in whole seconds. Over MCP it is a tool error whose text says when to try again.

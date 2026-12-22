@@ -4,7 +4,7 @@ description: "Take an app that works on your laptop to an address a friend can o
 mode: how-to
 verified:
   commit: b459613843db2c052c0543708515866ed023e7f5
-  evidence: "Ran on 21 Dec 2026 in a new Vite vanilla-ts app with @hypersona-org/sdk 0.13.0: npm run build with --base=/chores/ wrote client.json, terms.html and privacy.html to dist/; a client ID in .env.development was not in the production build and one in .env was; in a browser the production build sent <root>/chores/client.json as client ID and <root>/chores/ as redirect, the development server the one from .env.development (discovery mocked, the authorization request stubbed). Not run: the two publishing recipes with an account, registering, connecting and inviting. The Pages workflow is the pattern hypersona-org/todo-demo publishes with, cut to one file; its action versions were checked against their tags that day. The Vercel commands, the production domain and which addresses are public were read in Vercel's documentation the same day. Registration checks, circle sizes (Free 1, Plus 5, Pro 25) and the invitation were read in code for the Register and Review pages."
+  evidence: "Ran on 21 Dec 2026 in a new Vite vanilla-ts app with @hypersona-org/sdk 0.13.0: npm run build with --base=/chores/ wrote client.json, terms.html and privacy.html to dist/; a client ID in .env.development was not in the production build and one in .env was; in a browser the production build sent <root>/chores/client.json as client ID and <root>/chores/ as redirect, the development server the one from .env.development (discovery mocked, the authorization request stubbed). Not run: the two publishing recipes with an account, registering, connecting and inviting. The Pages workflow is the pattern hypersona-org/todo-demo publishes with, cut to one file; its action versions were checked against their tags that day. The Vercel commands, the production domain and which addresses are public were read in Vercel's documentation the same day. Registration checks, circle sizes (Free 1, Plus 5, Pro 25) and the invitation were read in code for the Register and Review pages. Updated 22 Dec 2026: the stage My circle is called People you invite and Pro allows 10 people, read in code in hypersona-app 1140 (WhoCanUse, application.properties)."
 ---
 
 Your app works on your own computer. In six steps it gets an address a friend can open, keeps their records in their own Hypersona, and needs no server of yours.
@@ -18,7 +18,7 @@ The build and the client ID steps ran on 21 December 2026. Hypersona has not yet
 | When | Who can connect |
 | --- | --- |
 | You registered the app | Only you |
-| You invited people to its circle | You and them: 1 person on the Free plan, 5 on Plus, 25 on Pro |
+| You invited people | You and them: 1 person on the Free plan, 5 on Plus, 10 on Pro |
 | Hypersona reviewed the app | Anyone |
 
 Anyone who has the address can open the page. Only the people in this table get past **Connect with Hypersona**.
@@ -164,11 +164,11 @@ The registration you use on `localhost` stays as it is. The two are separate app
 
 ## 6. Invite your friends
 
-On the app's page in the Developer area, choose **My circle**, type the email address your friend signs in to Hypersona with, and choose **Invite**. Hypersona sends them an email. They open your app, press **Connect with Hypersona** and approve with their own account.
+On the app's page in the Developer area, choose **People you invite**, type the email address your friend signs in to Hypersona with, and choose **Invite**. Hypersona sends them an email. They open your app, press **Connect with Hypersona** and approve with their own account.
 
-Each person sees only their own records. A circle lets people use the app, it does not share data between them.
+Each person sees only their own records. An invitation lets people use the app, it does not share data between them.
 
-For more people than your plan's circle holds, [ask for review](../review/). After that anyone can connect the app.
+For more people than your plan allows, [ask for review](../review/). After that anyone can connect the app.
 
 ## If connecting fails
 

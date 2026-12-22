@@ -7,7 +7,7 @@ verified:
   evidence: "Read in code at this commit: DeveloperRegisterView and DeveloperAppView (labels and review notes), ClientRegistrationRules (https document on a public host, https or loopback redirects, at most 8), HostedClientDocument, CorsOrigins and RegisteredOrigins (registered redirect origins, loopback on any port), ConsentClients and AuthorizeResource (an unreviewed app reaches consent only for its developer; others get a 403 page). Registration and the review rule ran in DeveloperClientsTest. Step 4 was read in DeveloperAskReviewView and DeveloperClients.requestReview at 9305ab1. Not run on staging for this page. The review contact address follows the legal drafts at d670c17 (support@hypersona.org). The section on serving your own client ID document was read in code on 3 Dec 2026 at 92483d4 (ClientMetadataDocument: the exact client_id, https only, no redirects followed, 5 KB, client_name, redirect_uris, token_endpoint_auth_method none; RemoteClientMetadata keeps a document 60 s to 1 h; ConsentClients refuses a document nobody registered) and in hypersona-org/todo-demo at 3f5a92d (scripts/client-document.mjs, src/main.ts)."
 ---
 
-Register your app once and connect it with your own account at once, so you build and test against real consent and real grants. People you [invite to its circle](../review/#let-people-use-your-app-before-review) can connect it too, and everyone else as soon as Hypersona has reviewed it.
+Register your app once and connect it with your own account at once, so you build and test against real consent and real grants. People you [invite](../review/#let-people-use-your-app-before-review) can connect it too, and everyone else as soon as Hypersona has reviewed it.
 
 `{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the developer preview.
 
@@ -84,7 +84,7 @@ From the moment you register, Hypersona accepts cross-origin requests from your 
 
 To open your app to everyone, choose **Ask for review** on its page. Hypersona asks who publishes your apps (once for your account) and for the app's terms of service and privacy policy links. While Hypersona reviews it, the app page says "Hypersona is reviewing this app. Until then only you can connect with it." After the review it says "People can connect with this app.", and the consent screen shows "Reviewed by Hypersona". If the reviewer sends it back, the page shows their note, and you fix the app and ask again.
 
-Until then, anyone outside your circle who tries to connect sees a Hypersona page that says the app is not reviewed yet, with no consent form, and is not sent back to your app.
+Until then, anyone you did not invite who tries to connect sees a Hypersona page that says the app is not reviewed yet, with no consent form, and is not sent back to your app.
 
 [How app review works](../review/) says what a reviewer checks, how long it takes, and what sends a reviewed app back. Questions go to `support@hypersona.org`.
 
