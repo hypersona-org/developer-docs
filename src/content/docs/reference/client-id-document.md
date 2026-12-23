@@ -1,17 +1,17 @@
 ---
 title: "Client ID document checks"
-description: "The twelve checks Hypersona runs on an app's client ID document, what each one needs, and how to fix it."
+description: "The checks Hypersona runs on an app's client ID document, what each one needs, and how to fix it."
 mode: reference
 verified:
   commit: c1dc9a1a1026549877f74f3f6a724954d2a4053d
-  evidence: "Phone and desktop redirects (THU-459, app 8.3.0): read in code at 59c655e7 (PrivateUseScheme, Redirects, ClientRegistrationRules) and ran there in PrivateUseSchemeTest, ClientRegistrationRulesTest, DocumentChecksTest, AuthorizationServerTest.aPhoneAppSignsInOnItsOwnSchemeAndOnAnyLoopbackPort and ConsentBrowserTest; not tried on a phone. Every check, its order and its message were read in code (ClientMetadataDocument, RemoteClientMetadata, DeveloperClients) and run in DocumentChecksTest, RemoteClientMetadataTest and DeveloperClientLinksTest (THU-585), not run against an instance."
+  evidence: "Phone and desktop redirects (THU-459, app 8.3.0): read in code at 59c655e7 (PrivateUseScheme, Redirects, ClientRegistrationRules) and ran there in PrivateUseSchemeTest, ClientRegistrationRulesTest, DocumentChecksTest, AuthorizationServerTest.aPhoneAppSignsInOnItsOwnSchemeAndOnAnyLoopbackPort and ConsentBrowserTest; not tried on a phone. Every check, its order and its message were read in code (ClientMetadataDocument, RemoteClientMetadata, DeveloperClients) and run in DocumentChecksTest, RemoteClientMetadataTest and DeveloperClientLinksTest (THU-585), and review-owner in DeveloperClientOwnershipTest (THU-856), not run against an instance."
 ---
 
-Your app's client ID is the address of its client ID document, a small JSON file that describes the app. Hypersona checks that document in twelve steps. The first ten must pass to register the app. All twelve must pass to ask for review.
+Your app's client ID is the address of its client ID document, a small JSON file that describes the app. Hypersona checks that document in thirteen steps. The first ten must pass to register the app. All of them must pass to ask for review.
 
-`GET {base}/api/admin/developer/clients/checks?clientId=...` runs every check now, for one of your own apps, and answers with each result. A check that could not run because an earlier one failed says so. Each result has `id`, `group`, `key` (the field of the document it reads, if any), `passed`, `detail` and `help`, a link to its section below.
+`GET {base}/api/admin/developer/clients/checks?clientId=...` runs every check now, for one of your own apps, and answers with each result. A check that could not run because an earlier one failed says so. Each result has `id`, `group`, `key` (the field of the document it reads, if any), `passed`, `detail` and `help`, a link to its section below. A failing [`review-owner`](#review-owner) also has `line`, the line to add to your document.
 
-If Hypersona hosts the document for you, the address, reading and contents checks pass by construction. You still add the two review links.
+If Hypersona hosts the document for you, the address, reading and contents checks pass by construction. You still add the two review links, and there is no `review-owner` check.
 
 A good document looks like this:
 
@@ -75,7 +75,7 @@ The document is one JSON object.
 
 ## Review
 
-These two are optional to register and required to ask for review.
+These are optional to register and required to ask for review.
 
 ### `review-tos`
 
@@ -85,9 +85,24 @@ These two are optional to register and required to ask for review.
 
 `policy_uri` is the address of your privacy policy, with the same rules as `tos_uri`.
 
+### `review-owner`
+
+`hypersona_verification` holds the value of your account. Anyone can register the address of a public document, so this line shows that the client ID you host is yours: only someone who can change the document can add it.
+
+Your app's page and **Ask for review** show the line to copy. Add it to the document as it is:
+
+```json
+"hypersona_verification": "hsv_0123456789abcdef01234567"
+```
+
+- The value belongs to your account and is the same for all your apps. It is not a secret.
+- Keep it in the document. Hypersona reads it when you ask for review and again when a reviewer marks the app reviewed.
+- An app that is already reviewed keeps working without it. If its review is taken back, the next one needs the line.
+- An app you made with Hypersona Build, or whose document Hypersona hosts, does not have this check.
+
 ## Logo
 
-`logo_uri` is optional and is not one of the twelve checks. When it is an `https` address on a public host and Hypersona has reviewed your app, Hypersona shows that picture for your app on the consent screen, in Apps & assistants and on ShapeHub. Without it, or when the picture is refused, people see Hypersona's own tile for the app.
+`logo_uri` is optional and is not one of the checks. When it is an `https` address on a public host and Hypersona has reviewed your app, Hypersona shows that picture for your app on the consent screen, in Apps & assistants and on ShapeHub. Without it, or when the picture is refused, people see Hypersona's own tile for the app.
 
 - Hypersona fetches the picture itself and serves it from `{base}/client-logo?client_id=...`. People's browsers never load it from your host.
 - It is fetched like the document: no redirects, 5 seconds, from a public address only.
