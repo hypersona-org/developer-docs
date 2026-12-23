@@ -30,7 +30,7 @@ To learn who you act as and what the store holds:
 | --- | --- | --- |
 | `whoami` | none | The persona this credential acts as: `id`, `name`, `root` (the IRI of its storage root), and `description` when it has one. |
 | `types` | `cursor` | The types in the store, each with how many of them you may read. |
-| `shapes` | none | The shapes in ShapeHub and the properties each requires, in the `@` form, such as `todo@1.4.0#Todo`. |
+| `shapes` | none | The shapes in ShapeHub and the properties each requires, in the `@` form, such as `todo@1.5.0#Todo`. |
 | `get_shape` | `shape` | Everything needed to write one shape: context, schema and examples. |
 
 To find and read documents:
@@ -64,7 +64,7 @@ To add a new kind to ShapeHub:
 
 ### Find documents
 
-- **By shape.** Name a shape in the `@` form: `todo@1#Todo` finds every 1.x version, `todo@1.4#Todo` every 1.4.x, and `todo@1.4.0#Todo` that version. A shape in the older slash form finds that version only. A shape ShapeHub does not hold is a tool error that says so; `shapes` lists the ones it holds.
+- **By shape.** Name a shape in the `@` form: `todo@1#Todo` finds every 1.x version, `todo@1.5#Todo` every 1.5.x, and `todo@1.5.0#Todo` that version. A shape in the older slash form finds that version only. A shape ShapeHub does not hold is a tool error that says so; `shapes` lists the ones it holds.
 - **By type.** An agent allowed to read a shape may also search by that shape's type, and finds only the documents of that shape and of the shapes that extend it. With access to everything, a search by type also finds documents that state the type but declare no shape, which were never checked. Only a search by shape returns documents that passed a shape's check.
 - **Counts.** A count in `types` is the same number `find` with that type gives as `total`.
 - **Home folders.** In `types`, a type that is the class of a shape with a home folder lists it in `homes`, as `shape` and `container`. In `browse`, a shape's home folder lists that shape in `homeOf`, and `holds` lists the shapes of the documents a folder holds at any depth. Hypersona sets both, and each shows only shapes you may read.

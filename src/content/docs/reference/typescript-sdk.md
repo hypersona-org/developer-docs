@@ -119,7 +119,7 @@ A `minLength` on a plain string is copied onto the binding, and `create` and `up
 | `manifestVersion` | `1`. A field version 1 does not know is refused. |
 | `developer` | The developer name the package is published under. `check` and `publish` stop when the publish credential publishes under another. |
 | `publish` | The one package the app owns: `name`, `version`, optional `title`, `description` and `icon`, the Turtle `files`, and `"address": "shapehub"`, which names the package at `https://shapehub.org/{developer}/{name}`. `init --publish` writes it for a new package. A package first published without it keeps `{base}/shapes/{developer}/{name}`: never add it to a published package. |
-| `dependencies` | The packages the app reuses, by short name. Either a package and a range, `{"package": "https://shapehub.org/hypersona/todo", "version": "^1.4.0"}`, which `hypersona.lock.json` pins to one version, or the address of one version, such as `https://shapehub.org/hypersona/todo@1.4.0`. Never published. |
+| `dependencies` | The packages the app reuses, by short name. Either a package and a range, `{"package": "https://shapehub.org/hypersona/todo", "version": "^1.5.0"}`, which `hypersona.lock.json` pins to one version, or the address of one version, such as `https://shapehub.org/hypersona/todo@1.5.0`. Never published. |
 | `generate` | `kinds`, each binding file name with its kind written `package/Kind`, and an optional `folder` (default `src/kinds`). The folder is inside the manifest's folder: written relative, with `/`, and without a `..` segment. Any other folder is refused, since `pull` writes there what a package from anyone describes. |
 | `service` | The Hypersona `pull` reads shared kinds from. Default `{base}`. |
 
