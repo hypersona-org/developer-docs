@@ -166,6 +166,7 @@ Errors stop a publish. Hints do not.
 | `kind_changed` | error | Within one major version, a shape changed its class or the shape it extends. |
 | `newly_required` | error | Within one major version, a property is required now and was optional or did not exist in the published version before. |
 | `required_removed` | error | Within one major version, a property that the published version before requires is gone. |
+| `no_longer_required` | error | Within one major version, a property that the published version before requires is optional now. |
 | `type_changed` | error | Within one major version, a property holds another type than in the newest published version that has it, or a choice of shapes lost one. |
 | `removed_in_same_major` | error | Within one major version, a shape of the published version before is gone. |
 | `version_exists` | error | That version is published. |
