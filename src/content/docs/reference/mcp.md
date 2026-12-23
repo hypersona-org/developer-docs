@@ -42,7 +42,7 @@ To find and read documents:
 | `read` | `iri`, `frame` | One document with its `version`. |
 | `read_many` | `iris` | Up to 100 documents in one call, each as `read` returns it. |
 | `read_metadata` | `iri` | The document's metadata as JSON-LD, with its version. |
-| `shared_with_me` | none | What other people share with the person, as far as you may read it. `permission` is `false` and `shared` is empty when the person has not let you see it. People cannot share with each other yet, so the list is empty today. |
+| `shared_with_me` | none | What other people share with the person, as far as you may read it. `permission` is `false` and `shared` is empty when the person has not let you see it. The list is empty until someone shares something with the person. |
 
 To write:
 
