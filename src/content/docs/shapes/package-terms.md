@@ -166,6 +166,8 @@ Errors stop a publish. Hints do not.
 | `kind_changed` | error | Within one major version, a shape changed its class or the shape it extends. |
 | `newly_required` | error | Within one major version, a property is required now and was optional or did not exist in the published version before. |
 | `required_removed` | error | Within one major version, a property that the published version before requires is gone. |
+| `type_changed` | error | Within one major version, a property holds another type than in the newest published version that has it, or a choice of shapes lost one. |
+| `removed_in_same_major` | error | Within one major version, a shape of the published version before is gone. |
 | `version_exists` | error | That version is published. |
 | `description_too_long` | error | A description of a shape, property or choice list has more than 500 characters. |
 | `example_not_a_node` | error | An example is not a node of the package with its own address under the version, or has no statements. |
@@ -177,6 +179,5 @@ Errors stop a publish. Hints do not.
 | `too_many_bytes` | error | The versions under the developer name, drafts included, would hold more than 5 MiB. |
 | `too_many_drafts` | error | The developer name has 10 drafts. Release one or replace one first. A check does not report it; saving a new draft does. |
 | `no_target_class` | hint | A shape has no `hsd:targetClass`. |
-| `removed_in_same_major` | hint | A shape of the version before is gone. |
 | `no_description` | hint | One or more shapes have no `rdfs:comment`. |
 | `no_example` | hint | One or more shapes have no `skos:example`. |
