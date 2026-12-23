@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.4.0](https://github.com/hypersona-org/developer-docs/compare/v1.3.0...v1.4.0) (2026-12-23)
+
+
+### Features
+
+* **site:** link the status page from the footer ([#72](https://github.com/hypersona-org/developer-docs/issues/72)) ([502eb0a](https://github.com/hypersona-org/developer-docs/commit/502eb0a873b1efebbe8ab525748a1ad978643713))
+* **site:** share the header of hypersona.org and put its links in the phone menu ([#58](https://github.com/hypersona-org/developer-docs/issues/58)) ([fc5c232](https://github.com/hypersona-org/developer-docs/commit/fc5c232a69966a951dec8bf46b4df80beb97065d))
+
+
+### Bug Fixes
+
+* **deps:** bump astro from 7.5.1 to 7.5.2 in the npm-minor-and-patch group across 1 directory ([#68](https://github.com/hypersona-org/developer-docs/issues/68)) ([7d0518d](https://github.com/hypersona-org/developer-docs/commit/7d0518d5ded2291ead1a131e8363f909a261b06f))
+* **deps:** bump the npm-minor-and-patch group with 6 updates ([#32](https://github.com/hypersona-org/developer-docs/issues/32)) ([f50ebdb](https://github.com/hypersona-org/developer-docs/commit/f50ebdb737b9bb878cca20d9df135a8ced387dfa))
+
 ## [1.3.0](https://github.com/hypersona-org/developer-docs/compare/v1.2.0...v1.3.0) (2026-12-15)
 
 
