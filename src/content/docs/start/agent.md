@@ -4,7 +4,7 @@ description: "Sign in to the Hypersona developer preview, connect an AI agent su
 mode: tutorial
 verified:
   commit: c1dc9a1a1026549877f74f3f6a724954d2a4053d
-  evidence: "On 21 Dec 2026 the Claude and ChatGPT steps and their plans were read in Anthropic's and OpenAI's own documentation (help.openai.com article 12584461 and developers.openai.com for ChatGPT), and not run in either product. The connector steps are the ones in the SDK's agent skill at this commit. Claude connected to staging through a custom connector on 16 Nov 2026 and ChatGPT on 17 Nov 2026 (recorded on the MCP page). The tool sequence (whoami, shapes, create_resource with a shape), the consent screen and the persona overview were read in code and ran in the server's and web app's tests. This walkthrough as a whole has not yet been followed end to end by a new account on staging. Step 3 ran on 24 Nov 2026 from Claude on an existing staging connection whose grant did not include adding to-dos: create_resource answered insufficient_scope with an approval link, as the added paragraph says. The terms step at first sign-in was read in code at d670c17 (router.ts, shell/terms.ts)."
+  evidence: "App 8.3.0: contacts (people Person) as sensitive was read in code and ran in ConsentFlowTest on 16 Dec 2026. On 21 Dec 2026 the Claude and ChatGPT steps and their plans were read in Anthropic's and OpenAI's own documentation (help.openai.com article 12584461 and developers.openai.com for ChatGPT), and not run in either product. The connector steps are the ones in the SDK's agent skill at this commit. Claude connected to staging through a custom connector on 16 Nov 2026 and ChatGPT on 17 Nov 2026 (recorded on the MCP page). The tool sequence (whoami, shapes, create_resource with a shape), the consent screen and the persona overview were read in code and ran in the server's and web app's tests. This walkthrough as a whole has not yet been followed end to end by a new account on staging. Step 3 ran on 24 Nov 2026 from Claude on an existing staging connection whose grant did not include adding to-dos: create_resource answered insufficient_scope with an approval link, as the added paragraph says. The terms step at first sign-in was read in code at d670c17 (router.ts, shell/terms.ts)."
 ---
 
 In about ten minutes you will have a to-do in your own Hypersona, written by an AI agent and checked against the shared `Todo` shape. You need no code, no server and no database, only an agent you already use.
@@ -30,7 +30,7 @@ Add Hypersona to your agent as an MCP server at `https://app.hypersona.org/mcp`:
 
 VS Code, Codex, Zed and other MCP clients connect the same way: [Connect an agent over MCP](../../agents/mcp/) has their steps.
 
-Your agent sends you to Hypersona. You see the consent screen: it names the agent, asks which persona it may use, and lists what it may do. Seeing the kinds of data your persona holds starts switched on, except sensitive kinds such as memories. On a new, empty persona it offers to see and add to-dos instead, switched on, so your agent can add your first to-do straight away. Pick your persona and approve. Back in the agent, Hypersona shows as connected.
+Your agent sends you to Hypersona. You see the consent screen: it names the agent, asks which persona it may use, and lists what it may do. Seeing the kinds of data your persona holds starts switched on, except sensitive kinds such as memories and contacts. On a new, empty persona it offers to see and add to-dos instead, switched on, so your agent can add your first to-do straight away. Pick your persona and approve. Back in the agent, Hypersona shows as connected.
 
 ## 3. Store a to-do
 
@@ -50,6 +50,6 @@ Hypersona checked the document against `Todo` before it stored it. A to-do that 
 
 Open `https://app.hypersona.org/admin`. Your persona's Overview now lists to-dos as a kind of data, with "Water the plants" in it. Open it to see the stored to-do.
 
-Then open Activity: the agent's write is there, with the agent's name and the time. Apps & agents lists your agent and what it may do. Turn its access off there, and its next call is refused.
+Then open Activity: the agent's write is there, with the agent's name and the time. Apps & assistants lists your agent and what it may do. Turn its access off there, and its next call is refused.
 
 You now have a typed to-do in a store that belongs to you, not to the agent. Any app that reads the `Todo` shape sees the same document, and so does every other agent you connect. The [Quickstart](../quickstart/) shows the app side: a to-do app that reads and writes the same list. [How Hypersona works](../../how-it-works/) explains the words you just met.
