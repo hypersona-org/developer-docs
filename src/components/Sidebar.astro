@@ -1,0 +1,40 @@
+---
+// Starlight's menu, with the rest of Hypersona above it where the header has no room for the links (Header.astro).
+import Default from '@astrojs/starlight/components/Sidebar.astro'
+import { home, signIn, siteLinks } from '../site-links.mjs'
+---
+
+<nav class="hs-site" aria-label="Hypersona">
+  {[home, ...siteLinks, signIn].map(link => <a href={link.href}>{link.label}</a>)}
+</nav>
+<Default><slot /></Default>
+
+<style>
+  .hs-site {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem;
+    margin-bottom: 1.25rem;
+  }
+  .hs-site a {
+    display: flex;
+    align-items: center;
+    height: 3rem;
+    padding: 0 1rem;
+    border: 1px solid var(--hs-site-border);
+    border-radius: 12px;
+    background: var(--hs-site-bg);
+    color: var(--sl-color-white);
+    font-weight: 600;
+    line-height: 1.25rem;
+    text-decoration: none;
+  }
+  .hs-site a:hover {
+    border-color: var(--sl-color-accent);
+  }
+  @media (min-width: 72rem) {
+    .hs-site {
+      display: none;
+    }
+  }
+</style>

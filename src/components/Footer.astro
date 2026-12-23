@@ -1,7 +1,9 @@
 ---
 // Starlight's footer, plus the release these pages are and the SDK version they document. The Release workflow builds
-// the site with DOCS_RELEASE set to the release version; any other build says it is unreleased work.
+// the site with DOCS_RELEASE set to the release version; any other build says it is unreleased work. The light and dark
+// switch sits beside it on a computer; on a phone it is at the end of the menu.
 import Default from '@astrojs/starlight/components/Footer.astro'
+import ThemeSelect from 'virtual:starlight/components/ThemeSelect'
 import sdk from '@hypersona-org/sdk/package.json'
 import { releaseLine } from '../release.mjs'
 
@@ -9,11 +11,29 @@ const line = releaseLine(process.env.DOCS_RELEASE, sdk.version)
 ---
 
 <Default />
-<p class="hs-release">{line}</p>
+<div class="hs-foot">
+  <p class="hs-release">{line}</p>
+  <div class="hs-theme print:hidden"><ThemeSelect /></div>
+</div>
 
 <style>
-  .hs-release {
+  .hs-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
     margin-top: 1.5rem;
+  }
+  .hs-theme {
+    display: none;
+  }
+  @media (min-width: 50rem) {
+    .hs-theme {
+      display: block;
+    }
+  }
+  .hs-release {
+    margin: 0;
     font-size: var(--sl-text-sm);
     color: var(--sl-color-gray-3);
   }
