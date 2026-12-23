@@ -4,7 +4,7 @@ description: "A published version never changes. A person's approval covers ever
 mode: explanation
 verified:
   commit: 06137dbc052f9966c7abc9693cde3ffa0badad45
-  evidence: "Read in code at this commit: immutable versions (409 version_exists), grant coverage across a major version, 0.x counted as one major, the kind_changed check on class and extends, and the hints removed_in_same_major, newly_required and no_target_class. PackagePublishingTest ran in CI. Not run against staging for this page. The @ form (THU-782): read in code, ShapeAtFormTest ran locally. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live."
+  evidence: "Read in code at this commit: immutable versions (409 version_exists), grant coverage across a major version, 0.x counted as one major, the kind_changed check on class and extends, and the hints removed_in_same_major, newly_required and no_target_class. PackagePublishingTest ran in CI. Not run against staging for this page. The @ form (THU-782): read in code, ShapeAtFormTest ran locally. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. On 23 Dec 2026 the check on required properties changed from a hint to an error (THU-781, codes required_removed and newly_required): ran in PackagePublishingTest against a test server; merges once that release is live. Not run against the hosted service."
 ---
 
 A version of a shape package is fixed once it is published. Until then it can be a [draft](../publish/#try-a-version-as-a-draft-first), which only its developer's account uses and which may still change. A document that declares `todo@1.0.0` keeps meaning the same thing for as long as it exists, whatever the package does next. A change is a new version, with new shape IRIs.
@@ -35,18 +35,18 @@ Stored data can hold either spelling and either address, so never compare shape 
 
 When a person lets an app use to-dos, they approve a kind of data, not one file of rules. So a grant on a shape covers every version with the same first number: approving `todo` 1.0.0 also approves 1.1.0 and 1.4.0. Versions `0.x` count as one major version.
 
-That keeps people from re-approving an app every time a package adds a field. It also puts a promise on the package author: a minor version must not turn the kind into something the person did not approve.
+That keeps people from re-approving an app every time a package adds a field. It also puts a promise on the package author: a minor version must not turn the kind into something the person did not approve, and must not break the apps that use it.
 
 ## What a minor version may change
 
-- **Same first number (1.0.0 to 1.1.0):** the kind stays what it was. Add an optional property, tighten a check, fix a label, add a choice.
-- **New first number (1.0.0 to 2.0.0):** anything that changes what a person would think they approved. Renaming the shape, changing its class or the shape it extends, adding personal details of a new sort, or giving a property another meaning.
+- **Same first number (1.0.0 to 1.1.0):** the kind stays what it was. Add or take out an optional property, make a required property optional, fix a label, add a choice.
+- **New first number (1.0.0 to 2.0.0):** anything that changes what a person would think they approved, or that breaks an app. Taking out a required property, making a property required, adding a required property, renaming the shape, changing its class or the shape it extends, adding personal details of a new sort, or giving a property another meaning.
 
 A new major version is a new kind. An app asks for it, and the person approves it on its own.
 
 ## What Hypersona checks
 
-Hypersona refuses a version that keeps a shape's name but changes its class or the shape it extends within the same major version (`kind_changed`). It also warns, without refusing, when a minor version removes a property or makes one required (`removed_in_same_major`, `newly_required`).
+Hypersona refuses a version that keeps a shape's name but changes its class or the shape it extends within the same major version (`kind_changed`). It also refuses one that takes out a required property (`required_removed`), or that requires a property which was optional or did not exist (`newly_required`). It compares with the newest published version before it, not with your drafts. Taking out an optional property is fine, because no app can count on it. When a whole shape is gone it warns, without refusing (`removed_in_same_major`).
 
 It cannot check meaning. Whether a new property holds personal details of a new sort, or an old one now means something else, is the author's call. When in doubt, use a new first number.
 

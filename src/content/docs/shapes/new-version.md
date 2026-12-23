@@ -4,10 +4,10 @@ description: "Change a published shape package: pick a minor or a major version,
 mode: how-to
 verified:
   commit: 9305ab1ad20dd8a52f3b2e1fd6dec6a66b9e2cdb
-  evidence: "Ran on 24 Nov 2026 against a local server of this commit with the bookshelf package of the tutorial: a 1.1.0 that adds an optional isbn (fine, 'added Book.isbn'), one that also makes author required (fine, with the hint newly_required), and one that changes the class of Book (refused, kind_changed). Grant coverage across a major version was read in code and in GrantVersionsTest. Not run on staging. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. On 12 Dec 2026 the Your shapes button became New version, and Continue for a package with a draft (Figma v190, THU-1081, app pull request 942): read in code and ran in packages.test.ts and YourShapesBrowserTest against a test server; this pull request merges once that release is live. On 6 Dec 2026 the command line's output changed to a first line with a mark, details under it and a Next line (THU-931): that format ran in shapes-cli.test.ts, project-cli.test.ts and term.test.ts, and against app.hypersona.org for init, search, add, update and pull; the example lines on this page are written in that format, not captured from the hosted service."
+  evidence: "Ran on 24 Nov 2026 against a local server of this commit with the bookshelf package of the tutorial: a 1.1.0 that adds an optional isbn (fine, 'added Book.isbn'), one that also makes author required (fine, with the hint newly_required), and one that changes the class of Book (refused, kind_changed). Grant coverage across a major version was read in code and in GrantVersionsTest. Not run on staging. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. On 12 Dec 2026 the Your shapes button became New version, and Continue for a package with a draft (Figma v190, THU-1081, app pull request 942): read in code and ran in packages.test.ts and YourShapesBrowserTest against a test server; this pull request merges once that release is live. On 6 Dec 2026 the command line's output changed to a first line with a mark, details under it and a Next line (THU-931): that format ran in shapes-cli.test.ts, project-cli.test.ts and term.test.ts, and against app.hypersona.org for init, search, add, update and pull; the example lines on this page are written in that format, not captured from the hosted service. On 23 Dec 2026 the check on required properties changed from a hint to an error (THU-781, codes required_removed and newly_required): ran in PackagePublishingTest against a test server; merges once that release is live. Not run against the hosted service."
 ---
 
-A published version never changes, so a change is a new version. Pick the number by one question: would a person who approved the old version think they approved this one too? If yes, raise the minor version. If not, raise the major version.
+A published version never changes, so a change is a new version. Pick the number by two questions. Would a person who approved the old version think they approved this one too? Do the apps that use the old version keep working? If both are yes, raise the minor version. If not, raise the major version.
 
 `{base}` is `https://app.hypersona.org`.
 
@@ -15,8 +15,8 @@ A published version never changes, so a change is a new version. Pick the number
 
 | Change | Version | What people do |
 | --- | --- | --- |
-| Add an optional property, tighten a check, add a choice, fix a label | Minor, such as 1.0.0 to 1.1.0 | Nothing. A grant on the kind covers every version with the same first number. |
-| Rename the shape, change its class or the shape it extends, add personal details of a new sort, give a property another meaning | Major, such as 1.0.0 to 2.0.0 | Approve it on its own. It is a new kind, and your app asks for it. |
+| Add or take out an optional property, make a required property optional, add a choice, fix a label | Minor, such as 1.0.0 to 1.1.0 | Nothing. A grant on the kind covers every version with the same first number. |
+| Take out a required property, make a property required, add a required property, rename the shape, change its class or the shape it extends, add personal details of a new sort, give a property another meaning | Major, such as 1.0.0 to 2.0.0 | Approve it on its own. It is a new kind, and your app asks for it. |
 
 [Versions](../versions/) explains the rule.
 
@@ -61,13 +61,7 @@ A published version never changes, so a change is a new version. Pick the number
    Next: hypersona publish publishes it
    ```
 
-4. Read every hint before you publish. A hint does not stop the publish, but it says a document written for the old version may not pass the new one:
-
-   ```text
-     ! newly_required  Property author of Book is required now and was not in version 1.0.0. A document written for that version does not pass this one.
-   ```
-
-   `removed_in_same_major` says the same of a property you took out. Either is a reason to raise the major version instead.
+4. Read every hint before you publish. A hint does not stop the publish. `removed_in_same_major` says that a whole shape is gone, which is a reason to raise the major version instead.
 
 5. Publish it:
 
@@ -78,6 +72,8 @@ A published version never changes, so a change is a new version. Pick the number
 ## If the check refuses it
 
 - **`kind_changed`.** You changed a shape's class or the shape it extends within the same major version. A grant on `Book` covers every 1.x version, so this needs a new major version, such as `2.0.0`.
+- **`newly_required`.** A property is required now, and in the newest published version before this one it was optional or did not exist. Documents written for that version would not pass. Make it optional, or raise the major version.
+- **`required_removed`.** A property that version requires is gone, and apps count on it. A renamed property counts as one gone and one new. Put it back, or raise the major version.
 - **`iri_outside_package`.** An address still starts with the old version. Change the `:` prefix too.
 - **`version_exists`.** That version is published. The answer names the next patch version.
 
