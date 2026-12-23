@@ -172,9 +172,6 @@ test('every page asks for the same Node version', () => {
   assert.deepEqual([...versions], ['22.12'])
 })
 
-/** Pages whose to-do version is what another repository pins, until the To-do app moves to the newest one. */
-const FOLLOWS_THE_APP = ['learn/todo-app.md', 'learn/todo-app-code.md', 'start/quickstart.md']
-
 /** The to-do versions in the blocks a reader copies: a request, a command or a document. */
 export function copiedTodoVersions(page: string): string[] {
   return [...page.matchAll(/^ *```[a-z]+\n([\s\S]*?)^ *```/gm)]
@@ -183,7 +180,6 @@ export function copiedTodoVersions(page: string): string[] {
 
 test('every example a reader copies uses the same version of the to-do shape', () => {
   const versions = new Set(files(pages, ['.md', '.mdx'])
-    .filter(path => !FOLLOWS_THE_APP.some(page => path.endsWith(page)))
     .flatMap(path => copiedTodoVersions(rendered(readFileSync(path, 'utf8')))))
   assert.deepEqual([...versions], ['1.5.0'])
 })
