@@ -507,6 +507,24 @@ ends. A subscription removed while this reads is left out.
 
 ***
 
+### subscriptionUrls()
+
+> **subscriptionUrls**(`endpoint`): `Promise`\<`string`[]\>
+
+The addresses alone of what `subscriptions` lists, in one request instead of one more for each.
+
+#### Parameters
+
+##### endpoint
+
+`string`
+
+#### Returns
+
+`Promise`\<`string`[]\>
+
+***
+
 ### unsubscribe()
 
 > **unsubscribe**(`subscription`): `Promise`\<`void`\>
