@@ -92,6 +92,7 @@ The app does not define what a to-do is. `hypersona.json` names the shared packa
 
 ```json
 {
+  "manifestVersion": 1,
   "dependencies": { "todo": { "package": "https://shapehub.org/hypersona/todo", "version": "^1.5.0" } },
   "generate": { "folder": "src", "kinds": { "todo": "todo/Todo" } }
 }
