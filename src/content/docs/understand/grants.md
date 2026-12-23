@@ -20,7 +20,7 @@ Your app asks; Hypersona asks the person. When your app connects, it names the k
 
 An agent is different. A known agent such as Claude names no kinds, so its screen starts with seeing the persona's kinds switched on and sensitive kinds off, and the person can switch any of them off. On a persona that holds nothing yet, it starts with seeing and adding to-dos instead.
 
-An app that connects again, for example another part of the same app, asks only for what that part needs. What the person allows then is added to the grant, and nothing it already gave is taken away: an app that may see, add, change and delete notes and later asks only to see them keeps all four. Taking an action away is done on the Apps page.
+An app that connects again, for example another part of the same app, asks only for what that part needs. What the person allows then is added to the grant, and nothing it already gave is taken away: an app that may see, add, change and delete notes and later asks only to see them keeps all four. Taking an action away is done on the Apps & assistants page.
 
 Nothing your app or the server does can make or widen a grant on its own. It changes only when the person approves something or turns something off. [Connect with Hypersona](../../apps/connect/) shows the request from the app's side.
 
