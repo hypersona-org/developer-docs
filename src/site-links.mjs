@@ -3,6 +3,8 @@
 
 export const home = { label: 'Hypersona', href: 'https://hypersona.org/' }
 export const signIn = { label: 'Sign in', href: 'https://app.hypersona.org/sign-in' }
+/** Whether Hypersona works right now. In the footer only (src/components/Footer.astro). */
+export const status = { label: 'Status', href: 'https://status.hypersona.org/' }
 
 export const siteLinks = [
   { label: 'ShapeHub', href: 'https://shapehub.org/' },
