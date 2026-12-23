@@ -12,7 +12,7 @@ You are a coding agent. The person you work for wants this app to keep its data 
 
 - Use plain words and short messages. Say what you will do before you do it.
 - Ask before you add a dependency, change the app's data model, or delete anything.
-- The person does a few steps by hand: signing in, registering the app, approving access, and trying it out. Tell them exactly where to go, what to choose and what to send back, then wait.
+- The person does a few steps by hand: signing in, registering the app, approving access, and trying it out. An app with a kind of its own adds one: making a publish key. Tell them exactly where to go, what to choose and what to send back, then wait.
 - Never ask for a password, a sign-in code or an access token, and never print one. A publish key goes in an environment variable the person sets, never in the chat or in source control.
 - Use made-up data in examples, tests and seed data.
 - When Hypersona refuses a request, tell the person what the refusal means. Never work around it.
@@ -50,7 +50,7 @@ For example, `npx hypersona add todo Todo`. It writes `hypersona.json`, `hyperso
 
 A shape is shared: the app reads every record of that kind the persona keeps, from every app. When the app should show only its own records, such as one list among the person's to-dos, keep them in a folder of the app's own, as step 4 shows. Do not invent a tag or a field to tell them apart.
 
-Only when no listed shape describes the record at all, tell the person which shapes you looked at and why none fits, and ask whether to make a package of their own. If they agree, follow "A shape of your own" at the end of this file.
+Only when no listed shape describes the record at all, tell the person which shapes you looked at and why none fits, and ask whether to make a package of their own. Say that it takes a developer name and a publish key, which they make by hand. If they agree, follow "A shape of your own" at the end of this file.
 
 ## 3. Have the person register the app
 
@@ -110,8 +110,10 @@ Tell the person, in a few lines: the shape you picked, the files you changed, wh
 
 Only when step 2 found nothing that fits, and the person agreed:
 
-1. Read the shape skill at https://developer.hypersona.org/skills/hypersona-shapes/SKILL.md and follow it.
-2. Ask the person to make a publish key at https://app.hypersona.org/admin/developer/publish-keys and to set it in `HYPERSONA_PUBLISH_TOKEN` in their own shell. A publish key can publish packages under their name and cannot read anyone's data.
+1. Before you write any shape, ask the person for two things. The app gets typed code for its own kinds only from a draft on ShapeHub, and saving a draft needs both:
+   - A developer name. They sign in at https://app.hypersona.org/admin/developer, where the first visit asks for it. It is part of every address they publish and cannot change. They tell you the name.
+   - A publish key, made at https://app.hypersona.org/admin/developer/publish-keys and set in `HYPERSONA_PUBLISH_TOKEN` in the shell you run commands in. A variable set after you started may not reach you: then they start you again from a shell that has it. It can check and publish packages under their name and cannot read anyone's data.
+2. While they do that, read the shape skill at https://developer.hypersona.org/skills/hypersona-shapes/SKILL.md and follow it.
 3. `npx hypersona init --publish <package> --developer <developer name>` adds the package to `hypersona.json` and writes `shapes/<package>.ttl`. Write its shapes there, name its kinds under `generate` in `hypersona.json` as the shape skill shows, then run `npx hypersona check`.
 4. `npx hypersona publish --draft` saves a draft that only the person's own apps and agents can use. `npx hypersona pull` then writes its bindings, so you can try it in the app.
 5. Releasing is publication: a released version never changes. Ask the person before you run `npx hypersona release`.
