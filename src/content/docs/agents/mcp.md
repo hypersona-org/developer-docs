@@ -101,7 +101,7 @@ A sensitive kind, such as memories or contacts (people), always starts off and i
 
 ## The tools read and write the persona's documents
 
-An agent usually starts with `whoami`, which returns the persona's id, name, and description. `shapes` and `get_shape` describe the kinds of document. `types` and `find` say what is in the store. `browse`, `read`, `read_many`, and `read_metadata` read it. `create_resource`, `create_container`, `replace_resource`, `update_facts`, `set_metadata`, `set_home`, and `delete_resource` change it. `check_package` and `publish_package` check and publish a new kind, after the person approves.
+An agent usually starts with `whoami`, which returns the persona's id, name, and description. `shapes` and `get_shape` describe the kinds of document. `types` and `find` say what is in the store. `browse`, `read`, `read_many`, and `read_metadata` read it, and `shared_with_me` lists what other people share with the person. `create_resource`, `create_container`, `replace_resource`, `update_facts`, `set_metadata`, `set_home`, and `delete_resource` change it. `check_package` and `publish_package` check and publish a new kind, after the person approves.
 
 A write that declares a shape is checked against it. A refused write is a tool error that carries the violations. [MCP tools](../../reference/mcp/) lists every tool and its arguments.
 

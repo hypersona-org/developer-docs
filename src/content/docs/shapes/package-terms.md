@@ -4,7 +4,7 @@ description: "Every term a shape package may use, on the package, on a shape, on
 mode: reference
 verified:
   commit: 9305ab1ad20dd8a52f3b2e1fd6dec6a66b9e2cdb
-  evidence: "Read in code at this commit: HsdVocabulary and LiteralDatatype in org.hypersona.sdk 4.3.0, ShapePackage, PackageListing (titles, categories and icons) and PackagePublishing (the address rules and error codes), and the shipped packages under src/main/resources/shapehub. The examples ran on 24 Nov 2026 in packages checked against a local server of this commit (bookshelf and reading-club). Descriptions, examples and skills (THU-477, THU-571, THU-774) ran in ShapeDocumentationTest on 1 Dec 2026. Not run on staging. The byte budget (5 MiB per developer name), the 10 drafts and the publish and check rates (THU-809) ran in PackagePublishingTest and RequestLimitTest on the branch that adds them. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. The rule for property, choice list and member names (THU-844) ran in ShapeTermNameTest and the ShapeHub tests on hypersona-app branches claude/thu-844-property-names and claude/thu-844-member-names, 20 Dec 2026."
+  evidence: "Read in code at this commit: HsdVocabulary and LiteralDatatype in org.hypersona.sdk 4.3.0, ShapePackage, PackageListing (titles, categories and icons) and PackagePublishing (the address rules and error codes), and the shipped packages under src/main/resources/shapehub. The examples ran on 24 Nov 2026 in packages checked against a local server of this commit (bookshelf and reading-club). Descriptions, examples and skills (THU-477, THU-571, THU-774) ran in ShapeDocumentationTest on 1 Dec 2026. Not run on staging. The byte budget (5 MiB per developer name), the 10 drafts and the publish and check rates (THU-809) ran in PackagePublishingTest and RequestLimitTest on the branch that adds them. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. The rule for property, choice list and member names (THU-844) ran in ShapeTermNameTest and the ShapeHub tests on hypersona-app branches claude/thu-844-property-names and claude/thu-844-member-names, 20 Dec 2026. Updated 21 Dec 2026: the 100 shapes, the 100 choice lists, the limit on what a package takes to compile and too_much_work ran in PackageWorkTest and PackagePublishingTest on the branch that adds them (THU-1207), not against the hosted service."
 ---
 
 A package is Turtle. The `hsd:` prefix is `https://hypersona.org/sdk/domain#`. `rdfs:` is `http://www.w3.org/2000/01/rdf-schema#`, `skos:` is `http://www.w3.org/2004/02/skos/core#` and `xsd:` is `http://www.w3.org/2001/XMLSchema#`.
@@ -158,7 +158,7 @@ Errors stop a publish. Hints do not.
 
 | Code | Kind | Meaning |
 | --- | --- | --- |
-| `invalid_package` | error | The Turtle does not parse, or the package is not one `hsd:Package` with a slug, a version and its contents. |
+| `invalid_package` | error | The Turtle does not parse, the package is not one `hsd:Package` with a slug, a version and its contents, it holds more than 100 shapes or 100 choice lists, or its shapes link to each other in too many ways to compile. Remove links or split the package. |
 | `wrong_package_iri` | error | The package address is not `https://shapehub.org/{your developer name}/{slug}`, or the address the package was first published at, `{base}/shapes/{your developer name}/{slug}`. |
 | `no_path` | error | A property has no `hsd:path`, so none of its values would be stored or checked. |
 | `iri_outside_package` | error | A shape, property or list address does not start with the version's address. |
@@ -175,6 +175,7 @@ Errors stop a publish. Hints do not.
 | `invalid_skill`, `too_many_skills` | error | A skill lacks its name, its `rdfs:comment` or its instructions, two skills share a name, or the package has more than 10. |
 | `too_many_packages`, `too_many_versions` | error | 20 packages per developer name, 50 versions per package. |
 | `too_many_bytes` | error | The versions under the developer name, drafts included, would hold more than 5 MiB. |
+| `too_much_work` | error | The versions under the developer name, drafts included, would take too much work to compile together. Remove links between shapes, or replace a large draft with a smaller one. |
 | `too_many_drafts` | error | The developer name has 10 drafts. Release one or replace one first. A check does not report it; saving a new draft does. |
 | `no_target_class` | hint | A shape has no `hsd:targetClass`. |
 | `newly_required` | hint | A property is required now and was not in the version before. |
