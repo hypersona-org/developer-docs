@@ -7,7 +7,7 @@ import { createClient, compileValidator, generateShapeModule, parseArgs, run, to
 import { defineCollection } from './astro-content-stub.mjs'
 import { resolve } from './loader.mjs'
 import { releaseLine } from '../src/release.mjs'
-import { home, signIn, siteLinks } from '../src/site-links.mjs'
+import { help, home, signIn, siteLinks } from '../src/site-links.mjs'
 import { agentSkill } from '../skill.mjs'
 import { assertNoSecrets, publishReport, readConformance } from '../conformance.mjs'
 
@@ -68,6 +68,9 @@ test('links the rest of Hypersona from the header and the top of the menu', asyn
   const source = (name: string) => readFile(new URL(`../src/components/${name}.astro`, import.meta.url), 'utf8')
   for (const name of ['Header', 'Sidebar']) assert.match(await source(name), /siteLinks\.map|\.\.\.siteLinks/)
   assert.match(await source('Footer'), /<ThemeSelect \/>/)
+  // Get help stands in the footer only, next to the status page.
+  assert.equal(help.href, 'https://app.hypersona.org/help')
+  assert.match(await source('Footer'), /href=\{status\.href\}[\s\S]*href=\{help\.href\}/)
 })
 
 test('re-exports the public SDK surface TypeDoc reads', () => {

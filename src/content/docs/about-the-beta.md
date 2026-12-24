@@ -4,7 +4,7 @@ description: "Hypersona is in beta: what that means for your data, the limits th
 mode: reference
 verified:
   commit: 7010965c10587867bd2b2e234a190a118220756f
-  evidence: "Read in code at this commit: the storage quota defaults (HypersonaConfig, 1 GB and 100,000 resources), the persona limit (3), the request limits in application.properties, the export at /api/admin/export, and the Beta label in the web app. The help address follows the legal drafts at d670c17 (support@hypersona.org)."
+  evidence: "Read in code at this commit: the storage quota defaults (HypersonaConfig, 1 GB and 100,000 resources), the persona limit (3), the request limits in application.properties, the export at /api/admin/export, and the Beta label in the web app. The help address follows the legal drafts at d670c17 (support@hypersona.org). Get help: read in code at 506b2e3f (HelpPage.vue, HelpView.vue, HelpMail, the error page link) and ran there in HelpTest, ErrorPageTest, help.test.ts and PublicApp.test.ts, 24 Dec 2026."
 ---
 
 Hypersona is in beta. The service works and you can keep real data in it, but it is still changing, and it can lose data. Every signed-in page shows a **Beta** label that links here.
@@ -32,4 +32,6 @@ You agree to the Terms of Service when you make your account. When a new version
 
 ## Help
 
-Write to `support@hypersona.org` with what happened and, if you have one, the error id on the page.
+Open [Get help](https://app.hypersona.org/help), choose what it is about and write what happened. It works without signing in too. You get a reference, and a person answers by email, usually within two working days. The **Get help** link on an error page adds that page's correlation ID for you.
+
+You can also write to `support@hypersona.org`.
