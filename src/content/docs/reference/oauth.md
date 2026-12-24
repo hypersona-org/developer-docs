@@ -4,7 +4,7 @@ description: "Hypersona's authorization server: discovery documents, the authori
 mode: reference
 verified:
   commit: 091894facc12a62ce32064a3870fa45212cd6d7b
-  evidence: "The openid rule for ID tokens, the persona identifier document and OpenID Provider metadata (verified through discovery, as the LWS OpenID Connect suite describes) were checked against the tests of the CID slice (AuthorizationServerTest), not run against an instance. Discovery, the authorization code flow with PKCE, refresh, token exchange, and the errors ran against 34127fa with a grant inserted by hand. Pushed authorization, client registration, the owner scope, the nonce rule, and the grant check on token exchange were read in code at this commit (AuthorizationServer, ConsentConnect, ParResource, DeveloperClientsApi, ReviewedClients, TokenExchange). The lines on how a first grant is reached were updated for PR #104, the lines on your own app for the developer app review change, and the lines on plain authorize for registered apps, each checked against its tests (AuthorizationServerTest, DeveloperClientsTest), not run against an instance. The login_hint and prompt lines were checked against PersonaChoiceFlowTest (THU-421), not run against an instance. The revocation endpoint, the second use of a code, the at+jwt type, the repeated-parameter rule, the new metadata fields and the client document cache were checked against AuthorizationServerTest and RemoteClientMetadataTest (ran, 23 Nov 2026), not run against an instance. Updated 2 Dec 2026, read in code at 2dd21956 and not run: 401 for an unknown client and 400 for a bad redirect (AuthorizationServer, ConsentConnect), the state limit, the optional nonce, the client document cache, and token exchange for pre-trusted clients only with its 300-second survival (TokenExchange, ConsentTokens). Updated 10 Dec 2026 for the email scope (hypersona-app pull request 906, EmailScopeTest ran locally; not run against an instance; merge this only once that release is live). Updated 11 Dec 2026: scopes_supported lists openid only again (hypersona-app pull request 914, EmailScopeTest ran locally; not run against an instance; merge only once that release is live). Updated 14 Dec 2026 for My circle (app 7.16.0): the circle routes, their reasons and the who-can-connect rows were read in code at hypersona-app main 0ab4021 (DeveloperCircleApi, AppCircles.mayUse, RegisteredClient usableBy via ConsentClients and MintingOwner); AuthorizationServerTest.aCircleMemberConnectsAnUnreviewedAppUntilTheDeveloperTakesThemOut ran in CI."
+  evidence: "Phone and desktop redirects (THU-459, app 8.3.0): read in code at 59c655e7 (PrivateUseScheme, Redirects, ClientRegistrationRules) and ran there in PrivateUseSchemeTest, ClientRegistrationRulesTest, DocumentChecksTest, AuthorizationServerTest.aPhoneAppSignsInOnItsOwnSchemeAndOnAnyLoopbackPort and ConsentBrowserTest; not tried on a phone. The openid rule for ID tokens, the persona identifier document and OpenID Provider metadata (verified through discovery, as the LWS OpenID Connect suite describes) were checked against the tests of the CID slice (AuthorizationServerTest), not run against an instance. Discovery, the authorization code flow with PKCE, refresh, token exchange, and the errors ran against 34127fa with a grant inserted by hand. Pushed authorization, client registration, the owner scope, the nonce rule, and the grant check on token exchange were read in code at this commit (AuthorizationServer, ConsentConnect, ParResource, DeveloperClientsApi, ReviewedClients, TokenExchange). The lines on how a first grant is reached were updated for PR #104, the lines on your own app for the developer app review change, and the lines on plain authorize for registered apps, each checked against its tests (AuthorizationServerTest, DeveloperClientsTest), not run against an instance. The login_hint and prompt lines were checked against PersonaChoiceFlowTest (THU-421), not run against an instance. The revocation endpoint, the second use of a code, the at+jwt type, the repeated-parameter rule, the new metadata fields and the client document cache were checked against AuthorizationServerTest and RemoteClientMetadataTest (ran, 23 Nov 2026), not run against an instance. Updated 2 Dec 2026, read in code at 2dd21956 and not run: 401 for an unknown client and 400 for a bad redirect (AuthorizationServer, ConsentConnect), the state limit, the optional nonce, the client document cache, and token exchange for pre-trusted clients only with its 300-second survival (TokenExchange, ConsentTokens). Updated 10 Dec 2026 for the email scope (hypersona-app pull request 906, EmailScopeTest ran locally; not run against an instance; merge this only once that release is live). Updated 11 Dec 2026: scopes_supported lists openid only again (hypersona-app pull request 914, EmailScopeTest ran locally; not run against an instance; merge only once that release is live). Updated 14 Dec 2026 for My circle (app 7.16.0): the circle routes, their reasons and the who-can-connect rows were read in code at hypersona-app main 0ab4021 (DeveloperCircleApi, AppCircles.mayUse, RegisteredClient usableBy via ConsentClients and MintingOwner); AuthorizationServerTest.aCircleMemberConnectsAnUnreviewedAppUntilTheDeveloperTakesThemOut ran in CI. Updated 22 Dec 2026: only the words for the people a developer invites changed (hypersona-app 1140, read in code: DeveloperCircleApi and AppCircles keep the routes, the fields and the status codes)."
 ---
 
 Hypersona is its own OAuth authorization server. `{base}` is the address of the Hypersona service, and it is also the issuer. The subject of every token is a persona, written `{base}/cid/{personaId}`.
@@ -72,26 +72,45 @@ Hypersona keeps a copy of a client metadata document for the time its `Cache-Con
 
 A signed-in, approved account can register its own client with `POST {base}/api/admin/developer/clients`: either the URL of a client metadata document, which the server fetches over HTTPS from a public address, or a name, slug, and redirect addresses for a document Hypersona hosts. A hosted document lives at `{base}/clients/{developer name}/{slug}`. You pick your developer name once, with `POST {base}/api/admin/developer/namespace` and a body `{"namespace": "..."}`, before you register a hosted app. Nobody else can take it and it cannot change. A registered client's redirect origins are allowed for cross-origin requests.
 
-A registered app can use a pushed request (`POST {base}/oauth/par`) and then send the person to `/oauth/authorize` with the `request_uri`, or send a plain `/oauth/authorize` request. Either way `redirect_uri` must be one of the redirect addresses it registered, with no query or fragment.
+A registered app can use a pushed request (`POST {base}/oauth/par`) and then send the person to `/oauth/authorize` with the `request_uri`, or send a plain `/oauth/authorize` request. Either way `redirect_uri` must be one of the redirect addresses it registered, spelled exactly so, with no query or fragment. Only a loopback address registered without a port matches more: the same address on any port.
 
-Until Hypersona reviews the app, only the account that registered it and the accounts in the app's circle see the consent screen. Any other account gets `403` and a page that says the app is not reviewed yet, with no consent form and no redirect to the app. Once Hypersona marks the app reviewed, any approved account can connect it.
+### Redirects of phone and desktop apps
+
+A phone or desktop app opens the sign-in in the person's browser and gets the answer back on one of three kinds of address (RFC 8252):
+
+| Kind | Example | Rule |
+| --- | --- | --- |
+| A link the app claims | `https://app.example/callback` | An ordinary `https` redirect address, opened by the app through universal links or app links. |
+| The app's own scheme | `org.hypersona.app.acme.pantry-notes:/callback` | One slash after the colon, and no host, query or fragment. The scheme is the client ID's address in reverse, as below. |
+| A loopback address | `http://127.0.0.1/callback` | Registered without a port, it matches any port, so a desktop app can listen on a free one. The token request names the port the code was sent to. |
+
+Any program can claim any scheme on a device, so Hypersona accepts only the scheme that belongs to the client:
+
+- **Hypersona hosts the document**, `{base}/clients/acme/pantry-notes`: exactly one scheme, `org.hypersona.app.acme.pantry-notes`. That is the host in reverse, the developer name and the app link name.
+- **The app has its own document**, `https://app.example/client.json`: `example.app`, or that with more labels after it, such as `example.app.notes`.
+
+Registering another scheme is refused with `400`, and the message names the right one. A code for an app's own scheme or a loopback address always needs a click from the person, also when they already gave the app access, and `prompt=none` answers `interaction_required`. An app's own scheme is not a browser origin, so it allows no cross-origin requests.
+
+### Review
+
+Until Hypersona reviews the app, only the account that registered it and the accounts of the people it invited see the consent screen. Any other account gets `403` and a page that says the app is not reviewed yet, with no consent form and no redirect to the app. Once Hypersona marks the app reviewed, any approved account can connect it.
 
 `GET {base}/api/admin/developer/clients` lists your apps. Each one has `review`:
 
 | `review` | Who can connect it |
 | --- | --- |
-| `unreviewed` | Your own account and your circle. |
-| `in_review` | Your own account and your circle. You asked for review with `POST {base}/api/admin/developer/clients/review-requests` and a body `{"clientId": "..."}`. |
+| `unreviewed` | Your own account and the people you invited. |
+| `in_review` | Your own account and the people you invited. You asked for review with `POST {base}/api/admin/developer/clients/review-requests` and a body `{"clientId": "..."}`. |
 | `reviewed` | Any approved account. |
 
-### The circle of an app
+### The people you invite to an app
 
-The circle is the people you let use an app before Hypersona reviews it ([Let people use your app before review](../../apps/review/#let-people-use-your-app-before-review)). With a signed-in session:
+These are the people you let use an app before Hypersona reviews it ([Let people use your app before review](../../apps/review/#let-people-use-your-app-before-review)). The API calls them the app's circle. With a signed-in session:
 
 - `GET {base}/api/admin/developer/circle?clientId=...` answers `members`, each with `email` and `invitedAt`, oldest first; `allowed`, how many people your plan lets each app have besides you (`-1` for no limit); and `higherPlan`, whether a higher plan allows more.
-- `POST {base}/api/admin/developer/circle` with `{"clientId": "...", "email": "..."}` adds a person by the address they sign in with and answers `201`, also when they are in it already. Hypersona sends them an invitation email.
+- `POST {base}/api/admin/developer/circle` with `{"clientId": "...", "email": "..."}` adds a person by the address they sign in with and answers `201`, also when you invited them before. Hypersona sends them an invitation email.
 - `DELETE {base}/api/admin/developer/circle?clientId=...&email=...` takes them out and answers `204`. It turns off the app's access in every persona of theirs.
-- `GET {base}/api/admin/developer/circle/overview` answers the circle sizes of all your apps at once: `members` maps each app's client ID to how many people are in its circle (apps with nobody are left out), with `allowed` and `higherPlan`.
+- `GET {base}/api/admin/developer/circle/overview` answers this for all your apps at once: `members` maps each app's client ID to how many people you invited (apps with nobody are left out), with `allowed` and `higherPlan`.
 
 A refused invite is a problem with `reason`:
 
@@ -99,7 +118,7 @@ A refused invite is a problem with `reason`:
 | --- | --- | --- |
 | `400` | `address` | Not an email address. |
 | `400` | `self` | Your own verified address: you always use your app. |
-| `409` | `full` | Your plan's circle is full. The people in it stay. |
+| `409` | `full` | Your plan allows no more people. The people you invited stay. |
 | `409` | `public` | Hypersona reviewed the app, so anyone can use it. |
 
 Another account's app, an unknown client ID or no sign-in is `404`. Invites count against a limit of 10 a minute and 40 an hour for your account ([Limits](../limits/)).
@@ -132,12 +151,12 @@ Success is HTTP 302 to `redirect_uri` with `code`, `state`, and `iss`.
 | --- | --- |
 | Unknown client | HTTP 401 `{"error":"invalid_client"}`. No redirect. |
 | A redirect address the client does not list | HTTP 400 `{"error":"invalid_request"}`. No redirect. |
-| `prompt=none` and a page would be needed | Redirect with `error=login_required` (not signed in), `consent_required` (the persona does not allow the client yet), `account_selection_required` (several personas and no hint) or `interaction_required` (the redirect is on the person's computer, such as `http://localhost`, so the person presses Continue first) |
+| `prompt=none` and a page would be needed | Redirect with `error=login_required` (not signed in), `consent_required` (the persona does not allow the client yet), `account_selection_required` (several personas and no hint) or `interaction_required` (the redirect is on the person's computer, such as `http://localhost`, or an app's own scheme, so the person presses Continue first) |
 | Not signed in | A browser is sent to the Hypersona sign-in page and comes back to this request after sign-in. Any other caller gets HTTP 401 `{"error":"login_required"}`, with no redirect. |
 | A missing or malformed parameter | Redirect with `error=invalid_request` |
 | A `resource` that is not the storage of one of the account's personas, or `/mcp` | Redirect with `error=invalid_target` |
 | Account not approved | Redirect with `error=access_denied` |
-| No persona connects without a page, or `prompt` asks for one | The consent screen, as for a pushed request below. A named persona, or the only persona, with a live grant for the client connects without one, unless the redirect is not `https` or is on the person's computer (`localhost`, `127.0.0.1`, `[::1]`): then the screen asks for one click on Continue. |
+| No persona connects without a page, or `prompt` asks for one | The consent screen, as for a pushed request below. A named persona, or the only persona, with a live grant for the client connects without one, unless the redirect is not `https`, such as an app's own scheme or an address on the person's computer (`localhost`, `127.0.0.1`, `[::1]`): then the screen asks for one click on Continue. |
 | `owner` or `email` scope from a client that may not ask for it | Redirect with `error=invalid_scope`. `POST /oauth/par` answers `400` `invalid_scope`. |
 
 An error redirect also carries `state` and `iss`.

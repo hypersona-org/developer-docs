@@ -4,15 +4,16 @@ description: "Every term a shape package may use, on the package, on a shape, on
 mode: reference
 verified:
   commit: 9305ab1ad20dd8a52f3b2e1fd6dec6a66b9e2cdb
-  evidence: "Read in code at this commit: HsdVocabulary and LiteralDatatype in org.hypersona.sdk 4.3.0, ShapePackage, PackageListing (titles, categories and icons) and PackagePublishing (the address rules and error codes), and the shipped packages under src/main/resources/shapehub. The examples ran on 24 Nov 2026 in packages checked against a local server of this commit (bookshelf and reading-club). Descriptions, examples and skills (THU-477, THU-571, THU-774) ran in ShapeDocumentationTest on 1 Dec 2026. Not run on staging. The byte budget (5 MiB per developer name), the 10 drafts and the publish and check rates (THU-809) ran in PackagePublishingTest and RequestLimitTest on the branch that adds them. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live."
+  evidence: "Read in code at this commit: HsdVocabulary and LiteralDatatype in org.hypersona.sdk 4.3.0, ShapePackage, PackageListing (titles, categories and icons) and PackagePublishing (the address rules and error codes), and the shipped packages under src/main/resources/shapehub. The examples ran on 24 Nov 2026 in packages checked against a local server of this commit (bookshelf and reading-club). Descriptions, examples and skills (THU-477, THU-571, THU-774) ran in ShapeDocumentationTest on 1 Dec 2026. Not run on staging. The byte budget (5 MiB per developer name), the 10 drafts and the publish and check rates (THU-809) ran in PackagePublishingTest and RequestLimitTest on the branch that adds them. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. The rule for property, choice list and member names (THU-844) ran in ShapeTermNameTest and the ShapeHub tests on hypersona-app branches claude/thu-844-property-names and claude/thu-844-member-names, 20 Dec 2026. Updated 21 Dec 2026: the 100 shapes, the 100 choice lists, the limit on what a package takes to compile and too_much_work ran in PackageWorkTest and PackagePublishingTest on the branch that adds them (THU-1207), not against the hosted service. On 24 Dec 2026 the choices got the package's own address (THU-1241): the package of the tutorial with the example of Package terms was checked and published as 1.0.0, and checked as 1.1.0, in a server test on hypersona-app main (aa533455), not against the hosted service."
 ---
 
 A package is Turtle. The `hsd:` prefix is `https://hypersona.org/sdk/domain#`. `rdfs:` is `http://www.w3.org/2000/01/rdf-schema#`, `skos:` is `http://www.w3.org/2004/02/skos/core#` and `xsd:` is `http://www.w3.org/2001/XMLSchema#`.
 
-The examples use the developer name `acme`, the package `bookshelf` at version `1.0.0`, and this prefix for the version's own addresses:
+The examples use the developer name `acme`, the package `bookshelf` at version `1.0.0`, and these prefixes, for the version's own addresses and for the package's, which no version changes:
 
 ```turtle
 @prefix : <https://shapehub.org/acme/bookshelf/1.0.0#> .
+@prefix book: <https://shapehub.org/acme/bookshelf#> .
 ```
 
 ## Addresses
@@ -76,6 +77,8 @@ Published packages hold data shapes. A file kind, a shape with `hsd:mediaType`, 
 | `hsd:minLength` | no | For text, the fewest characters. `1` refuses an empty value. | `hsd:minLength 1` |
 | `rdfs:comment` | recommended | What the property holds, up to 500 characters. It becomes the property's `description` in the JSON Schema. | `rdfs:comment "The title on the cover."` |
 
+A property's name, a choice list's name and a member's short name start with a letter or `_` and hold only letters, digits, `.`, `_` and `-`, at most 100 characters, such as `dueDate`, `cook_time` or `WantToRead`. The name is a key or value in JSON and in the code `hypersona pull` generates, so a publish refuses `@id`, `ex:title` or `due date` with `invalid_package`.
+
 The datatypes the check knows are `xsd:string`, `xsd:boolean`, `xsd:dateTime`, `xsd:decimal`, `xsd:double`, `xsd:float`, `xsd:integer`, and the bounded integers `xsd:long`, `xsd:int`, `xsd:short`, `xsd:byte`, `xsd:nonNegativeInteger`, `xsd:positiveInteger`, `xsd:nonPositiveInteger`, `xsd:negativeInteger`, `xsd:unsignedLong`, `xsd:unsignedInt`, `xsd:unsignedShort` and `xsd:unsignedByte`. The TypeScript type generator supports fewer: the [TypeScript SDK reference](../../reference/typescript-sdk/) lists them.
 
 ## On a choice list
@@ -84,11 +87,13 @@ The datatypes the check knows are `xsd:string`, `xsd:boolean`, `xsd:dateTime`, `
 | --- | --- | --- | --- |
 | `a hsd:Enumeration` | yes | This node is a choice list. | `:ReadingState a hsd:Enumeration` |
 | `rdfs:label` | recommended | The list's name. | `rdfs:label "ReadingState"` |
-| `hsd:member` | yes | Each allowed value, as an address. | `hsd:member :WantToRead, :Reading, :Finished` |
+| `hsd:member` | yes | Each allowed value, as an address. | `hsd:member book:WantToRead, book:Reading, book:Finished` |
 | `rdfs:comment` | no | What the list is for, up to 500 characters. | `rdfs:comment "Where a book is in its reading."` |
-| `rdfs:label` on a member | recommended | The member's short name, which a document writes. Without it, the end of the member's address counts. | `:WantToRead rdfs:label "WantToRead"` |
+| `rdfs:label` on a member | recommended | The member's short name, which a document writes. Without it, the end of the member's address counts. | `book:WantToRead rdfs:label "WantToRead"` |
 
 A document gives a member by its short name or its full address. Both pass.
+
+Hypersona stores the address, so give a member one without the version: a term of a public vocabulary, or one under the package, `book:WantToRead`. A member under the version, `:WantToRead`, gets another address in the next version.
 
 ## Examples
 
@@ -104,7 +109,7 @@ An example is a sample document of a shape, written in the package as a node wit
     rdfs:comment "A book with an author, in the Reading state." ;
     schema:name "Middlemarch" ;
     schema:author "George Eliot" ;
-    :state :Reading .
+    book:readingState book:Reading .
 ```
 
 Name each example with `rdfs:label`, at most 80 characters, and say what it shows with `rdfs:comment`, at most 500. They are not part of the sample document, unless the shape itself has a field with that path.
@@ -156,7 +161,7 @@ Errors stop a publish. Hints do not.
 
 | Code | Kind | Meaning |
 | --- | --- | --- |
-| `invalid_package` | error | The Turtle does not parse, or the package is not one `hsd:Package` with a slug, a version and its contents. |
+| `invalid_package` | error | The Turtle does not parse, the package is not one `hsd:Package` with a slug, a version and its contents, it holds more than 100 shapes or 100 choice lists, or its shapes link to each other in too many ways to compile. Remove links or split the package. |
 | `wrong_package_iri` | error | The package address is not `https://shapehub.org/{your developer name}/{slug}`, or the address the package was first published at, `{base}/shapes/{your developer name}/{slug}`. |
 | `no_path` | error | A property has no `hsd:path`, so none of its values would be stored or checked. |
 | `iri_outside_package` | error | A shape, property or list address does not start with the version's address. |
@@ -173,6 +178,7 @@ Errors stop a publish. Hints do not.
 | `invalid_skill`, `too_many_skills` | error | A skill lacks its name, its `rdfs:comment` or its instructions, two skills share a name, or the package has more than 10. |
 | `too_many_packages`, `too_many_versions` | error | 20 packages per developer name, 50 versions per package. |
 | `too_many_bytes` | error | The versions under the developer name, drafts included, would hold more than 5 MiB. |
+| `too_much_work` | error | The versions under the developer name, drafts included, would take too much work to compile together. Remove links between shapes, or replace a large draft with a smaller one. |
 | `too_many_drafts` | error | The developer name has 10 drafts. Release one or replace one first. A check does not report it; saving a new draft does. |
 | `no_target_class` | hint | A shape has no `hsd:targetClass`. |
 | `newly_required` | hint | A property is required now and was not in the version before. |

@@ -42,6 +42,8 @@ export const starlightOptions = {
   customCss: ['./src/styles/hypersona.css'],
   components: {
     Footer: './src/components/Footer.astro',
+    Header: './src/components/Header.astro',
+    Sidebar: './src/components/Sidebar.astro',
   },
   expressiveCode: {
     styleOverrides: {

@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import { test } from 'node:test'
 import config, { CONTENT_SECURITY_POLICY, redirects, starlightOptions } from '../astro.config.mjs'
 import { collections } from '../src/content.config.ts'
@@ -6,6 +7,7 @@ import { createClient, compileValidator, generateShapeModule, parseArgs, run, to
 import { defineCollection } from './astro-content-stub.mjs'
 import { resolve } from './loader.mjs'
 import { releaseLine } from '../src/release.mjs'
+import { home, signIn, siteLinks } from '../src/site-links.mjs'
 import { agentSkill } from '../skill.mjs'
 import { assertNoSecrets, publishReport, readConformance } from '../conformance.mjs'
 
@@ -49,6 +51,23 @@ test('publishes the developer site', () => {
   assert.equal(redirects['/offering'], '/')
   assert.equal(redirects['/reference/shipped-and-planned'], '/preview/')
   assert.equal(redirects['/understand/permissions'], '/understand/grants/')
+})
+
+test('links the rest of Hypersona from the header and the top of the menu', async () => {
+  assert.equal(starlightOptions.components.Header, './src/components/Header.astro')
+  assert.equal(starlightOptions.components.Sidebar, './src/components/Sidebar.astro')
+  assert.deepEqual([home, ...siteLinks, signIn].map(link => [link.label, link.href]), [
+    ['Hypersona', 'https://hypersona.org/'],
+    ['ShapeHub', 'https://shapehub.org/'],
+    ['Apps', 'https://shapehub.org/apps'],
+    ['Build', 'https://build.hypersona.org/'],
+    ['Pricing', 'https://hypersona.org/pricing'],
+    ['Sign in', 'https://app.hypersona.org/sign-in'],
+  ])
+  // Both read the one list, and the light and dark switch the header no longer has is in the footer.
+  const source = (name: string) => readFile(new URL(`../src/components/${name}.astro`, import.meta.url), 'utf8')
+  for (const name of ['Header', 'Sidebar']) assert.match(await source(name), /siteLinks\.map|\.\.\.siteLinks/)
+  assert.match(await source('Footer'), /<ThemeSelect \/>/)
 })
 
 test('re-exports the public SDK surface TypeDoc reads', () => {
@@ -188,6 +207,14 @@ test('shows the shape feature table of the SDK release it documents', async () =
     block(await readFile(new URL('../node_modules/@hypersona-org/sdk/SHAPE-FEATURES.md', import.meta.url), 'utf8')),
     'the table on reference/typescript-sdk.md differs from SHAPE-FEATURES.md in the SDK package: copy the block from the package',
   )
+})
+
+test('names the TanStack DB version the SDK release it documents asks for', async () => {
+  const { readFile } = await import('node:fs/promises')
+  const { peerDependencies } = JSON.parse(await readFile(new URL('../node_modules/@hypersona-org/sdk/package.json', import.meta.url), 'utf8'))
+  const page = await readFile(new URL('../src/content/docs/reference/typescript-sdk.md', import.meta.url), 'utf8')
+  const named = [...page.matchAll(/\b1\.0\.0-rc\.[\d.]*\d/g)].map(match => match[0])
+  assert.deepEqual(named, [peerDependencies['@tanstack/db']], 'reference/typescript-sdk.md must name the one version of @tanstack/db that installs with this SDK')
 })
 
 test('reads the LWS conformance report the build carries, and builds without one', async () => {

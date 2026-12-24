@@ -5,7 +5,7 @@ mode: tutorial
 verified:
   commit: 9305ab1ad20dd8a52f3b2e1fd6dec6a66b9e2cdb
   versions: "Server 5.1.0 in dev mode (JDK 25, PostgreSQL from Dev Services, Keycloak in place of Google), @hypersona-org/sdk 0.1.0 built from packages/sdk, Node 22"
-  evidence: "Ran on 24 Nov 2026 against a local server of this commit with the base http://localhost:8080 and the developer name acme: shapes init, check (fine, and refused with iri_outside_package), publish (201, then version_exists), the context and schema downloads, hypersona-typegen with --import, and the two writes (201 with the context in the document, 422 NOT_IN_ENUMERATION for a value outside the list). The outputs below are those runs with the production base put in. A write whose @context is the context address was refused (THU-695), so step 6 puts the context in the document. Not run on staging. On 3 Dec 2026 the commands were changed to the top-level spelling (`hypersona check`, `hypersona publish`; `hypersona shapes <command>` still works, read in project-cli.ts) and the shape IRI to the @ form; `shapes init` and its output ran with SDK 0.4.0 built from packages/sdk, the rest was not run again. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. On 6 Dec 2026 the command line's output changed to a first line with a mark, details under it and a Next line (THU-931): that format ran in shapes-cli.test.ts, project-cli.test.ts and term.test.ts, and against app.hypersona.org for init, search, add, update and pull; the example lines on this page are written in that format, not captured from the hosted service."
+  evidence: "Ran on 24 Nov 2026 against a local server of this commit with the base http://localhost:8080 and the developer name acme: shapes init, check (fine, and refused with iri_outside_package), publish (201, then version_exists), the context and schema downloads, hypersona-typegen with --import, and the two writes (201 with the context in the document, 422 NOT_IN_ENUMERATION for a value outside the list). The outputs below are those runs with the production base put in. A write whose @context is the context address was refused (THU-695), so step 6 puts the context in the document. Not run on staging. On 3 Dec 2026 the commands were changed to the top-level spelling (`hypersona check`, `hypersona publish`; `hypersona shapes <command>` still works, read in project-cli.ts) and the shape IRI to the @ form; `shapes init` and its output ran with SDK 0.4.0 built from packages/sdk, the rest was not run again. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. On 6 Dec 2026 the command line's output changed to a first line with a mark, details under it and a Next line (THU-931): that format ran in shapes-cli.test.ts, project-cli.test.ts and term.test.ts, and against app.hypersona.org for init, search, add, update and pull; the example lines on this page are written in that format, not captured from the hosted service. On 22 Dec 2026 the default address of check, publish, release and status, and the refusal when the manifest names another service, ran in shapes-cli.test.ts on the branch that adds them (THU-1235), not against the hosted service. On 24 Dec 2026 the choices got the package's own address (THU-1241): the package of the tutorial with the example of Package terms was checked and published as 1.0.0, and checked as 1.1.0, in a server test on hypersona-app main (aa533455), not against the hosted service."
 ---
 
 At the end of this tutorial you have your own kind of data on Hypersona: a `Book` with a title, an author and a reading state, published under your developer name, with TypeScript types for your app, and one book stored and checked against it.
@@ -29,11 +29,10 @@ A publish key can check and publish packages under your name. It cannot read or 
 
 ## 2. Start a package file
 
-In an empty folder, install the SDK and set the two variables the command line reads:
+In an empty folder, install the SDK and set your publish key in the variable the command line reads:
 
 ```shell
 npm install @hypersona-org/sdk
-export HYPERSONA_BASE_URL=https://app.hypersona.org
 export HYPERSONA_PUBLISH_TOKEN=hsp_...
 npx hypersona shapes init bookshelf.ttl --developer acme --package bookshelf
 ```
@@ -56,6 +55,7 @@ Open `bookshelf.ttl` and replace its content with this. Use your developer name 
 @prefix xsd:    <http://www.w3.org/2001/XMLSchema#> .
 @prefix schema: <https://schema.org/> .
 @prefix :       <https://shapehub.org/acme/bookshelf/1.0.0#> .
+@prefix book:   <https://shapehub.org/acme/bookshelf#> .
 
 # The package: its address, name, version, and what it holds.
 <https://shapehub.org/acme/bookshelf> a hsd:Package ;
@@ -69,10 +69,10 @@ Open `bookshelf.ttl` and replace its content with this. Use your developer name 
 # A choice list: a book is one of these.
 :ReadingState a hsd:Enumeration ;
     rdfs:label "ReadingState" ;
-    hsd:member :WantToRead, :Reading, :Finished .
-:WantToRead rdfs:label "WantToRead" .
-:Reading rdfs:label "Reading" .
-:Finished rdfs:label "Finished" .
+    hsd:member book:WantToRead, book:Reading, book:Finished .
+book:WantToRead rdfs:label "WantToRead" .
+book:Reading rdfs:label "Reading" .
+book:Finished rdfs:label "Finished" .
 
 # The kind of document, and its three properties.
 :Book a hsd:Shape ;
@@ -97,7 +97,7 @@ Open `bookshelf.ttl` and replace its content with this. Use your developer name 
 
 :Book-state a hsd:Property ;
     rdfs:label "state" ;
-    hsd:path <https://shapehub.org/acme/bookshelf#readingState> ;
+    hsd:path book:readingState ;
     hsd:enumeration :ReadingState ;
     hsd:minCount 1 ;
     hsd:maxCount 1 .
@@ -108,6 +108,7 @@ What it says:
 - A `Book` is a `schema:Book`. It has exactly one non-empty `name`, at most one `author`, and exactly one `state` from the list.
 - Where schema.org has a property for the meaning, the path reuses it: `schema:name`, `schema:author`. schema.org has no reading state, so that property gets an address of the package's own.
 - Every shape, property and list address starts with the version's address, `.../bookshelf/1.0.0#`.
+- What documents store has an address without the version, `.../bookshelf#`: the three choices and the predicate `readingState`. So a book saved today still matches when you publish 1.1.0.
 
 [Package terms](../package-terms/) lists every term you can use here.
 
