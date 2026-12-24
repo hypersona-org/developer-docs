@@ -4,15 +4,16 @@ description: "Every term a shape package may use, on the package, on a shape, on
 mode: reference
 verified:
   commit: 9305ab1ad20dd8a52f3b2e1fd6dec6a66b9e2cdb
-  evidence: "Read in code at this commit: HsdVocabulary and LiteralDatatype in org.hypersona.sdk 4.3.0, ShapePackage, PackageListing (titles, categories and icons) and PackagePublishing (the address rules and error codes), and the shipped packages under src/main/resources/shapehub. The examples ran on 24 Nov 2026 in packages checked against a local server of this commit (bookshelf and reading-club). Descriptions, examples and skills (THU-477, THU-571, THU-774) ran in ShapeDocumentationTest on 1 Dec 2026. Not run on staging. The byte budget (5 MiB per developer name), the 10 drafts and the publish and check rates (THU-809) ran in PackagePublishingTest and RequestLimitTest on the branch that adds them. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. The rule for property, choice list and member names (THU-844) ran in ShapeTermNameTest and the ShapeHub tests on hypersona-app branches claude/thu-844-property-names and claude/thu-844-member-names, 20 Dec 2026. Updated 21 Dec 2026: the 100 shapes, the 100 choice lists, the limit on what a package takes to compile and too_much_work ran in PackageWorkTest and PackagePublishingTest on the branch that adds them (THU-1207), not against the hosted service."
+  evidence: "Read in code at this commit: HsdVocabulary and LiteralDatatype in org.hypersona.sdk 4.3.0, ShapePackage, PackageListing (titles, categories and icons) and PackagePublishing (the address rules and error codes), and the shipped packages under src/main/resources/shapehub. The examples ran on 24 Nov 2026 in packages checked against a local server of this commit (bookshelf and reading-club). Descriptions, examples and skills (THU-477, THU-571, THU-774) ran in ShapeDocumentationTest on 1 Dec 2026. Not run on staging. The byte budget (5 MiB per developer name), the 10 drafts and the publish and check rates (THU-809) ran in PackagePublishingTest and RequestLimitTest on the branch that adds them. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. The rule for property, choice list and member names (THU-844) ran in ShapeTermNameTest and the ShapeHub tests on hypersona-app branches claude/thu-844-property-names and claude/thu-844-member-names, 20 Dec 2026. Updated 21 Dec 2026: the 100 shapes, the 100 choice lists, the limit on what a package takes to compile and too_much_work ran in PackageWorkTest and PackagePublishingTest on the branch that adds them (THU-1207), not against the hosted service. On 24 Dec 2026 the choices got the package's own address (THU-1241): the package of the tutorial with the example of Package terms was checked and published as 1.0.0, and checked as 1.1.0, in a server test on hypersona-app main (aa533455), not against the hosted service."
 ---
 
 A package is Turtle. The `hsd:` prefix is `https://hypersona.org/sdk/domain#`. `rdfs:` is `http://www.w3.org/2000/01/rdf-schema#`, `skos:` is `http://www.w3.org/2004/02/skos/core#` and `xsd:` is `http://www.w3.org/2001/XMLSchema#`.
 
-The examples use the developer name `acme`, the package `bookshelf` at version `1.0.0`, and this prefix for the version's own addresses:
+The examples use the developer name `acme`, the package `bookshelf` at version `1.0.0`, and these prefixes, for the version's own addresses and for the package's, which no version changes:
 
 ```turtle
 @prefix : <https://shapehub.org/acme/bookshelf/1.0.0#> .
+@prefix book: <https://shapehub.org/acme/bookshelf#> .
 ```
 
 ## Addresses
@@ -86,11 +87,13 @@ The datatypes the check knows are `xsd:string`, `xsd:boolean`, `xsd:dateTime`, `
 | --- | --- | --- | --- |
 | `a hsd:Enumeration` | yes | This node is a choice list. | `:ReadingState a hsd:Enumeration` |
 | `rdfs:label` | recommended | The list's name. | `rdfs:label "ReadingState"` |
-| `hsd:member` | yes | Each allowed value, as an address. | `hsd:member :WantToRead, :Reading, :Finished` |
+| `hsd:member` | yes | Each allowed value, as an address. | `hsd:member book:WantToRead, book:Reading, book:Finished` |
 | `rdfs:comment` | no | What the list is for, up to 500 characters. | `rdfs:comment "Where a book is in its reading."` |
-| `rdfs:label` on a member | recommended | The member's short name, which a document writes. Without it, the end of the member's address counts. | `:WantToRead rdfs:label "WantToRead"` |
+| `rdfs:label` on a member | recommended | The member's short name, which a document writes. Without it, the end of the member's address counts. | `book:WantToRead rdfs:label "WantToRead"` |
 
 A document gives a member by its short name or its full address. Both pass.
+
+Hypersona stores the address, so give a member one without the version: a term of a public vocabulary, or one under the package, `book:WantToRead`. A member under the version, `:WantToRead`, gets another address in the next version.
 
 ## Examples
 
@@ -106,7 +109,7 @@ An example is a sample document of a shape, written in the package as a node wit
     rdfs:comment "A book with an author, in the Reading state." ;
     schema:name "Middlemarch" ;
     schema:author "George Eliot" ;
-    :state :Reading .
+    book:readingState book:Reading .
 ```
 
 Name each example with `rdfs:label`, at most 80 characters, and say what it shows with `rdfs:comment`, at most 500. They are not part of the sample document, unless the shape itself has a field with that path.
