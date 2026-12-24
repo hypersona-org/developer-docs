@@ -38,13 +38,14 @@ The people you invited keep using the app while it waits for review. Once Hypers
 
 ## What you send
 
-Open your app's page and choose **Ask for review**. The page asks for three things:
+Open your app's page and choose **Ask for review**. The page asks for these things:
 
 - **Who publishes your apps.** You say this once for your account: a private person, or an organisation. For an organisation, give its legal name, address, country, contact email address and website, and if you like its company or VAT number, in any format (for example `DE123456789`). For a private person, give a name and a country. People see the publisher on the consent screen and on ShapeHub. For a private person they see only the name and the country. To change it later, open **Developer profile** in the Developer section of the sidebar, or under More on a phone.
 - **A terms of service link and a privacy policy link** for this app. Both must open a page. If Hypersona hosts your client ID document, you type them here. If you host your own, they are `tos_uri` and `policy_uri` in it.
+- **Proof that you own your client ID**, if you host your own client ID document. The page shows one line to add to the document. Publish it, then choose **Check now**. The line is the same for all your apps, and [it is not a secret](../../reference/client-id-document/#review-owner).
 - **A client ID document that passes every check**, if you host your own. The page lists any check that fails, and you can fix it and check again. A document Hypersona hosts passes by construction. The checks are in [Client ID document](../../reference/client-id-document/).
 
-Hypersona does not accept the request until all three are in order, so a reviewer never sees an app that is not ready.
+Hypersona does not accept the request until all of them are in order, so a reviewer never sees an app that is not ready.
 
 ## What a reviewer checks
 
@@ -56,7 +57,7 @@ A reviewer opens your app's details, its client ID document and both links. Befo
 - The app does what its name and page say.
 - The logo, if you uploaded one, is your app's own brand, with no Hypersona mark in it.
 
-Hypersona also reads your client ID document again at that moment. If its name, redirect URIs, terms or privacy link no longer match what you registered, the app cannot be marked reviewed.
+Hypersona also reads your client ID document again at that moment. If its name, redirect URIs, terms or privacy link no longer match what you registered, or the line that proves you own the client ID is gone, the app cannot be marked reviewed.
 
 The same rules apply to every app. The [rules for developers](https://hypersona.org/legal/terms) in the terms of service say what an app must do, such as ask only for the kinds of data it needs, tell the truth in its name and links, and follow its own privacy policy.
 
