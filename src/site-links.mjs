@@ -5,6 +5,8 @@ export const home = { label: 'Hypersona', href: 'https://hypersona.org/' }
 export const signIn = { label: 'Sign in', href: 'https://app.hypersona.org/sign-in' }
 /** Whether Hypersona works right now. In the footer only (src/components/Footer.astro). */
 export const status = { label: 'Status', href: 'https://status.hypersona.org/' }
+/** One page to reach a person, signed in or not. In the footer only. */
+export const help = { label: 'Get help', href: 'https://app.hypersona.org/help' }
 
 export const siteLinks = [
   { label: 'ShapeHub', href: 'https://shapehub.org/' },
