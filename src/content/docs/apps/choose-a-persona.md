@@ -4,7 +4,7 @@ description: "A persona is a separate store, and a credential for one persona ca
 mode: explanation
 verified:
   commit: d040094309edeb7e880d9ea4e98486a0a11005dd
-  evidence: "SDK: persona remember and ask, start options and persona-changed ran in packages/sdk test/oauth.test.ts against the fake OP. Which persona an app gets: read in code with the THU-421 server change and ran in PersonaChoiceFlowTest (hint, resource, prompt=none, consent and select_account, Continue, another account's persona refused). Read in code at this commit with the change that lets an account add personas (THU-300). Ran SeveralPersonasTest on that change: an approved session adds and renames its own personas, names are unique within the account ignoring case, two accounts may each have a Work persona, a waiting account is refused, and another account's persona is HTTP 404 on the admin, overview, activity and Apps & assistants paths."
+  evidence: "SDK: persona remember and ask, start options and persona-changed ran in packages/sdk test/oauth.test.ts against the fake OP. Which persona an app gets: read in code with the THU-421 server change and ran in PersonaChoiceFlowTest (hint, resource, prompt=none, consent and select_account, Continue, another account's persona refused). Read in code at this commit with the change that lets an account add personas (THU-300). Ran SeveralPersonasTest on that change: an approved session adds and renames its own personas, names are unique within the account ignoring case, two accounts may each have a Work persona, a waiting account is refused, and another account's persona is HTTP 404 on the admin, overview, activity and Apps & assistants paths. The list of personas under the persona in use: read in code at 8.5.0, and ran in AdminMenuBrowserTest on desktop and phone (THU-1258)."
 ---
 
 People keep work and home apart with personas, and your app fits in with no extra work: the person picks a persona when they connect, and the SDK remembers it. A persona is a separate identity with a separate store, and the server enforces that separation.
@@ -34,7 +34,7 @@ When an account is approved, Hypersona creates its first persona, Personal, and 
 - Renaming changes only the name. Apps and agents keep their access.
 - An account that is waiting for approval or paused cannot add or rename personas: HTTP 403.
 
-The web app shows one persona at a time. The persona list in the sidebar, or **Switch** on a phone, opens another one. Overview, Activity and Apps & assistants then show that persona only.
+The web app shows one persona at a time. Its name stands at the top of the menu, or at the top of the page on a phone, and opens the list of all their personas. Overview, Activity and Apps & assistants then show that persona only.
 
 ## Which persona an app gets
 
