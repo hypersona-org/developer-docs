@@ -123,9 +123,9 @@ A refused invite is a problem with `reason`:
 
 Another account's app, an unknown client ID or no sign-in is `404`. Invites count against a limit of 10 a minute and 40 an hour for your account ([Limits](../limits/)).
 
-To ask for review, the app needs a terms of service and a privacy policy: `tos_uri` and `policy_uri` in its own client ID document, or `tosUri` and `policyUri` when you register a hosted app. [Client ID document checks](../client-id-document/) lists every check a document has to pass, and how to fix each one. Changing a link of a reviewed hosted app sends it back to review.
+To ask for review, the app needs a terms of service and a privacy policy: `tos_uri` and `policy_uri` in its own client ID document, or `tosUri` and `policyUri` when you register a hosted app. [Client ID document checks](../client-id-document/) lists every check a document has to pass, and how to fix each one. A changed link of a reviewed hosted app waits for a check, and people see the reviewed link until then.
 
-Before your first review request, say who publishes your apps with `PUT {base}/api/admin/developer/publisher`: a person (`kind` `person`, with `name`, `country` and `email`) or an organisation (`kind` `organisation`, also with `companyNumber`, `address` and `website`). You state it once for your account and it covers every app. People see a person's name and country, and every detail of an organisation, on the app's page and the consent screen. Hypersona keeps a person's email and never shows it. Changing the details sends your reviewed apps back to review.
+Before your first review request, say who publishes your apps with `PUT {base}/api/admin/developer/publisher`: a person (`kind` `person`, with `name`, `country` and `email`) or an organisation (`kind` `organisation`, also with `companyNumber`, `address` and `website`). You state it once for your account and it covers every app. People see a person's name and country, and every detail of an organisation, on the app's page and the consent screen. Hypersona keeps a person's email and never shows it. A change waits for a check on each reviewed app, and people see the reviewed details until then.
 
 ## Authorize
 

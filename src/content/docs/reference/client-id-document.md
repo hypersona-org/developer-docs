@@ -106,4 +106,4 @@ The page sends the picture as the body of `PUT {base}/api/admin/developer/client
 - Registering an app whose document fails one of the first ten checks answers `400`. `detail` names the first failure, and `checks` lists every result.
 - `POST {base}/api/admin/developer/clients/review-requests` for an app with a failing check answers `409`, with `checks`.
 - For a hosted app, set the links with `POST {base}/api/admin/developer/clients/links` and a body `{"clientId": "...", "tosUri": "...", "policyUri": "..."}`. An empty value removes a link. An app with its own document sets `tos_uri` and `policy_uri` there.
-- Changing a link of a reviewed hosted app sends it back to review.
+- A changed link of a reviewed hosted app waits for a check, and people see the reviewed link until then.
