@@ -40,7 +40,7 @@ The web app shows one persona at a time. Its name stands at the top of the menu,
 
 When an account has more than one persona, the person picks the persona for an app, and the app can ask for one. The rules:
 
-- An app can name a persona with `login_hint`: the persona's `sub` from an earlier ID token, `{base}/cid/{personaId}`. Use it to sign in again after a session ends, or to switch to a persona the person picked before. A `resource` that is one persona's storage counts the same way.
+- An app can name a persona with `login_hint`: the address of its storage from an earlier connection, `{base}/p/{personaId}/storage`, or its identifier, `{base}/cid/{personaId}`. Use it to sign in again after a session ends, or to switch to a persona the person picked before. A `resource` that is one persona's storage counts the same way.
 - A named persona, or the only persona, that already allows the app connects without a page, when the app's redirect address is on the web (`https://`).
 - An app on the person's own computer, one whose redirect address is `localhost`, `127.0.0.1`, `[::1]` or any other address that is not `https` (Claude Code and other native agents), always gets a page with one click to continue. Any program on that computer could listen on such an address, so the person confirms it is the app they expect (RFC 8252, section 8.6).
 - Otherwise Hypersona shows a page. When exactly one persona already allows the app, the person continues with one click. When several do, the person picks one. When none does, the person chooses a persona and what it shares.
@@ -52,6 +52,6 @@ On the page each persona shows how many things it holds, so the person can tell 
 
 ## In an app with the SDK
 
-`OAuthSession` from `@hypersona-org/sdk` does this for an app that names no `resource`. By default it remembers the persona of the last connection and sends it as `login_hint`, so a person whose token expired comes back to the same persona. `start({ persona: 'ask' })` is the switch persona button, and `<hypersona-connect persona="ask">` is the same as a button. When the new connection is for another persona, the session fires `persona-changed`: the app then drops what it kept from the earlier persona. `persona: 'ask'` on the session asks every time, for a shared device. See [TypeScript SDK](../../reference/typescript-sdk/#oauth-helpers).
+`OAuthSession` from `@hypersona-org/sdk` does this for an app that names no `resource`. By default it remembers the persona of the last connection and sends the address of its storage as `login_hint`, so a person whose token expired comes back to the same persona. `start({ persona: 'ask' })` is the switch persona button, and `<hypersona-connect persona="ask">` is the same as a button. When the new connection is for another persona, the session fires `persona-changed`: the app then drops what it kept from the earlier persona. `persona: 'ask'` on the session asks every time, for a shared device. See [TypeScript SDK](../../reference/typescript-sdk/#oauth-helpers).
 
 [Personas and accounts](../../understand/personas/) explains the model.

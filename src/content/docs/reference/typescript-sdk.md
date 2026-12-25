@@ -403,7 +403,7 @@ The `persona` option decides which persona the next connection starts with:
 
 | `persona` | What `start()` sends |
 | --- | --- |
-| `remember`, the default | The `subject` of the last connection as `login_hint`, kept with the session record. After a token expires, the person comes back to the same persona, with no page when it still allows the app. `disconnect()` forgets it; `disconnect({ keepPersona: true })` drops only the token, for an app that lost its access. |
+| `remember`, the default | The `storage` of the last connection as `login_hint`, kept with the session record. After a token expires, the person comes back to the same persona, with no page when it still allows the app. `disconnect()` forgets it; `disconnect({ keepPersona: true })` drops only the token, for an app that lost its access. |
 | `ask` | `prompt=select_account` and no hint, so every connection asks which persona. Nothing about the persona is kept. |
 
 `start` also takes options for one request:

@@ -141,7 +141,7 @@ Before your first review request, say who publishes your apps with `PUT {base}/a
 | `state` | Required. At most 500 characters. |
 | `scope` | Optional. At most 500 characters. `owner` is refused for any client but Hypersona's admin front end. `email` is refused for any client Hypersona has not allowed to ask for it: it is not open to every app. For an allowed client the approval page shows the person the email address they sign in with and that the client will see it, and the person agrees by connecting, once for each persona. |
 | `nonce` | Optional. At most 128 characters. Without it, a request whose `scope` contains `openid` still passes, and the answer carries no ID token. |
-| `login_hint` | Optional. A persona of the signed-in account: its `sub`, `{base}/cid/{personaId}`, or the bare id. At most 600 characters. A persona the account does not own is ignored. See [Let people choose a persona](../../apps/choose-a-persona/). |
+| `login_hint` | Optional. A persona of the signed-in account: the address of its storage, `{base}/p/{personaId}/storage`, its identifier, `{base}/cid/{personaId}`, or the bare id. At most 600 characters. A persona the account does not own is ignored. See [Let people choose a persona](../../apps/choose-a-persona/). |
 | `prompt` | Optional. `none`, `consent`, `select_account`, or `consent select_account`. `login` is ignored. `none` cannot be combined with another value. |
 | `request_uri` | Instead of the parameters above: the `request_uri` from `/oauth/par`. See [Pushed authorization](#pushed-authorization). |
 
