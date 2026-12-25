@@ -4,7 +4,7 @@ description: "A published version never changes. A person's approval covers ever
 mode: explanation
 verified:
   commit: 06137dbc052f9966c7abc9693cde3ffa0badad45
-  evidence: "Read in code at this commit: immutable versions (409 version_exists), grant coverage across a major version, 0.x counted as one major, the kind_changed check on class and extends, and the hints removed_in_same_major, newly_required and no_target_class. PackagePublishingTest ran in CI. Not run against staging for this page. The @ form (THU-782): read in code, ShapeAtFormTest ran locally. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live."
+  evidence: "Read in code at this commit: immutable versions (409 version_exists), grant coverage across a major version, 0.x counted as one major, the kind_changed check on class and extends, and the hints removed_in_same_major, newly_required and no_target_class. PackagePublishingTest ran in CI. Not run against staging for this page. The @ form (THU-782): read in code, ShapeAtFormTest ran locally. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. When Hypersona withdraws a version (THU-827): read in code, ran in WithdrawnVersionTest and WithdrawVersionApiTest."
 ---
 
 A version of a shape package is fixed once it is published. Until then it can be a [draft](../publish/#try-a-version-as-a-draft-first), which only its developer's account uses and which may still change. A document that declares `todo@1.0.0` keeps meaning the same thing for as long as it exists, whatever the package does next. A change is a new version, with new shape IRIs.
@@ -49,6 +49,17 @@ A new major version is a new kind. An app asks for it, and the person approves i
 Hypersona refuses a version that keeps a shape's name but changes its class or the shape it extends within the same major version (`kind_changed`). It also warns, without refusing, when a minor version removes a property or makes one required (`removed_in_same_major`, `newly_required`).
 
 It cannot check meaning. Whether a new property holds personal details of a new sort, or an old one now means something else, is the author's call. When in doubt, use a new first number.
+
+## When Hypersona withdraws a version
+
+Hypersona can withdraw a published version of a developer's package, for example because it breaks the content rules, copies another package or could harm people. That is about new things only. What people saved with it stays theirs, and apps with access keep reading, changing and exporting it.
+
+- **New things are refused.** A write that starts to declare the version is `422` with the violation kind [`SHAPE_WITHDRAWN`](../../reference/errors/#shape-violations). Its message names the version to use when there is one. A newer version with the same first number needs no new approval.
+- **Ranges move on.** `recipes@1#Recipe` names the newest 1.x that is not withdrawn, so an app that writes with a range needs no change while one is left.
+- **It leaves ShapeHub's lists.** At the version's address a person reads when and why it was withdrawn and which version to use. The JSON-LD context is still served there, because saved documents name it. The other files answer `410`.
+- **Packages that build on it keep working.** A new package or version cannot build on it.
+
+If it is your package, you get an email with the reason, and your package's page shows it. Publish a new version that fixes it, or write to [report@hypersona.org](mailto:report@hypersona.org) if you disagree. Hypersona can put a version back, and then everything works as before.
 
 ## Old and new clients side by side
 

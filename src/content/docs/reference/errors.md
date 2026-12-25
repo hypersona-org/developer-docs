@@ -33,7 +33,7 @@ Storage errors are `application/problem+json` when they carry a body. An HTTP 40
 
 ## Shape violations
 
-An HTTP 422 from a shape check has `detail` and a `violations` array of at most 100 entries. Each entry has `shape`, `kind`, `focus`, `path`, `property`, `message`, and sometimes `value`. `kind` is one of `MISSING`, `CARDINALITY`, `DATATYPE`, `UNPARSEABLE`, `NOT_IN_ENUMERATION`, `NOT_AN_IRI`, and `INVALID_SUBPROXY`.
+An HTTP 422 from a shape check has `detail` and a `violations` array of at most 100 entries. Each entry has `shape`, `kind`, `focus`, `path`, `property`, `message`, and sometimes `value`. `kind` is one of `MISSING`, `CARDINALITY`, `DATATYPE`, `UNPARSEABLE`, `NOT_IN_ENUMERATION`, `NOT_AN_IRI`, `INVALID_SUBPROXY`, and `SHAPE_WITHDRAWN`. `SHAPE_WITHDRAWN` means Hypersona [withdrew that version](../../shapes/versions/#when-hypersona-withdraws-a-version): save with the version its message names. Something that already declared the version can still be changed.
 
 Over MCP the same `detail` and `violations` are the text of the tool error.
 
