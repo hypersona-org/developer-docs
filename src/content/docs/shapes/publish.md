@@ -160,7 +160,7 @@ A good rhythm for a repository: publish a draft from pull requests and from your
 - The package IRI is `https://shapehub.org/{developer}/{package}`, with your own developer name. Every shape and choice list IRI starts with `https://shapehub.org/{developer}/{package}/{version}#`. A package first published at `https://app.hypersona.org/shapes/{developer}/{package}` may keep that address.
 - A version is three numbers, such as `1.0.0`, and a package name is lowercase letters, numbers and single hyphens.
 - A published version never changes. Publishing the same version again is `409`, and the answer names the next patch version. A draft may be replaced until you fix it.
-- Within one major version, a shape keeps its name, its class and the shape it extends. [Versions](../versions/) says why.
+- Within one major version, a shape keeps its name, its class and the shape it extends, every shape and required property stays, a required property stays required, no property becomes required, and none gets another type. [Versions](../versions/) says why.
 - Published packages hold data shapes for now, not file kinds.
 - A developer name holds up to 20 packages, a package up to 50 versions, and a file up to 1 MiB. All versions under one name, drafts included, hold up to 5 MiB, and a name has up to 10 drafts at a time.
 - A package holds up to 100 shapes and 100 choice lists. One whose shapes link to each other in too many ways is refused as too much to compile: remove links, or split it.

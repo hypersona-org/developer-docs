@@ -169,6 +169,11 @@ Errors stop a publish. Hints do not.
 | `file_kind_not_open` | error | A shape has `hsd:mediaType`. |
 | `does_not_fit` | error | The package cannot be compiled to a context and a schema. The message says why. |
 | `kind_changed` | error | Within one major version, a shape changed its class or the shape it extends. |
+| `newly_required` | error | Within one major version, a property is required now and was optional or did not exist in the published version before. |
+| `required_removed` | error | Within one major version, a property that the published version before requires is gone. |
+| `no_longer_required` | error | Within one major version, a property that the published version before requires is optional now. |
+| `type_changed` | error | Within one major version, a property holds another type than in the newest published version that has it, or a choice of shapes lost one. |
+| `removed_in_same_major` | error | Within one major version, a shape of the published version before is gone. |
 | `version_exists` | error | That version is published. |
 | `description_too_long` | error | A description of a shape, property or choice list has more than 500 characters. |
 | `example_not_a_node` | error | An example is not a node of the package with its own address under the version, or has no statements. |
@@ -181,7 +186,5 @@ Errors stop a publish. Hints do not.
 | `too_much_work` | error | The versions under the developer name, drafts included, would take too much work to compile together. Remove links between shapes, or replace a large draft with a smaller one. |
 | `too_many_drafts` | error | The developer name has 10 drafts. Release one or replace one first. A check does not report it; saving a new draft does. |
 | `no_target_class` | hint | A shape has no `hsd:targetClass`. |
-| `newly_required` | hint | A property is required now and was not in the version before. |
-| `removed_in_same_major` | hint | A property of the version before is gone. |
 | `no_description` | hint | One or more shapes have no `rdfs:comment`. |
 | `no_example` | hint | One or more shapes have no `skos:example`. |
