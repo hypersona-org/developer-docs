@@ -1,10 +1,10 @@
 ---
 title: "MCP tools"
-description: "The MCP endpoint, its credentials, the eighteen tools with their arguments, and what a refusal looks like."
+description: "The MCP endpoint, its credentials, the tools with their arguments, and what a refusal looks like."
 mode: reference
 verified:
   commit: 34127fa9151c101c1bcbc07a1368da7e9d80cbc1
-  evidence: "Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The tool list was read from tools/list. whoami, shapes-related lookups, types, find, browse, read, create_resource, and update_facts were called. The other tools were read from their schemas. check_package and publish_package, added later, were read in code at commit dd5fc32 and ran in its tests. Updated 2 Dec 2026, read in code at 2dd21956 and not run: the stored form after update_facts (RdfCodec) and API keys in the sandbox (ConsentBearerFilter). Updated 15 Dec 2026, read in code at hypersona-app main 77bf3c8 and not run against staging: the 10 MiB write limit (hypersona.mcp.max-resource-bytes, WriteTools.withinByteCap) and the 16 MB request body (quarkus.http.limits.max-body-size). Also 15 Dec 2026: browse and resources/read of a container as plain JSON without @context, read in code and ran in ReadToolsTest on hypersona-app branch claude/mcp-listing-plain-json (af9cd46c); merge once that is live. The advice on code tools follows an external developer report of 15 Dec 2026: a 28 KB file pasted into an agent runtime's execute tool failed with aborted, and the same file fetched inside the code was stored. Updated 21 Dec 2026, read in code at hypersona-app adc6da0 and not run: a search by type also finds documents that state the type but declare no shape, unchecked; a grant-limited search filters every hit by the grant's shapes (TypeIndex.searchKinds, THU-837)."
+  evidence: "Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The tool list was read from tools/list. whoami, shapes-related lookups, types, find, browse, read, create_resource, and update_facts were called. The other tools were read from their schemas. check_package and publish_package, added later, were read in code at commit dd5fc32 and ran in its tests. Updated 2 Dec 2026, read in code at 2dd21956 and not run: the stored form after update_facts (RdfCodec) and API keys in the sandbox (ConsentBearerFilter). Updated 15 Dec 2026, read in code at hypersona-app main 77bf3c8 and not run against staging: the 10 MiB write limit (hypersona.mcp.max-resource-bytes, WriteTools.withinByteCap) and the 16 MB request body (quarkus.http.limits.max-body-size). Also 15 Dec 2026: browse and resources/read of a container as plain JSON without @context, read in code and ran in ReadToolsTest on hypersona-app branch claude/mcp-listing-plain-json (af9cd46c); merge once that is live. The advice on code tools follows an external developer report of 15 Dec 2026: a 28 KB file pasted into an agent runtime's execute tool failed with aborted, and the same file fetched inside the code was stored. Updated 21 Dec 2026, read in code at hypersona-app adc6da0 and not run: a search by type also finds documents that state the type but declare no shape, unchecked; a grant-limited search filters every hit by the grant's shapes (TypeIndex.searchKinds, THU-837). Updated 23 Dec 2026: request_access, read in code at hypersona-app 7e462560 and ran in its AskInWordsTest, AskReasonTest and, in Chromium on a desktop and a phone, SecondPersonaApprovalBrowserTest; not run against staging or production. Merge once that is live. Updated 23 Dec 2026: shared_with_me read in code at v8.4.0 (SharedTools, the people-sharing flag, off in production), not run against the hosted service."
 ---
 
 The MCP (Model Context Protocol) endpoint is `{base}/mcp`, over Streamable HTTP. `{base}` is the address of the Hypersona service. The legacy SSE paths `/mcp/sse` and `/mcp/messages/*` are denied. The tools read and write the same documents as LWS (Linked Web Storage), at the same IRIs.
@@ -22,7 +22,7 @@ When an agent connects, the `initialize` answer carries short instructions: what
 
 ## Tools
 
-Eighteen tools, in four groups. Start with `whoami`, then `types` or `shapes`. A tool that changes or deletes a document takes the `version` the last read returned.
+The tools come in five groups. Start with `whoami`, then `types` or `shapes`. A tool that changes or deletes a document takes the `version` the last read returned.
 
 To learn who you act as and what the store holds:
 
@@ -42,6 +42,7 @@ To find and read documents:
 | `read` | `iri`, `frame` | One document with its `version`. |
 | `read_many` | `iris` | Up to 100 documents in one call, each as `read` returns it. |
 | `read_metadata` | `iri` | The document's metadata as JSON-LD, with its version. |
+| `shared_with_me` | none | What other people share with the person, as far as you may read it. `permission` is `false` and `shared` is empty when the person has not let you see it. The list is empty until someone shares something with the person. |
 
 To write:
 
@@ -61,6 +62,12 @@ To add a new kind to ShapeHub:
 | --- | --- | --- |
 | `check_package` | `turtle` | Checks a shape package written in Turtle and changes nothing. |
 | `publish_package` | `turtle` | Publishes a shape package under the person's developer name, after they approve. |
+
+To ask the person for access:
+
+| Tool | Arguments | What it does |
+| --- | --- | --- |
+| `request_access` | `access`, `reason`, `listKinds` | Asks for several kinds at once, each with its own actions, and says why. Returns an approval link. |
 
 ### Find documents
 
@@ -99,6 +106,39 @@ It does not return the package's skills for now: no agent gets skill text throug
 4. Call `publish_package` again with the same package. The answer then has status `published` and the address.
 
 A published version never changes; publish a fix as a new version. Anyone with a version's address can use its shapes at once. `shapes` and the catalog list it after Hypersona reviewed it.
+
+### Ask for access
+
+A refused call already returns an approval link. Use `request_access` to ask before a task that needs several kinds, or to say why you need one.
+
+```json
+{
+  "access": [
+    { "shape": "todo@1#Todo", "actions": ["read", "modify"] },
+    { "shape": "notes@1#Note", "actions": ["read"] }
+  ],
+  "reason": "I would like to plan your week. For that I need your open to-dos and the notes about them."
+}
+```
+
+| Argument | Value |
+| --- | --- |
+| `access` | Up to 10 kinds, each named once, with one or more of `read`, `create`, `modify` and `delete`. |
+| `reason` | Required. Why you ask, written to the person, at most 500 characters. |
+| `listKinds` | `true` also asks to see which kinds the person keeps, without the data. It may stand without `access`. |
+
+The result has a `status`:
+
+| `status` | Meaning | What to do |
+| --- | --- | --- |
+| `waiting` | The request waits for the person. The result has `sentence`, `approvalUrl`, `approvalRequest`, `reason` and `expiresAt`. | Show the sentence and the link as they are, and go on once the person says they approved. |
+| `allowed` | The grant gives all of it already. | Go on with the task. |
+| `answered` | The person answered this in the last 24 hours and did not allow it, or turned it off since. | Work with what you have, and ask again only if the person tells you to. |
+
+- **The reason is shown as your words.** The person reads it as plain text under your name, beside the exact kinds and actions. Line breaks and runs of spaces become one space. Invisible characters, control characters and more than four accents on one letter are a tool error.
+- **The words stay as first written.** The same access asked again while a request waits returns that request, with the reason it already has. The reason in the result is the one the person sees.
+- **A part may be left out.** `leftOff` lists the kinds and actions that were not asked because the person answered them in the last 24 hours, and `listKindsLeftOff` says the same of `listKinds`.
+- **Five requests at a time.** Requests that wait, and requests the person turned down in the last 24 hours, count together for one agent and one persona. Past five, the call is a tool error that says when the next one fits.
 
 ## Behaviour to rely on
 

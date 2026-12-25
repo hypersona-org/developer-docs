@@ -58,6 +58,8 @@
   --sl-color-hairline-shade: #0b0816;
   --sl-color-bg-inline-code: rgba(158, 131, 193, 0.14);
   --hs-code-text: #d8c8ec;
+  --hs-site-bg: #1e1635;
+  --hs-site-border: #2d1e4a;
   --sl-color-backdrop-overlay: rgba(11, 8, 22, 0.75);
 }
 
@@ -86,6 +88,8 @@
   --sl-color-hairline-shade: #e8e0f0;
   --sl-color-bg-inline-code: rgba(124, 92, 191, 0.08);
   --hs-code-text: #6b4d8a;
+  --hs-site-bg: #ffffff;
+  --hs-site-border: #e6dcef;
   --sl-color-backdrop-overlay: rgba(37, 21, 64, 0.5);
 }
 

@@ -1,0 +1,94 @@
+---
+// The header of hypersona.org and ShapeHub, with the search of these pages. Below 72rem the links do not fit beside
+// it, so they are at the top of the menu instead (Sidebar.astro). The light and dark switch is in the footer.
+import Search from 'virtual:starlight/components/Search'
+import SiteTitle from 'virtual:starlight/components/SiteTitle'
+import { signIn, siteLinks } from '../site-links.mjs'
+---
+
+<div class="hs-header">
+  <div class="hs-title sl-flex"><SiteTitle /></div>
+  <nav class="hs-links print:hidden" aria-label="Hypersona">
+    {siteLinks.map(link => <a href={link.href}>{link.label}</a>)}
+    <a href={import.meta.env.BASE_URL} aria-current="true">Developers</a>
+  </nav>
+  <div class="hs-search sl-flex print:hidden"><Search /></div>
+  <div class="hs-account print:hidden">
+    <a href={signIn.href}>{signIn.label}</a>
+    <a class="hs-start" href={signIn.href}>Try for free</a>
+  </div>
+</div>
+
+<style>
+  .hs-header {
+    display: flex;
+    align-items: center;
+    gap: var(--sl-nav-gap);
+    height: 100%;
+  }
+  .hs-title {
+    /* Room for the focus ring around the logo. */
+    padding: 0.25rem;
+    margin: -0.25rem;
+    min-width: 0;
+  }
+  .hs-search {
+    margin-inline-start: auto;
+  }
+  .hs-links,
+  .hs-account {
+    display: none;
+    align-items: center;
+    gap: 1.75rem;
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+  }
+  a {
+    color: var(--sl-color-white);
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  .hs-links a:hover,
+  .hs-account a:not(.hs-start):hover {
+    color: var(--sl-color-text-accent);
+  }
+  .hs-links a[aria-current] {
+    color: var(--sl-color-accent);
+    font-weight: 600;
+  }
+  .hs-account .hs-start {
+    display: inline-flex;
+    align-items: center;
+    height: 2.375rem;
+    padding: 0 1.125rem;
+    border-radius: 99px;
+    background: var(--sl-color-white);
+    color: var(--sl-color-black);
+    font-weight: 600;
+  }
+  .hs-start:hover {
+    background: var(--sl-color-gray-2);
+  }
+  @media (min-width: 50rem) {
+    .hs-header {
+      gap: 1.75rem;
+    }
+    .hs-title {
+      flex: none;
+    }
+    .hs-account {
+      display: flex;
+    }
+    .hs-search :global(site-search),
+    .hs-search :global(site-search > button) {
+      width: 12.5rem;
+    }
+  }
+  @media (min-width: 72rem) {
+    .hs-links {
+      display: flex;
+      margin-inline-start: 0.5rem;
+    }
+  }
+</style>

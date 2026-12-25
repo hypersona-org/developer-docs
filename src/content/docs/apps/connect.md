@@ -110,7 +110,7 @@ The token points at the grant the person approved, and the server checks it on e
 
 - Your app reads only the kinds it was granted. Anything else is `404`, as if it were not there.
 - A write the grant does not allow is `403`.
-- When the person turns your app off in Apps & agents, its next call is refused.
+- When the person turns your app off in Apps & assistants, its next call is refused.
 - The next connection reuses the live grant without a page, when your redirect address is `https`. On `http://localhost` the person confirms with one click each time.
 
 ## If it goes wrong

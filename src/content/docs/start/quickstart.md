@@ -4,7 +4,7 @@ description: "Run a to-do app that keeps its list in your own Hypersona, with no
 mode: tutorial
 verified:
   commit: 2dd21956558d354ed3f7fb4f2771962a494340b1
-  evidence: "Ran on 2 Dec 2026 in a cloud session: git clone of hypersona-org/todo-demo at a7fabe0 (SDK 0.3.0), npm install, npm run dev. Picking a developer name, registering the app, the consent screen text, connecting and adding a to-do ran in Chromium against a local dev server at this commit standing in for app.hypersona.org. The code excerpts are copied from src/main.ts at a7fabe0, shortened where marked. Ran on 11 Dec 2026: a .env whose line is wrapped in quotes, as echo in the Windows Command Prompt writes it, leaves VITE_CLIENT_ID unset in Vite 7.3.8 (todo-demo at cd4d0ec), so the app falls back to its own client.json. On 22 Dec 2026 the footer's words, the line count and the excerpts were read again in src/main.ts at dc50dc4 (SDK 0.13.0)."
+  evidence: "Ran on 2 Dec 2026 in a cloud session: git clone of hypersona-org/todo-demo at a7fabe0 (SDK 0.3.0), npm install, npm run dev. Picking a developer name, registering the app, the consent screen text, connecting and adding a to-do ran in Chromium against a local dev server at this commit standing in for app.hypersona.org. The code excerpts are copied from src/main.ts at a7fabe0, shortened where marked. Ran on 11 Dec 2026: a .env whose line is wrapped in quotes, as echo in the Windows Command Prompt writes it, leaves VITE_CLIENT_ID unset in Vite 7.3.8 (todo-demo at cd4d0ec), so the app falls back to its own client.json. On 22 Dec 2026 the footer's words, the line count and the excerpts were read again in src/main.ts at dc50dc4 (SDK 0.13.0). On 23 Dec 2026 npm run dev ran at hypersona-org/todo-demo 43 (SDK 0.14.1) in a folder without src/todo.ts, and printed the two lines in step 2."
 ---
 
 In about ten minutes you will have a to-do app running on your computer that stores its list in your own Hypersona, not in a database of yours. It is the open-source [To-do app](https://github.com/hypersona-org/todo-demo): about 150 lines of TypeScript, with no server.
@@ -46,7 +46,8 @@ npm run dev
 Before Vite starts, the SDK writes the types for the shared `todo` shape:
 
 ```text
-Wrote src/todo.ts from https://app.hypersona.org/shapes/todo/1.4.0
+✓ Pulled 1 binding
+  + todo  src/todo.ts  todo@1.5.0#Todo
 ```
 
 ## 3. Connect and add a to-do
@@ -66,7 +67,7 @@ const session = new OAuthSession({
   redirectUri: new URL(import.meta.env.BASE_URL, location.origin).href,
   store: localStorage,
   access: {
-    datatypes: [todoShape.iri, ...EARLIER],
+    datatypes: ['https://shapehub.org/hypersona/todo@1#Todo'],
     actions: ['read', 'create', 'modify', 'delete'],
     purpose: 'Keep your to-dos in your own Hypersona',
   },
@@ -79,7 +80,6 @@ The **Connect with Hypersona** button takes that session. Once the person is bac
 const todos = openSync(client, todoShape, {
   container: 'To-dos',
   folders: true, // and the lists inside it
-  alsoReads: EARLIER,
   onAuthRequired: () => { /* show the Connect button again */ },
 })
 ```

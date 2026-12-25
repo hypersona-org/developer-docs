@@ -4,7 +4,7 @@ description: "The twelve checks Hypersona runs on an app's client ID document, w
 mode: reference
 verified:
   commit: c1dc9a1a1026549877f74f3f6a724954d2a4053d
-  evidence: "Every check, its order and its message were read in code (ClientMetadataDocument, RemoteClientMetadata, DeveloperClients) and run in DocumentChecksTest, RemoteClientMetadataTest and DeveloperClientLinksTest (THU-585), not run against an instance."
+  evidence: "Phone and desktop redirects (THU-459, app 8.3.0): read in code at 59c655e7 (PrivateUseScheme, Redirects, ClientRegistrationRules) and ran there in PrivateUseSchemeTest, ClientRegistrationRulesTest, DocumentChecksTest, AuthorizationServerTest.aPhoneAppSignsInOnItsOwnSchemeAndOnAnyLoopbackPort and ConsentBrowserTest; not tried on a phone. Every check, its order and its message were read in code (ClientMetadataDocument, RemoteClientMetadata, DeveloperClients) and run in DocumentChecksTest, RemoteClientMetadataTest and DeveloperClientLinksTest (THU-585), not run against an instance."
 ---
 
 Your app's client ID is the address of its client ID document, a small JSON file that describes the app. Hypersona checks that document in twelve steps. The first ten must pass to register the app. All twelve must pass to ask for review.
@@ -67,7 +67,7 @@ The document is one JSON object.
 
 ### `contents-redirect-uris`
 
-`redirect_uris` lists at least one address. Each one uses `https` on a public host, or `http` on `localhost` or `127.0.0.1` for an app on the person's own machine. No address has a user name or a fragment.
+`redirect_uris` lists at least one address. Each one uses `https` on a public host, `http` on `localhost` or `127.0.0.1` for an app on the person's own machine, or the app's own scheme for a phone or desktop app. That scheme is the document's host in reverse: `example.app:/callback` for a document on `app.example` ([Redirects of phone and desktop apps](../oauth/#redirects-of-phone-and-desktop-apps)). No address has a user name or a fragment.
 
 ### `contents-public-client`
 
@@ -87,7 +87,7 @@ These two are optional to register and required to ask for review.
 
 ## Logo
 
-`logo_uri` is optional and is not one of the twelve checks. When it is an `https` address on a public host and Hypersona has reviewed your app, Hypersona shows that picture for your app on the consent screen, in Apps & agents and on ShapeHub. Without it, or when the picture is refused, people see Hypersona's own tile for the app.
+`logo_uri` is optional and is not one of the twelve checks. When it is an `https` address on a public host and Hypersona has reviewed your app, Hypersona shows that picture for your app on the consent screen, in Apps & assistants and on ShapeHub. Without it, or when the picture is refused, people see Hypersona's own tile for the app.
 
 - Hypersona fetches the picture itself and serves it from `{base}/client-logo?client_id=...`. People's browsers never load it from your host.
 - It is fetched like the document: no redirects, 5 seconds, from a public address only.

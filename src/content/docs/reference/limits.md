@@ -4,7 +4,7 @@ description: "Every number that bounds what a client can do on Hypersona: storag
 mode: reference
 verified:
   commit: e17b8fa312896c4dab38d9d699682a7680da6db5
-  evidence: "Read in code and configuration at this commit: HypersonaConfig quota defaults, the persona limit, the request limits (Limits, application.properties), the LWS and MCP size limits, the token lifetimes and the refresh sliding expiry (ExpiredRows), the consent and approval link lifetimes, the notification limits and the publishing limits (PackagePublishing, ShapePackage, PublishCredentials, including the publish key lifetimes). The shape publishing and check rates, the 5 MiB per developer name, the 10 drafts and the 413 for a file over 1 MiB (THU-809) ran in RequestLimitTest, RestLimitCoverageTest and PackagePublishingTest on the branch that adds them. Each ran in the server's tests named on the engineering server reference. Not measured against staging for this page. Updated 2 Dec 2026: the RDF nesting answers were read in code at 2dd21956 (ConformanceGuard, MetadataService), not run. Updated 14 Dec 2026: the circle-invite bucket (10 a minute, 40 an hour, per account) read in application.properties at hypersona-app main 0ab4021. Updated 15 Dec 2026: the MCP write limit (WriteTools.withinByteCap, hypersona.mcp.max-resource-bytes) read in code at hypersona-app main 77bf3c8."
+  evidence: "Read in code and configuration at this commit: HypersonaConfig quota defaults, the persona limit, the request limits (Limits, application.properties), the LWS and MCP size limits, the token lifetimes and the refresh sliding expiry (ExpiredRows), the consent and approval link lifetimes, the notification limits and the publishing limits (PackagePublishing, ShapePackage, PublishCredentials, including the publish key lifetimes). The shape publishing and check rates, the 5 MiB per developer name, the 10 drafts and the 413 for a file over 1 MiB (THU-809) ran in RequestLimitTest, RestLimitCoverageTest and PackagePublishingTest on the branch that adds them. Each ran in the server's tests named on the engineering server reference. Not measured against staging for this page. Updated 2 Dec 2026: the RDF nesting answers were read in code at 2dd21956 (ConformanceGuard, MetadataService), not run. Updated 14 Dec 2026: the circle-invite bucket (10 a minute, 40 an hour, per account) read in application.properties at hypersona-app main 0ab4021. Updated 15 Dec 2026: the MCP write limit (WriteTools.withinByteCap, hypersona.mcp.max-resource-bytes) read in code at hypersona-app main 77bf3c8. Updated 21 Dec 2026: the document and shape check limits (ParseBudget, JsonLdBudget, CheckedContent) ran in ParseBudgetTest, CheckedContentTest and CostlyDocumentTest on hypersona-app PR 1124 at 08ba0c13. Updated 22 Dec 2026: the prefixes, repeated names and values that look alike (ParseBudget, HashCrowding) ran in ParseBudgetTest on hypersona-app PR 1139 at c6da1a1b; the 500 MB for one node (CheckedContent) ran in CheckedContentTest at hypersona-app main d67e32b3. Updated 21 Dec 2026: the 100 shapes, the 100 choice lists, the limit on what a package takes to compile and too_much_work ran in PackageWorkTest and PackagePublishingTest on the branch that adds them (THU-1207), not against the hosted service."
 ---
 
 These are the limits of the developer preview at `https://app.hypersona.org`. `{base}` is that address. A limit you reach answers with the status in the table, and [Errors](../errors/) says what the body holds.
@@ -29,7 +29,7 @@ A delete always works, and so does a replacement of the same size or smaller, so
 | `/oauth/authorize` | 60 a minute | Network address |
 | `POST /oauth/token` | 60 a minute | Network address |
 | Shape publishing: `POST https://shapehub.org/` (or `POST {base}/shapes`), `PUT` and `PATCH` of a version address, Publish and approving an agent's publish in the developer area, and the MCP tool `publish_package` | 10 a minute and 60 an hour | Account: every publish key of the account and its signed-in session together. Over MCP, the caller, as for tool calls. A key that does not work counts against its network address |
-| Invites to an app's circle: `POST {base}/api/admin/developer/circle` | 10 a minute and 40 an hour | Account |
+| Invites to an app: `POST {base}/api/admin/developer/circle` | 10 a minute and 40 an hour | Account |
 | Package checks: `POST https://shapehub.org/checks` (or `POST {base}/shapes/checks`), the check in the package editor and the MCP tool `check_package` | 120 a minute | As for publishing |
 
 Reads, Type Search and `tools/list` are not counted. A bucket refills gradually over its period. Over a limit the answer is `429` with `Retry-After` in whole seconds. Over MCP it is a tool error whose text says when to try again.
@@ -43,8 +43,20 @@ Reads, Type Search and `tools/list` are not counted. A bucket refills gradually 
 | Type Search filter | 64 KiB, 16 levels of nesting | `413`, `400` |
 | JSON Patch | 1,000 operations, 32 levels of nesting | `413`, `400` |
 | RDF nesting | 256 levels, in metadata and in a document that declares a shape | `400` for metadata, `422` for a document |
+| Statements in one RDF document or its metadata | 100,000 | `400` |
+| Length of one RDF document or its metadata with every name written in full | 32,000,000 characters. A prefix, a base or a JSON-LD term counts as the IRI it stands for. | `400` |
+| JSON values in one JSON-LD document | 400,000, contexts included | `400` |
+| One number in JSON-LD | 1,000 digits, and an exponent of 1,000 | `400` |
+| Prefixes in one Turtle or TriG document | 2,000 | `400` |
+| Names repeated in one JSON-LD document | 320,000,000 characters, with the names of node, property and graph counted again in each statement | `400` |
+| Values that the server cannot tell apart quickly | Thousands of different values chosen to look alike to the server can be refused. Ordinary data does not come near this. | `400` |
+| Work to read one JSON-LD document | In proportion to its size. A document whose contexts apply many times can be refused. | `400` |
+| Values of one property of one node, when the MCP `read` or `update_facts` tool or the metadata of a resource writes JSON-LD | 10,000 | `read` returns the document as text, `update_facts` answers a tool error, metadata answers `422` |
+| Work to check one document against its shapes | 5,000,000 reads of the document's nodes, 5 seconds, or 500 MB of memory for one node | `422` without `violations` |
+| Links followed from one node to the next in a shape check | About 330 to 500, depending on the shape | `422` without `violations` |
 | Links on a resource, besides server-managed links | 1,000 | `422` |
-| Shape violations in one answer | 100 | The rest are not listed |
+| Shape violations in one answer | 100 | The rest are not listed. The check stops there, so the message says "at least" |
+| Text in one shape violation | 1,000 characters for each of `focus`, `path`, `value` and `message` | The text is cut |
 | Content the MCP `create_resource` and `replace_resource` tools store | 10 MiB | Tool error that points at LWS |
 | Document the MCP `read` tool parses | 10 MiB | Tool error that points at LWS |
 | Model the MCP `read` tool frames | 50,000 triples | Tool error that points at LWS |
@@ -85,6 +97,10 @@ Reads, Type Search and `tools/list` are not counted. A bucket refills gradually 
 | Versions per package | 50 |
 | Package file | 1 MiB. A larger file is `413` with the code `package_too_large` |
 | All versions under one developer name, drafts included | 5 MiB of package files |
+| Shapes in one package | 100 |
+| Choice lists in one package | 100 |
+| Members of a choice list a field uses | About 2,000, fewer when several shapes use the list |
+| All examples in one package | About 4,000 statements together |
 | Drafts per developer name | 10 at a time |
 | Publish keys per account | 10 that still work |
 | Publish key lifetime | 1, 7, 30 or 90 days, or 1 year, chosen when you make it |

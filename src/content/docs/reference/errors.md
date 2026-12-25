@@ -101,13 +101,13 @@ The same code answers a change that takes away a kind the data declares when you
 
 "This connection to Hypersona has ended. Connect again to continue."
 
-The token has expired, was revoked, or is for another place. Get a new token. A 401 without any code means no credential was sent: start sign-in at the `resource_metadata` address in the challenge.
+The token has expired, was revoked, its grant reached the end date the person chose, or it is for another place. Get a new token. A 401 without any code means no credential was sent: start sign-in at the `resource_metadata` address in the challenge.
 
 ### invalid_client
 
 "Hypersona does not know this app yet, so it cannot connect. Use an agent Hypersona lists, or ask the app developer to register it."
 
-The app is not registered, or not reviewed and the person is not in its circle. The agents that connect with no registration are listed in [Connect an agent over MCP](../../agents/mcp/#agents-that-can-connect). For any other app, nothing the person does fixes this: the app's developer [registers it](../oauth/#your-own-app).
+The app is not registered, or not reviewed and its developer did not invite the person. The agents that connect with no registration are listed in [Connect an agent over MCP](../../agents/mcp/#agents-that-can-connect). For any other app, nothing the person does fixes this: the app's developer [registers it](../oauth/#your-own-app).
 
 ### login_required
 

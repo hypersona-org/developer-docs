@@ -67,7 +67,7 @@ Put a client ID that Hypersona hosts in the configuration of the development ser
 
 Some tools publish the app themselves and show it in a preview, such as Lovable, Bolt, v0 and Replit. There, use the second way with the published address, not the preview's: Hypersona does not open inside a preview, and a preview's address is not the registered one. Have the person publish, register and test on the published address, in its own browser tab.
 
-Tell the person plainly: until Hypersona reviews the app, only their own account and the few people they invite to its circle can connect it. Anyone else sees a Hypersona page that says the app is not reviewed yet. https://developer.hypersona.org/apps/review/ explains review.
+Tell the person plainly: until Hypersona reviews the app, only their own account and the few people they invite can connect it. Anyone else sees a Hypersona page that says the app is not reviewed yet. https://developer.hypersona.org/apps/review/ explains review.
 
 ## 4. Connect, read and write
 
@@ -100,7 +100,7 @@ If a step fails, ask for the exact message on screen or in the browser console, 
 
 ## 6. Before other people use it
 
-Tell the person what is left before anyone else can connect. Deploy the app at a public `https` address, serve its own `client.json` with `tos_uri` and `policy_uri`, and register that client ID. Then the person invites a few people by email under **My circle** on the app's page in the developer area, or asks for review there to open the app to everyone. https://developer.hypersona.org/apps/put-online/ has each step, with a recipe for GitHub Pages and one for Vercel.
+Tell the person what is left before anyone else can connect. Deploy the app at a public `https` address, serve its own `client.json` with `tos_uri` and `policy_uri`, and register that client ID. Then the person invites a few people by email under **People you invite** on the app's page in the developer area, or asks for review there to open the app to everyone. https://developer.hypersona.org/apps/put-online/ has each step, with a recipe for GitHub Pages and one for Vercel.
 
 ## Finish
 

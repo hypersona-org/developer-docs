@@ -1,13 +1,13 @@
 {
   "name": "hypersona-developer-docs",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "test": "node --experimental-strip-types --import ./test/register.mjs --test --test-reporter=spec test/site-config.test.ts test/public-pages.test.ts test/agents.test.ts",
+    "test": "node --experimental-strip-types --import ./test/register.mjs --test --test-reporter=spec test/site-config.test.ts test/public-pages.test.ts test/agents.test.ts test/quickstart-output.test.ts",
     "coverage": "mkdir -p coverage && node --experimental-strip-types --experimental-test-coverage --test-reporter=lcov --import ./test/register.mjs --test test/site-config.test.ts test/public-pages.test.ts test/agents.test.ts > coverage/lcov.info"
   },
   "dependencies": {
@@ -16,7 +16,7 @@
     "@fontsource/ibm-plex-sans": "5.3.1",
     "@fontsource/jetbrains-mono": "5.3.1",
     "@hypersona-org/sdk": "0.14.1",
-    "astro": "7.5.1",
+    "astro": "7.5.2",
     "astro-mermaid": "2.2.2",
     "mermaid": "12.4.1",
     "starlight-typedoc": "0.23.3",
