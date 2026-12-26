@@ -4,7 +4,7 @@ description: "A client that holds a Hypersona ID token can exchange it for a sho
 mode: explanation
 verified:
   commit: 091894facc12a62ce32064a3870fa45212cd6d7b
-  evidence: "The exchange ran against 34127fa. The resource as the requested address and its realm as aud ran in TokenExchangeTest of hypersona-app THU-1127 (LWS OAuth profile, w3c/lws-protocol 44b0657). The grant check and the grant_id claim were read in code at this commit (TokenExchange, ConsentTokens.issueExchange)."
+  evidence: "The exchange ran against 34127fa. The resource as the requested address and its realm as aud ran in TokenExchangeTest of hypersona-app THU-1127 (LWS OAuth profile, w3c/lws-protocol 44b0657). The grant check and the grant_id claim were read in code at this commit (TokenExchange, ConsentTokens.issueExchange). Updated 26 Dec 2026 for the switch to one identifier per person (HYPERSONA_OP_SUBJECT=person, THU-384), merge and release only once it is on in production. Read in code at hypersona-app v8.5.0 (TokenExchange, and AuthorizationServerTest.fromTheSwitchAnIdTokenIsExchangedOnlyForThePersonaOfItsConnection); not run against production."
 ---
 
 Token exchange turns an ID token into a five-minute access token for one persona's storage. It follows RFC 8693, and the token it returns is an RFC 9068 `at+jwt`. It exists because the LWS (Linked Web Storage) protocol authenticates clients this way.
@@ -27,14 +27,14 @@ The client posts to `{base}/oauth/token` with:
 | Parameter | Value |
 | --- | --- |
 | `grant_type` | `urn:ietf:params:oauth:grant-type:token-exchange` |
-| `subject_token` | An ID token whose subject is the persona |
+| `subject_token` | An ID token your app got when the person connected. Its subject is the person. |
 | `subject_token_type` | `urn:ietf:params:oauth:token-type:id_token` |
-| `resource` | The address that answered 401, such as `{base}/p/{personaId}/r/{id}`, or the storage `{base}/p/{personaId}/storage` |
+| `resource` | The address that answered 401, such as `{base}/p/{personaId}/r/{id}`, or the storage `{base}/p/{personaId}/storage`. Required, because the ID token names no storage. |
 | `client_id` | The client the ID token was issued to |
 
-The server maps `resource` to its realm, the storage that holds it, and puts that storage in the token's `aud`. Before you use the token, check that `aud` includes the `realm` of the 401 challenge, as the LWS OAuth profile requires. An address outside any storage of the service is `invalid_target`.
+The server maps `resource` to its realm, the storage that holds it, and puts that storage in the token's `aud`. Before you use the token, check that `aud` includes the `realm` of the 401 challenge, as the LWS OAuth profile requires. The address must be in the storage of the persona the person picked when they connected your app. Any other address is `invalid_target`, also when it belongs to another persona of the same person. An exchange without `resource` is `invalid_request`.
 
-The ID token must come from an issuer the persona's identifier document lists. Today that is Hypersona itself, so the ID token is the one a client received from the authorization code flow with `openid` in `scope`.
+The ID token must come from the issuer the person's identifier document lists. Today that is Hypersona itself, so the ID token is the one a client received from the authorization code flow with `openid` in `scope`.
 
 The answer is an access token with `token_type` `Bearer`, `expires_in` 300, and `issued_token_type` `urn:ietf:params:oauth:token-type:access_token`. There is no refresh token.
 
