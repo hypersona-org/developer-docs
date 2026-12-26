@@ -115,8 +115,8 @@ only, where the collection `shape()` returns reads the whole storage when the se
 
 Reads every member. Members that hold no node of this shape's class are skipped, as are members that are not RDF
 or cannot be parsed; `options.skipped` hears of each. A member that is of this class but invalid (missing required
-value, status outside the enumeration) makes the call reject with a ShapeMismatchError, so stored data is never
-silently dropped.
+value, text where a choice belongs) makes the call reject with a ShapeMismatchError, so stored data is never
+silently dropped. A choice the binding does not know reads as its address (see `read`).
 
 #### Parameters
 
@@ -151,6 +151,9 @@ The resource's metadata document, as stored.
 ### read()
 
 > **read**(`resource`): `Promise`\<[`Entity`](/reference/api/interfaces/entity/)\<`T`\>\>
+
+Reads one document. A choice the binding has no short name for, such as one a newer version of the shape added, reads
+as its full address although the generated type lists the short names only. `update` writes it back unchanged.
 
 #### Parameters
 
