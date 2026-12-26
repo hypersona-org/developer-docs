@@ -4,10 +4,10 @@ description: "Hypersona's authorization server: discovery documents, the authori
 mode: reference
 verified:
   commit: 091894facc12a62ce32064a3870fa45212cd6d7b
-  evidence: "Phone and desktop redirects (THU-459, app 8.3.0): read in code at 59c655e7 (PrivateUseScheme, Redirects, ClientRegistrationRules) and ran there in PrivateUseSchemeTest, ClientRegistrationRulesTest, DocumentChecksTest, AuthorizationServerTest.aPhoneAppSignsInOnItsOwnSchemeAndOnAnyLoopbackPort and ConsentBrowserTest; not tried on a phone. The openid rule for ID tokens, the persona identifier document and OpenID Provider metadata (verified through discovery, as the LWS OpenID Connect suite describes) were checked against the tests of the CID slice (AuthorizationServerTest), not run against an instance. Discovery, the authorization code flow with PKCE, refresh, token exchange, and the errors ran against 34127fa with a grant inserted by hand. Pushed authorization, client registration, the owner scope, the nonce rule, and the grant check on token exchange were read in code at this commit (AuthorizationServer, ConsentConnect, ParResource, DeveloperClientsApi, ReviewedClients, TokenExchange). The lines on how a first grant is reached were updated for PR #104, the lines on your own app for the developer app review change, and the lines on plain authorize for registered apps, each checked against its tests (AuthorizationServerTest, DeveloperClientsTest), not run against an instance. The login_hint and prompt lines were checked against PersonaChoiceFlowTest (THU-421), not run against an instance. The revocation endpoint, the second use of a code, the at+jwt type, the repeated-parameter rule, the new metadata fields and the client document cache were checked against AuthorizationServerTest and RemoteClientMetadataTest (ran, 23 Nov 2026), not run against an instance. Updated 2 Dec 2026, read in code at 2dd21956 and not run: 401 for an unknown client and 400 for a bad redirect (AuthorizationServer, ConsentConnect), the state limit, the optional nonce, the client document cache, and token exchange for pre-trusted clients only with its 300-second survival (TokenExchange, ConsentTokens). Updated 10 Dec 2026 for the email scope (hypersona-app pull request 906, EmailScopeTest ran locally; not run against an instance; merge this only once that release is live). Updated 11 Dec 2026: scopes_supported lists openid only again (hypersona-app pull request 914, EmailScopeTest ran locally; not run against an instance; merge only once that release is live). Updated 14 Dec 2026 for My circle (app 7.16.0): the circle routes, their reasons and the who-can-connect rows were read in code at hypersona-app main 0ab4021 (DeveloperCircleApi, AppCircles.mayUse, RegisteredClient usableBy via ConsentClients and MintingOwner); AuthorizationServerTest.aCircleMemberConnectsAnUnreviewedAppUntilTheDeveloperTakesThemOut ran in CI. Updated 22 Dec 2026: only the words for the people a developer invites changed (hypersona-app 1140, read in code: DeveloperCircleApi and AppCircles keep the routes, the fields and the status codes). On 26 Dec 2026 a storage as login_hint ran in Chromium with SDK 0.15.0 in Folio and in Chronicle, against service version 8.5.0, for an account with two personas: after the session ended, Connect again led back to the persona that was in use."
+  evidence: "Phone and desktop redirects (THU-459, app 8.3.0): read in code at 59c655e7 (PrivateUseScheme, Redirects, ClientRegistrationRules) and ran there in PrivateUseSchemeTest, ClientRegistrationRulesTest, DocumentChecksTest, AuthorizationServerTest.aPhoneAppSignsInOnItsOwnSchemeAndOnAnyLoopbackPort and ConsentBrowserTest; not tried on a phone. The openid rule for ID tokens, the persona identifier document and OpenID Provider metadata (verified through discovery, as the LWS OpenID Connect suite describes) were checked against the tests of the CID slice (AuthorizationServerTest), not run against an instance. Discovery, the authorization code flow with PKCE, refresh, token exchange, and the errors ran against 34127fa with a grant inserted by hand. Pushed authorization, client registration, the owner scope, the nonce rule, and the grant check on token exchange were read in code at this commit (AuthorizationServer, ConsentConnect, ParResource, DeveloperClientsApi, ReviewedClients, TokenExchange). The lines on how a first grant is reached were updated for PR #104, the lines on your own app for the developer app review change, and the lines on plain authorize for registered apps, each checked against its tests (AuthorizationServerTest, DeveloperClientsTest), not run against an instance. The login_hint and prompt lines were checked against PersonaChoiceFlowTest (THU-421), not run against an instance. The revocation endpoint, the second use of a code, the at+jwt type, the repeated-parameter rule, the new metadata fields and the client document cache were checked against AuthorizationServerTest and RemoteClientMetadataTest (ran, 23 Nov 2026), not run against an instance. Updated 2 Dec 2026, read in code at 2dd21956 and not run: 401 for an unknown client and 400 for a bad redirect (AuthorizationServer, ConsentConnect), the state limit, the optional nonce, the client document cache, and token exchange for pre-trusted clients only with its 300-second survival (TokenExchange, ConsentTokens). Updated 10 Dec 2026 for the email scope (hypersona-app pull request 906, EmailScopeTest ran locally; not run against an instance; merge this only once that release is live). Updated 11 Dec 2026: scopes_supported lists openid only again (hypersona-app pull request 914, EmailScopeTest ran locally; not run against an instance; merge only once that release is live). Updated 14 Dec 2026 for My circle (app 7.16.0): the circle routes, their reasons and the who-can-connect rows were read in code at hypersona-app main 0ab4021 (DeveloperCircleApi, AppCircles.mayUse, RegisteredClient usableBy via ConsentClients and MintingOwner); AuthorizationServerTest.aCircleMemberConnectsAnUnreviewedAppUntilTheDeveloperTakesThemOut ran in CI. Updated 22 Dec 2026: only the words for the people a developer invites changed (hypersona-app 1140, read in code: DeveloperCircleApi and AppCircles keep the routes, the fields and the status codes). On 26 Dec 2026 a storage as login_hint ran in Chromium with SDK 0.15.0 in Folio and in Chronicle, against service version 8.5.0, for an account with two personas: after the session ended, Connect again led back to the persona that was in use. Updated 26 Dec 2026 for the switch to one identifier per person (HYPERSONA_OP_SUBJECT=person, THU-384), merge and release only once it is on in production: read in code at hypersona-app v8.5.0 (ConsentTokens, TokenExchange, AuthorizationServer, server.md 'Who a token's subject is') and in its tests PersonSubjectTokensTest, AuthorizationServerTest and PersonaHintTest; not run against production."
 ---
 
-Hypersona is its own OAuth authorization server. `{base}` is the address of the Hypersona service, and it is also the issuer. The subject of every token is a persona, written `{base}/cid/{personaId}`.
+Hypersona is its own OAuth authorization server. `{base}` is the address of the Hypersona service, and it is also the issuer. A token's subject, `sub`, is the person who signed in, written `{base}/cid/o/{personId}`. The token still opens one persona only. [Which persona a token is for](#which-persona-a-token-is-for) says where to read it.
 
 ## Endpoints
 
@@ -21,7 +21,8 @@ Hypersona is its own OAuth authorization server. `{base}` is the address of the 
 | `POST /oauth/token` | Token endpoint. `application/x-www-form-urlencoded`. |
 | `POST /oauth/revoke` | Token revocation (RFC 7009). `application/x-www-form-urlencoded`. |
 | `GET /jwks` | Signing keys. |
-| `GET /cid/{personaId}` | The persona's identifier document. It lists the issuers whose ID tokens are accepted for that persona, and the persona's storage. |
+| `GET /cid/o/{personId}` | The person's identifier document. It lists the issuer whose ID tokens are accepted for that person. No credential. |
+| `GET /cid/{personaId}` | The persona's identifier document. It lists the same issuer, and the persona's storage. No credential. |
 
 ## Authorization server metadata
 
@@ -191,9 +192,9 @@ The request lasts 10 minutes from the moment the browser is sent to sign in, so 
 
 | `grant_type` | Parameters | Answer |
 | --- | --- | --- |
-| `authorization_code` | `client_id`, `code`, `redirect_uri`, `code_verifier`, `resource` (the one from the authorization request; left out when that request left it out) | `access_token`, `refresh_token`, `token_type` `Bearer`, `expires_in` 300, and `authorization_details` with the grant's scope: one entry per set of actions, listing the kinds that have them, with `discover` on each entry when the grant allows discovery. `id_token` only when the authorization request's `scope` contained `openid`. |
+| `authorization_code` | `client_id`, `code`, `redirect_uri`, `code_verifier`, `resource` (the one from the authorization request; left out when that request left it out) | `access_token`, `refresh_token`, `token_type` `Bearer`, `expires_in` 300, and `authorization_details` with the grant's scope: one entry per set of actions, listing the kinds that have them, with `discover` on each entry when the grant allows discovery. Each entry's `locations` holds one address, where the persona's storage is: `{base}/p/{personaId}/`. `id_token` only when the authorization request's `scope` contained `openid`. |
 | `refresh_token` | `client_id`, `refresh_token`, `resource` (as for the code) | The same fields, with a new refresh token. `id_token` only when the original request's `scope` contained `openid`, with the original `nonce`. |
-| `urn:ietf:params:oauth:grant-type:token-exchange` | `client_id`, `subject_token`, `subject_token_type`, `resource` (the address that answered 401, or the storage; the token's `aud` is the storage that holds it) | `access_token`, `token_type` `Bearer`, `expires_in` 300, `issued_token_type` |
+| `urn:ietf:params:oauth:grant-type:token-exchange` | `client_id`, `subject_token`, `subject_token_type`, `resource` (the address that answered 401, or the storage; the token's `aud` is the storage that holds it). `resource` is required, and must be in the storage of the persona the ID token's connection is for. | `access_token`, `token_type` `Bearer`, `expires_in` 300, `issued_token_type` |
 
 - **A code is used once.** When the same client sends a used code again with its `code_verifier`, the answer is `invalid_grant` and every token the first use gave is revoked, because the code may have been stolen.
 - **A refresh token is replaced on each use.** An old one sent again within 30 seconds of being replaced is answered once more with new tokens, so a client whose answer was lost can repeat the request. Any other use of an old refresh token revokes the whole family, and the person signs in to that app again.
@@ -216,30 +217,40 @@ All tokens are JWTs signed with ES256. Verify them with the keys at `/jwks`. Acc
 | --- | --- | --- |
 | Access token from the code flow, `typ` `at+jwt` | `iss`, `sub`, `aud`, `client_id`, `grant_id`, `iat`, `exp`, `jti` | 300 seconds |
 | Access token from token exchange, `typ` `at+jwt` | `iss`, `sub`, `aud`, `client_id`, `grant_id`, `iat`, `exp`, `jti` | 300 seconds |
-| ID token, only for `scope` with `openid` | `iss`, `sub`, `aud` and `azp` (the client), `nonce` when one was sent, `name` (the name of the persona), `iat`, `exp`, `jti`. With the `email` scope, for an allowed client and after the person connected on a page that showed the address: `email` and `email_verified` (always `true`: an address the identity provider did not verify is never given). | 300 seconds |
+| ID token, only for `scope` with `openid` | `iss`, `sub`, `aud` and `azp` (the client), `nonce` when one was sent, `name` (the name the person chose to be shown by, absent when they chose none), `https://hypersona.app/ns/claims#persona_name` (the name of the persona), `iat`, `exp`, `jti`. With the `email` scope, for an allowed client and after the person connected on a page that showed the address: `email` and `email_verified` (always `true`: an address the identity provider did not verify is never given). | 300 seconds |
 
 An ID token is not accepted on storage or `/mcp`. Present the access token there.
 
-## Persona identifier document
+`sub` is the same for every app and every persona of one person. Two connections with the same `sub` can be for two personas, so never use `sub` as the key of the data you keep. Use the persona's storage.
 
-`GET {base}/cid/{personaId}` answers a W3C Controlled Identifier document. It holds no name, email or account. An unknown persona is HTTP 404.
+### Which persona a token is for
 
-| Field | Value |
+| Token | Where the persona is |
 | --- | --- |
-| `@context` | `https://www.w3.org/ns/cid/v1`, `https://www.w3.org/ns/lws/v1` |
-| `id` | `{base}/cid/{personaId}`, the `sub` of every token for this persona |
-| `service` | One entry of type `https://www.w3.org/ns/lws#OpenIdProvider` whose `serviceEndpoint` is `{base}`, and one of type `https://www.w3.org/ns/lws#Storage` whose `serviceEndpoint` is `{base}/p/{personaId}/storage` |
+| Access token for storage | `aud`, `{base}/p/{personaId}/storage` |
+| Access token for `{base}/mcp` | The grant behind `grant_id`. The `whoami` tool names the persona. |
+| ID token | Not in the token as an address. The token response beside it says it, in the `locations` of `authorization_details`. |
 
-A verifier follows the LWS OpenID Connect authentication suite: it dereferences the ID token's `sub`, finds the `OpenIdProvider` service whose `serviceEndpoint` equals `iss`, and reads `{base}/.well-known/openid-configuration` for `jwks_uri`, where the signing key is. The identifier document itself carries no key.
+## Identifier documents
+
+A person and a persona each have an identifier, and a `GET` of it answers a W3C Controlled Identifier document. Neither holds a name, an email address or a key, and neither links to the other. An unknown identifier is HTTP 404.
+
+| Field | Person, `{base}/cid/o/{personId}` | Persona, `{base}/cid/{personaId}` |
+| --- | --- | --- |
+| `@context` | `https://www.w3.org/ns/cid/v1`, `https://www.w3.org/ns/lws/v1` | The same |
+| `id` | The address itself, the `sub` of this person's tokens | The address itself |
+| `service` | One entry of type `https://www.w3.org/ns/lws#OpenIdProvider` whose `serviceEndpoint` is `{base}` | The same entry, and one of type `https://www.w3.org/ns/lws#Storage` whose `serviceEndpoint` is `{base}/p/{personaId}/storage` |
+
+A verifier follows the LWS OpenID Connect authentication suite: it dereferences the ID token's `sub`, finds the `OpenIdProvider` service whose `serviceEndpoint` equals `iss`, and reads `{base}/.well-known/openid-configuration` for `jwks_uri`, where the signing key is.
 
 ### Find the persona after sign-in
 
-An app does not know which persona a person will connect, so it can leave `resource` out of the authorization request and ask for `scope=openid`.
+An app does not know which persona a person will connect, so it can leave `resource` out of the authorization request.
 
-1. Send the authorization request with `scope=openid` and a `nonce`, and no `resource`.
+1. Send the authorization request with no `resource`. Add `scope=openid` and a `nonce` when you also want an ID token.
 2. Exchange the code at `/oauth/token`, again with no `resource`. The access token is for that persona's storage.
-3. Read `sub` from the ID token. It is `{base}/cid/{personaId}`.
-4. `GET` that address and take the `serviceEndpoint` of the service whose type is `https://www.w3.org/ns/lws#Storage`. That is the persona's storage. A `GET` of it returns the storage description, which lists the storage root, the Type Index, Type Search and the notification service.
+3. Read `locations` from an entry of `authorization_details` in the token response. It holds one address, `{base}/p/{personaId}/`, the same in every entry.
+4. Add `storage` to that address. `{base}/p/{personaId}/storage` is the persona's storage, and the `aud` of the access token. A `GET` of it returns the storage description, which lists the storage root, the Type Index, Type Search and the notification service.
 
 A request that leaves `resource` out never gets a token for `{base}/mcp`. That place has to be named.
 
