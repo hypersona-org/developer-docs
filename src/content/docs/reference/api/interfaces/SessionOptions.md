@@ -94,7 +94,7 @@ Hypersona issuer. Discovery fails if the resource names a different one.
 > `optional` **persona?**: `PersonaMode`
 
 Which persona a new connection starts with, for a session that names no resource. `remember` (the default) keeps
-the persona of the last connection with the session record and names it as the `login_hint` of the next `start`:
+the persona of the last connection with the session record and names its storage as the `login_hint` of the next `start`:
 after a token expires the person comes back to the same persona, with no question when it still allows the app.
 `ask` keeps no persona and makes every `start` ask which one, for shared devices or apps where people switch often.
 

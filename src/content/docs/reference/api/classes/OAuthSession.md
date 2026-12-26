@@ -134,8 +134,8 @@ keeps the remembered persona; an unreachable server keeps it, for the next try.
 > **start**(`options?`): `Promise`\<[`AuthorizationRequest`](/reference/api/interfaces/authorizationrequest/)\>
 
 Builds the authorization request to send the person to. A string argument is the `resource_metadata` URL, as
-before. Without a resource the request names the remembered persona as `login_hint`, unless `options.loginHint`
-names another or the session asks every time.
+before. Without a resource the request names the storage of the remembered persona as `login_hint`, or
+its identifier when no storage is known, unless `options.loginHint` names another or the session asks every time.
 
 #### Parameters
 

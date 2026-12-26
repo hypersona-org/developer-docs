@@ -4,7 +4,7 @@ description: "Every term a shape package may use, on the package, on a shape, on
 mode: reference
 verified:
   commit: 9305ab1ad20dd8a52f3b2e1fd6dec6a66b9e2cdb
-  evidence: "Read in code at this commit: HsdVocabulary and LiteralDatatype in org.hypersona.sdk 4.3.0, ShapePackage, PackageListing (titles, categories and icons) and PackagePublishing (the address rules and error codes), and the shipped packages under src/main/resources/shapehub. The examples ran on 24 Nov 2026 in packages checked against a local server of this commit (bookshelf and reading-club). Descriptions, examples and skills (THU-477, THU-571, THU-774) ran in ShapeDocumentationTest on 1 Dec 2026. Not run on staging. The byte budget (5 MiB per developer name), the 10 drafts and the publish and check rates (THU-809) ran in PackagePublishingTest and RequestLimitTest on the branch that adds them. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. The rule for property, choice list and member names (THU-844) ran in ShapeTermNameTest and the ShapeHub tests on hypersona-app branches claude/thu-844-property-names and claude/thu-844-member-names, 20 Dec 2026. Updated 21 Dec 2026: the 100 shapes, the 100 choice lists, the limit on what a package takes to compile and too_much_work ran in PackageWorkTest and PackagePublishingTest on the branch that adds them (THU-1207), not against the hosted service. On 24 Dec 2026 the choices got the package's own address (THU-1241): the package of the tutorial with the example of Package terms was checked and published as 1.0.0, and checked as 1.1.0, in a server test on hypersona-app main (aa533455), not against the hosted service."
+  evidence: "Read in code at this commit: HsdVocabulary and LiteralDatatype in org.hypersona.sdk 4.3.0, ShapePackage, PackageListing (titles, categories and icons) and PackagePublishing (the address rules and error codes), and the shipped packages under src/main/resources/shapehub. The examples ran on 24 Nov 2026 in packages checked against a local server of this commit (bookshelf and reading-club). Descriptions, examples and skills (THU-477, THU-571, THU-774) ran in ShapeDocumentationTest on 1 Dec 2026. Not run on staging. The byte budget (5 MiB per developer name), the 10 drafts and the publish and check rates (THU-809) ran in PackagePublishingTest and RequestLimitTest on the branch that adds them. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. The rule for property, choice list and member names (THU-844) ran in ShapeTermNameTest and the ShapeHub tests on hypersona-app branches claude/thu-844-property-names and claude/thu-844-member-names, 20 Dec 2026. Updated 21 Dec 2026: the 100 shapes, the 100 choice lists, the limit on what a package takes to compile and too_much_work ran in PackageWorkTest and PackagePublishingTest on the branch that adds them (THU-1207), not against the hosted service. On 24 Dec 2026 the choices got the package's own address (THU-1241): the package of the tutorial with the example of Package terms was checked and published as 1.0.0, and checked as 1.1.0, in a server test on hypersona-app main (aa533455), not against the hosted service. On 26 Dec 2026 the meeting that embeds a book passed the check of hypersona-app main (107f5d65) in a server test, with the address of the book in the @ form and in the slash form."
 ---
 
 A package is Turtle. The `hsd:` prefix is `https://hypersona.org/sdk/domain#`. `rdfs:` is `http://www.w3.org/2000/01/rdf-schema#`, `skos:` is `http://www.w3.org/2004/02/skos/core#` and `xsd:` is `http://www.w3.org/2001/XMLSchema#`.
@@ -146,12 +146,12 @@ For now `get_shape` gives no skills to agents, yours included, so no agent gets 
 To embed or extend a shape of another package, use its full address. This package links a meeting to a book in `bookshelf`:
 
 ```turtle
-@prefix book: <https://shapehub.org/acme/bookshelf/1.0.0#> .
+@prefix shelf: <https://shapehub.org/acme/bookshelf@1.0.0#> .
 
 :Meeting-pick a hsd:Property ;
     rdfs:label "pick" ;
     hsd:path schema:workFeatured ;
-    hsd:nodeShape book:Book ;
+    hsd:nodeShape shelf:Book ;
     hsd:maxCount 1 .
 ```
 
