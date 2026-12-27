@@ -31,7 +31,7 @@ The storage description answers `GET`, `HEAD` and `OPTIONS` without a credential
 | `QUERY` or `POST /p/{personaId}/types/search` | Type search. Body `application/lws-query+json`, at most 64 KiB. Both methods give the same answer; use `POST` from a browser, because the hosted service's front end refuses `QUERY`. See [Type index and type search](#type-index-and-type-search). |
 | `GET` on a search page link | The page the `first` or `next` link names. See [Pages](#pages). |
 
-The storage description lists no `AccessRequestService` or `AccessGrantService`: apps and agents ask for access through OAuth and the consent screen. LWS endpoints for access requests and grants come with sharing between people.
+The storage description lists no `AccessRequestService` or `AccessGrantService`: apps and agents ask for access through OAuth and the consent screen.
 
 A resource id spelled in upper case or with a trailing slash gets HTTP 308 to the canonical IRI. A path that is not a persona id is HTTP 404.
 

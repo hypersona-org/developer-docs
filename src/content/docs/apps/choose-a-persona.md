@@ -24,7 +24,7 @@ Every token names one persona as its subject, `{base}/cid/{personaId}`. A signed
 - A signed-in person who asks for another persona's path gets HTTP 404. The answer does not reveal whether that persona exists.
 - A token for one persona, sent to another persona's path, is refused with HTTP 401.
 
-A grant goes from a persona to a client. A grant goes to a client, never to another persona, so one persona's documents stay out of another's reach.
+A grant goes from a persona to a client, never to another persona. So one persona's documents stay out of another's reach, unless the person shares them with someone on a page of Hypersona.
 
 ## An account holds several personas
 
