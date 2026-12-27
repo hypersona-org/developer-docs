@@ -140,7 +140,7 @@ to create a shape do this; it lets that client title the container only while it
 
 ### share()
 
-> **share**(`options`): `Promise`\<`StartedShare`\>
+> **share**(`options`): `Promise`\<[`StartedShare`](/reference/api/interfaces/startedshare/)\>
 
 Asks the person to share `things` with someone: posts an LWS access request on the person's storage and
 answers the page to send them to. Nothing is shared until the person confirms there; they come back to `returnTo`,
@@ -150,34 +150,34 @@ which `shareOutcome` reads. Needs the app's own grant token (`auth`).
 
 ##### options
 
-`ShareOptions`
+[`ShareOptions`](/reference/api/interfaces/shareoptions/)
 
 #### Returns
 
-`Promise`\<`StartedShare`\>
+`Promise`\<[`StartedShare`](/reference/api/interfaces/startedshare/)\>
 
 ***
 
 ### sharedByMe()
 
-> **sharedByMe**(): `Promise`\<`SharedByMe`[]\>
+> **sharedByMe**(): `Promise`\<[`SharedByMe`](/reference/api/interfaces/sharedbyme/)[]\>
 
 The shares this app started, newest first, as far as its grant still reads them. Whether the other person accepted
 is never told; keep your own marker when the person comes back with `sent`.
 
 #### Returns
 
-`Promise`\<`SharedByMe`[]\>
+`Promise`\<[`SharedByMe`](/reference/api/interfaces/sharedbyme/)[]\>
 
 ***
 
 ### sharedWithMe()
 
-> **sharedWithMe**(): `Promise`\<`SharedWithMe`\>
+> **sharedWithMe**(): `Promise`\<[`SharedWithMe`](/reference/api/interfaces/sharedwithme/)\>
 
 What other people share with the person, as far as this app may read it, by storage and by the sharer's handle.
 `permission` is false until the person lets the app see it. Open a storage with `session.visit(storage)`.
 
 #### Returns
 
-`Promise`\<`SharedWithMe`\>
+`Promise`\<[`SharedWithMe`](/reference/api/interfaces/sharedwithme/)\>
