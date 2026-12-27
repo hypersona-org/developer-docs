@@ -1,13 +1,13 @@
 ---
 title: "React to changes"
-description: "Hear about every create, change and delete in the person's data as it happens, as a server-sent event stream or as signed webhooks, limited to what your grant may read."
+description: "Hear about every create, change, move and delete in the person's data as it happens, as a server-sent event stream or as signed webhooks, limited to what your grant may read."
 mode: how-to
 verified:
   commit: c90692f5fe8b580a115d9036ca3c574c2d29a3bd
-  evidence: "Read in code and in the engineering server reference at this commit (Notifications). Ran in the server's tests: LwsNotificationsTest, LwsNotificationGrantTest, LwsWebhooksTest, LwsWebhookGrantTest, WebhookInboxesTest, ActivityFeedTest. The SDK's openSync subscription, follow, and webhook subscriptions ran in the SDK's tests (sync.test.ts, follow.test.ts, lws.test.ts), against a fixture. Not run against staging for this page."
+  evidence: "Read in code and in the engineering server reference at this commit (Notifications). Ran in the server's tests: LwsNotificationsTest, LwsNotificationGrantTest, LwsWebhooksTest, LwsWebhookGrantTest, WebhookInboxesTest, ActivityFeedTest. The SDK's openSync subscription, follow, and webhook subscriptions ran in the SDK's tests (sync.test.ts, follow.test.ts, lws.test.ts), against a fixture. Not run against staging for this page. Move: read in code and ran in LwsNotificationsTest at server commit 41a39cb0be93b4ca9c64bcfd6c54e4c6e86f8e95."
 ---
 
-When an agent ticks off a to-do, your app can show it a second later. Subscribe to a container or a document and Hypersona tells you about every create, change and delete in it: on a live stream for an app that is open, or as signed webhooks to your server. You only ever hear about what your grant lets you read.
+When an agent ticks off a to-do, your app can show it a second later. Subscribe to a container or a document and Hypersona tells you about every create, change, move and delete in it: on a live stream for an app that is open, or as signed webhooks to your server. You only ever hear about what your grant lets you read.
 
 `{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the developer preview. These are LWS 1.0 notifications, with one subscription type of Hypersona's own for the stream.
 
@@ -27,7 +27,7 @@ To follow a container or a document yourself, `client.lws.follow` subscribes, re
 const storage = await client.lws.storage(base, persona)
 const stop = new AbortController()
 client.lws.follow(storage.notifications, [containerUrl], event => {
-  // event.type is ['Create'], ['Update'] or ['Delete']; event.object is the resource; event.id tells a repeat.
+  // event.type is ['Create'], ['Update'], ['Delete'] or ['Move']; event.object is the resource; event.id tells a repeat.
 }, { signal: stop.signal, onOpen: () => reload() })
 ```
 
@@ -68,7 +68,18 @@ The answer is `201` with the subscription's address in `Location` and `expires`.
               "published": "2026-11-22T12:00:00Z"}}
 ```
 
-The type is `Create`, `Update` or `Delete`. A stream ends after an hour, so open it again. Nothing is replayed after a gap: check what you hold with `ETag` when you reconnect.
+The type is one of four:
+
+| Type | What happened | Also in the activity |
+| --- | --- | --- |
+| `Create` | A document or container was added. | `target`: the container it is in |
+| `Update` | It was changed. | Nothing |
+| `Delete` | It was removed. | `origin`: the container it was in |
+| `Move` | The person moved a document to another container. | `origin` and `target`: the container it left and the one it is in now |
+
+A moved document keeps its address, content and `ETag`. You get one `Move` when you subscribed to the document or to either container, so when you follow one container, compare `target` with it to see whether the document came or went. Only the person can move a document, on Hypersona's own pages.
+
+A stream ends after an hour, so open it again. Nothing is replayed after a gap: check what you hold with `ETag` when you reconnect.
 
 ## 3b. Receive webhooks
 
