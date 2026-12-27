@@ -1,5 +1,19 @@
 # Changelog
 
+## [1.5.0](https://github.com/hypersona-org/developer-docs/compare/v1.4.1...v1.5.0) (2026-12-27)
+
+
+### Features
+
+* explain how an app shares with other people ([#94](https://github.com/hypersona-org/developer-docs/issues/94)) ([5fc975c](https://github.com/hypersona-org/developer-docs/commit/5fc975c50770e273411fd28477524504d04751df))
+* explain how to work while the person is away ([#95](https://github.com/hypersona-org/developer-docs/issues/95)) ([ca65159](https://github.com/hypersona-org/developer-docs/commit/ca65159dc98bef29702174c8a9528b21c22ebf78))
+* use the small Hypersona mark as the tab icon ([#96](https://github.com/hypersona-org/developer-docs/issues/96)) ([b14cde5](https://github.com/hypersona-org/developer-docs/commit/b14cde59fe31ee978829ca74678bdcc7785ad368))
+
+
+### Bug Fixes
+
+* say that Free has three invited people for each app for now ([#85](https://github.com/hypersona-org/developer-docs/issues/85)) ([02d8966](https://github.com/hypersona-org/developer-docs/commit/02d896678e2ff73f2eaa689f9b6c0571be9a79bb))
+
 ## [1.4.1](https://github.com/hypersona-org/developer-docs/compare/v1.4.0...v1.4.1) (2026-12-27)
 
 
