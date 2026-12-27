@@ -30,7 +30,7 @@ It re-exports the package entry points in package.json and the typegen bin.
 
 `string`
 
-A persona the app wants, as its storage or the `sub` of an earlier ID token. The server uses it only for the signed-in person's own persona.
+A persona the app wants, as its storage or its own identifier (`{issuer}/cid/{id}`). A person's identifier names no persona, so the server ignores it. The server uses it only for the signed-in person's own persona.
 
 #### nonce?
 

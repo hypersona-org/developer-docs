@@ -52,7 +52,7 @@ The storage the token is for, when the token response names it in `authorization
 
 > `optional` **subject?**: `string`
 
-`sub` of the ID token, the address of the persona's identifier document. Present after an `openid` request.
+`sub` of the ID token: the identifier of the person, or of the persona from a server that names it there. Present after an `openid` request.
 
 ***
 

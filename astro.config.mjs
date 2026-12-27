@@ -69,6 +69,7 @@ export const starlightOptions = {
         // The SDK is read from its installed .d.ts files, under node_modules: only other packages count as external.
         externalPattern: ['**/node_modules/!(@hypersona-org)/**'],
         readme: 'none',
+        plugin: ['./typedoc/no-tickets.mjs'],
       },
     }),
   ],

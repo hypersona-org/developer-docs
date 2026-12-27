@@ -7,10 +7,11 @@ title: "findStorage"
 
 > **findStorage**(`subject`, `options`): `Promise`\<[`Connection`](/reference/api/interfaces/connection/)\>
 
-Finds a persona's storage from its identifier (the ID token's `sub`): fetches the identifier
+Finds a persona's storage from the persona's identifier (`{issuer}/cid/{id}`): fetches the identifier
 document and takes the `serviceEndpoint` of its `lws#Storage` service. The identifier and the
 storage must both be on the issuer's origin, so a token is never pointed at another party. Sends
-no credentials. Any failure is a `discovery_failed` OAuthError.
+no credentials. A person's identifier (`{issuer}/cid/o/{id}`) names no storage: take `storage` from
+`OAuthSession.connection()` instead. Any failure is a `discovery_failed` OAuthError.
 
 ## Parameters
 

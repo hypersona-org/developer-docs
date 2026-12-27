@@ -12,6 +12,7 @@ title: "@hypersona-org/sdk"
 - [LwsError](/reference/api/classes/lwserror/)
 - [OAuthError](/reference/api/classes/oautherror/)
 - [OAuthSession](/reference/api/classes/oauthsession/)
+- [ServiceSession](/reference/api/classes/servicesession/)
 - [ShapeMismatchError](/reference/api/classes/shapemismatcherror/)
 - [UnsupportedShapeError](/reference/api/classes/unsupportedshapeerror/)
 
@@ -44,6 +45,7 @@ title: "@hypersona-org/sdk"
 - [ProtectedResourceMetadata](/reference/api/interfaces/protectedresourcemetadata/)
 - [Remembered](/reference/api/interfaces/remembered/)
 - [ServerViolation](/reference/api/interfaces/serverviolation/)
+- [ServiceSessionOptions](/reference/api/interfaces/servicesessionoptions/)
 - [SessionOptions](/reference/api/interfaces/sessionoptions/)
 - [SessionStore](/reference/api/interfaces/sessionstore/)
 - [ShapeBinding](/reference/api/interfaces/shapebinding/)
