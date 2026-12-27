@@ -20,7 +20,7 @@ Add Hypersona as an MCP server at `https://app.hypersona.org/mcp`. The person si
 
 The agents below are reviewed by Hypersona and listed under Agents on [ShapeHub](https://shapehub.org/apps), each with a page that shows this address to copy.
 
-- **Claude** (claude.ai, the desktop app and the phone app): open [Hypersona in the Claude directory](https://claude.ai/directory/hypersona) and choose Connect. Or add it yourself: open [Customize, Connectors](https://claude.ai/customize/connectors), then **Add** and **Add custom connector**. Enter the URL `https://app.hypersona.org/mcp`, press **Continue**, keep the sign-in Claude detected, press **Add**, then **Connect**. Free, Pro and Max accounts can add it themselves, and Free holds one custom connector. On Team and Enterprise an owner adds it first, under Organization settings, Connectors.
+- **Claude** (claude.ai, the desktop app and the phone app): open [Hypersona in the Claude directory](https://claude.ai/directory/hypersona) and choose Connect. Or add it yourself: open [Customize, Connectors](https://claude.ai/customize/connectors), then **Add** and **Add custom connector**. Enter the URL `https://app.hypersona.org/mcp`, press **Continue**, keep the sign-in Claude detected, press **Add**, then **Connect**. Accounts on Free, Pro, Max and Ultra can add it themselves, and Free holds one custom connector. On Team and Enterprise an owner adds it first, under Organization settings, Connectors.
 - **Claude Code**:
 
   ```shell
