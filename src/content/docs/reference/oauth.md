@@ -4,7 +4,7 @@ description: "Hypersona's authorization server: discovery documents, the authori
 mode: reference
 verified:
   commit: 091894facc12a62ce32064a3870fa45212cd6d7b
-  evidence: "Phone and desktop redirects (THU-459, app 8.3.0): read in code at 59c655e7 (PrivateUseScheme, Redirects, ClientRegistrationRules) and ran there in PrivateUseSchemeTest, ClientRegistrationRulesTest, DocumentChecksTest, AuthorizationServerTest.aPhoneAppSignsInOnItsOwnSchemeAndOnAnyLoopbackPort and ConsentBrowserTest; not tried on a phone. The openid rule for ID tokens, the persona identifier document and OpenID Provider metadata (verified through discovery, as the LWS OpenID Connect suite describes) were checked against the tests of the CID slice (AuthorizationServerTest), not run against an instance. Discovery, the authorization code flow with PKCE, refresh, token exchange, and the errors ran against 34127fa with a grant inserted by hand. Pushed authorization, client registration, the owner scope, the nonce rule, and the grant check on token exchange were read in code at this commit (AuthorizationServer, ConsentConnect, ParResource, DeveloperClientsApi, ReviewedClients, TokenExchange). The lines on how a first grant is reached were updated for PR #104, the lines on your own app for the developer app review change, and the lines on plain authorize for registered apps, each checked against its tests (AuthorizationServerTest, DeveloperClientsTest), not run against an instance. The login_hint and prompt lines were checked against PersonaChoiceFlowTest (THU-421), not run against an instance. The revocation endpoint, the second use of a code, the at+jwt type, the repeated-parameter rule, the new metadata fields and the client document cache were checked against AuthorizationServerTest and RemoteClientMetadataTest (ran, 23 Nov 2026), not run against an instance. Updated 2 Dec 2026, read in code at 2dd21956 and not run: 401 for an unknown client and 400 for a bad redirect (AuthorizationServer, ConsentConnect), the state limit, the optional nonce, the client document cache, and token exchange for pre-trusted clients only with its 300-second survival (TokenExchange, ConsentTokens). Updated 10 Dec 2026 for the email scope (hypersona-app pull request 906, EmailScopeTest ran locally; not run against an instance; merge this only once that release is live). Updated 11 Dec 2026: scopes_supported lists openid only again (hypersona-app pull request 914, EmailScopeTest ran locally; not run against an instance; merge only once that release is live). Updated 14 Dec 2026 for My circle (app 7.16.0): the circle routes, their reasons and the who-can-connect rows were read in code at hypersona-app main 0ab4021 (DeveloperCircleApi, AppCircles.mayUse, RegisteredClient usableBy via ConsentClients and MintingOwner); AuthorizationServerTest.aCircleMemberConnectsAnUnreviewedAppUntilTheDeveloperTakesThemOut ran in CI. Updated 22 Dec 2026: only the words for the people a developer invites changed (hypersona-app 1140, read in code: DeveloperCircleApi and AppCircles keep the routes, the fields and the status codes). On 26 Dec 2026 a storage as login_hint ran in Chromium with SDK 0.15.0 in Folio and in Chronicle, against service version 8.5.0, for an account with two personas: after the session ended, Connect again led back to the persona that was in use."
+  evidence: "Phone and desktop redirects (THU-459, app 8.3.0): read in code at 59c655e7 (PrivateUseScheme, Redirects, ClientRegistrationRules) and ran there in PrivateUseSchemeTest, ClientRegistrationRulesTest, DocumentChecksTest, AuthorizationServerTest.aPhoneAppSignsInOnItsOwnSchemeAndOnAnyLoopbackPort and ConsentBrowserTest; not tried on a phone. The openid rule for ID tokens, the persona identifier document and OpenID Provider metadata (verified through discovery, as the LWS OpenID Connect suite describes) were checked against the tests of the CID slice (AuthorizationServerTest), not run against an instance. Discovery, the authorization code flow with PKCE, refresh, token exchange, and the errors ran against 34127fa with a grant inserted by hand. Pushed authorization, client registration, the owner scope, the nonce rule, and the grant check on token exchange were read in code at this commit (AuthorizationServer, ConsentConnect, ParResource, DeveloperClientsApi, ReviewedClients, TokenExchange). The lines on how a first grant is reached were updated for PR #104, the lines on your own app for the developer app review change, and the lines on plain authorize for registered apps, each checked against its tests (AuthorizationServerTest, DeveloperClientsTest), not run against an instance. The login_hint and prompt lines were checked against PersonaChoiceFlowTest (THU-421), not run against an instance. The revocation endpoint, the second use of a code, the at+jwt type, the repeated-parameter rule, the new metadata fields and the client document cache were checked against AuthorizationServerTest and RemoteClientMetadataTest (ran, 23 Nov 2026), not run against an instance. Updated 2 Dec 2026, read in code at 2dd21956 and not run: 401 for an unknown client and 400 for a bad redirect (AuthorizationServer, ConsentConnect), the state limit, the optional nonce, the client document cache, and token exchange for pre-trusted clients only with its 300-second survival (TokenExchange, ConsentTokens). Updated 10 Dec 2026 for the email scope (hypersona-app pull request 906, EmailScopeTest ran locally; not run against an instance; merge this only once that release is live). Updated 11 Dec 2026: scopes_supported lists openid only again (hypersona-app pull request 914, EmailScopeTest ran locally; not run against an instance; merge only once that release is live). Updated 14 Dec 2026 for My circle (app 7.16.0): the circle routes, their reasons and the who-can-connect rows were read in code at hypersona-app main 0ab4021 (DeveloperCircleApi, AppCircles.mayUse, RegisteredClient usableBy via ConsentClients and MintingOwner); AuthorizationServerTest.aCircleMemberConnectsAnUnreviewedAppUntilTheDeveloperTakesThemOut ran in CI. Updated 22 Dec 2026: only the words for the people a developer invites changed (hypersona-app 1140, read in code: DeveloperCircleApi and AppCircles keep the routes, the fields and the status codes). On 26 Dec 2026 a storage as login_hint ran in Chromium with SDK 0.15.0 in Folio and in Chronicle, against service version 8.5.0, for an account with two personas: after the session ended, Connect again led back to the persona that was in use. Updated 27 Dec 2026 for services that sign in for themselves: the jwt subject token type, assignee, the exchange, a JWT used twice (with and without jti), a lifetime over ten minutes, a jti of 257 characters, a wrong aud, a clock that is off, an unknown resource and a stopped app ran against a local server at version 8.5.0 (8b74a874) with person subjects on; that ID token exchange is open only to pre-trusted clients was read in code there (ReviewedClients)."
 ---
 
 Hypersona is its own OAuth authorization server. `{base}` is the address of the Hypersona service, and it is also the issuer. The subject of every token is a persona, written `{base}/cid/{personaId}`.
@@ -38,7 +38,7 @@ Hypersona is its own OAuth authorization server. `{base}` is the address of the 
 | `response_types_supported` | `code` |
 | `response_modes_supported` | `query` |
 | `grant_types_supported` | `authorization_code`, `refresh_token`, `urn:ietf:params:oauth:grant-type:token-exchange` |
-| `subject_token_types_supported` | `urn:ietf:params:oauth:token-type:id_token` |
+| `subject_token_types_supported` | `urn:ietf:params:oauth:token-type:id_token`, `urn:ietf:params:oauth:token-type:jwt` |
 | `subject_identifier_types_supported` | `https` |
 | `code_challenge_methods_supported` | `S256` |
 | `token_endpoint_auth_methods_supported` | `none` |
@@ -171,6 +171,7 @@ An error redirect also carries `state` and `iss`.
 - An entry that asks for `read`, `create`, `modify` or `delete` names at least one data type.
 - Every data type is the IRI of a shape ShapeHub holds: access is given by shape. A request that names anything else, such as a bare `rdf:type`, is HTTP 400 `invalid_authorization_details`.
 - All entries name the same `purpose` and `expires_in`, or leave them out.
+- An app that also works while the person is away sends every entry a second time, with `assignee` set to its own client ID and nothing else changed. The consent screen then asks "Works while you're away". The app's client ID document has to list a key ([below](#a-service-signs-in-for-itself)). Without one, or when the two sets ask for different things, the answer is HTTP 400 `invalid_authorization_details`.
 
 The consent screen switches on, for each kind, the actions asked for it.
 
@@ -198,6 +199,29 @@ The request lasts 10 minutes from the moment the browser is sent to sign in, so 
 - **A code is used once.** When the same client sends a used code again with its `code_verifier`, the answer is `invalid_grant` and every token the first use gave is revoked, because the code may have been stolen.
 - **A refresh token is replaced on each use.** An old one sent again within 30 seconds of being replaced is answered once more with new tokens, so a client whose answer was lost can repeat the request. Any other use of an old refresh token revokes the whole family, and the person signs in to that app again.
 - **`grant_id` is not a parameter.** A request that sends it is `invalid_request`.
+
+### A service signs in for itself
+
+A server can get a token with nobody signed in, for a persona whose person let the app work while they are away. It signs a JWT with its own key, following the Linked Web Storage self-issued identity suite, and exchanges it. [Work while the person is away](../../how-to/sign-in-as-a-service/) does this with the SDK.
+
+The app's client ID document is also its W3C Controlled Identifier document. It has `id`, the same address as `client_id`, and `authentication`, a list of up to ten `JsonWebKey` methods whose `controller` is that address. A key is public, and P-256, P-384 or RSA of 2048 bits or more. Hypersona keeps a copy of the keys for at most five minutes, or less when the document's `Cache-Control` says so.
+
+| Part of the JWT | Rule |
+| --- | --- |
+| `alg` | `ES256`, `ES384`, `RS256` or `PS256` |
+| `kid` | The method's `id`, or the part after its `#` |
+| `iss`, `sub` | Both the client ID |
+| `aud` | `{base}` |
+| `iat`, `exp` | Required, at most ten minutes apart |
+| `jti` | Optional. A new value for each JWT, at most 256 characters. With or without it, a JWT works once. |
+
+Post it to `/oauth/token` with `grant_type` `urn:ietf:params:oauth:grant-type:token-exchange`, the JWT as `subject_token`, `subject_token_type` `urn:ietf:params:oauth:token-type:jwt`, and the persona's storage as `resource`. The answer is an access token for 300 seconds, with no refresh token. The token has the claims of any other access token, and `act` with the client ID as its `sub`.
+
+| Error | Why |
+| --- | --- |
+| `invalid_request` | A rule in the table is broken, or the JWT has expired. |
+| `invalid_target` | `resource` is in no storage of this service. |
+| `invalid_grant` | The person did not let the app work while they are away, stopped it, disconnected the app, or their access ended. Also when no key in the document verifies the JWT, or the JWT was used before. The answer does not say which. |
 
 ## Revocation
 
@@ -248,7 +272,7 @@ A request that leaves `resource` out never gets a token for `{base}/mcp`. That p
 | `{base}/p/{personaId}/storage` | LWS (Linked Web Storage) for that persona |
 | `{base}/mcp` | MCP (Model Context Protocol) |
 
-The `grant_id` points at the grant record. The record, not the token, holds the permissions, so a change to the grant applies to tokens already issued. Token exchange is open only to the pre-trusted clients; any other client gets `invalid_client`. A token from token exchange carries the `grant_id` of the client's live grant and is limited by it. With no live grant, the exchange answers `invalid_grant`.
+The `grant_id` points at the grant record. The record, not the token, holds the permissions, so a change to the grant applies to tokens already issued. Exchanging an ID token is open only to the pre-trusted clients; any other client gets `invalid_client`. A registered app exchanges [a JWT it signed itself](#a-service-signs-in-for-itself). A token from token exchange carries the `grant_id` of the client's live grant and is limited by it. With no live grant, the exchange answers `invalid_grant`.
 
 ## Sign-in is separate
 
