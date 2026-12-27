@@ -223,6 +223,8 @@ An ID token is not accepted on storage or `/mcp`. Present the access token there
 
 `sub` is the same for every app and every persona of one person. Two connections with the same `sub` can be for two personas, so never use `sub` as the key of the data you keep. Use the persona's storage.
 
+Before 27 December 2026 `sub` named the persona, `{base}/cid/{personaId}`. Tokens from before that day are refused, so each app and agent connects once more. If your app kept data under the old `sub`, take the persona id from the storage address to find it again.
+
 ### Which persona a token is for
 
 | Token | Where the persona is |
