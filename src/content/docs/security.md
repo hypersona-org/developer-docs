@@ -21,7 +21,7 @@ A person signs in with Google or with a six-digit code sent to their email addre
 
 ## One store per persona
 
-Each persona owns one storage, and no other persona can reach it, except to read what the person chose to share from it. A client's token for one persona is refused with HTTP 401 on every other persona's address, and the person's own session gets HTTP 404 on a persona that is not theirs. Only a persona's storage description answers without a credential, as LWS requires, and it lists addresses, not data.
+Each persona owns one storage, and no other persona can reach it, except for what the person chose to share from it. A client's token for one persona is refused with HTTP 401 on every other persona's address, and the person's own session gets HTTP 404 on a persona that is not theirs. Only a persona's storage description answers without a credential, as LWS requires, and it lists addresses, not data.
 
 ## Access is given by shape, and checked on every call
 
