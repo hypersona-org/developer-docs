@@ -4,7 +4,7 @@ description: "Look a person up by their handle, ask the person to share somethin
 mode: how-to
 verified:
   commit: 8657cc2c40e59de6c211c1acda232fced7c2044e
-  evidence: "Read in code and in the engineering server reference at this commit (Linked Web Storage: an app asks its person to share; OAuth: a visit through a share, what is shared with a person for an app, the shares an app started; the permission to use what people share). Ran in the server's tests: ShareRequestsTest, ShareSheetApiTest, SharedVisitTest, SharedChangeTest, SharedAddRemoveTest, PeopleSharingOffTest. The SDK's findHandle, client.share, shareOutcome, client.sharedWithMe, client.sharedByMe and session.visit ran in the SDK's tests (sharing.test.ts) against a fixture (hypersona-org/sdk PR 38, THU-1178), released in SDK 0.16.0, which this site pins; the review of PR 38 ran the built package against the real server (find a handle, share an item, a collection and kinds, both lists, a visit, reading and adding in a shared list, signing out). Handle lookup by WebFinger checked on https://app.hypersona.org, 27 Dec 2026. Not run end to end against production for this page."
+  evidence: "Read in code and in the engineering server reference at this commit (Linked Web Storage: an app asks its person to share; OAuth: a visit through a share, what is shared with a person for an app, the shares an app started; the permission to use what people share). Ran in the server's tests: ShareRequestsTest, ShareSheetApiTest, SharedVisitTest, SharedChangeTest, SharedAddRemoveTest, PeopleSharingOffTest. The SDK's findHandle, client.share, shareOutcome, client.sharedWithMe, client.sharedByMe and session.visit ran in the SDK's tests (sharing.test.ts) against a fixture (hypersona-org/sdk PR 38, THU-1178), released in SDK 0.16.0, which this site pins; the review of PR 38 ran the built package against the real server (find a handle, share an item, a collection and kinds, both lists, a visit, reading and adding in a shared list, signing out). Handle lookup by WebFinger checked on https://app.hypersona.org, 27 Dec 2026: 200 without an Origin; with an Origin the answer carries Access-Control-Allow-Origin twice (`<origin>,*`), which browsers refuse, fix planned for app 8.7.0. Not run end to end against production for this page."
 ---
 
 People can share a document, a folder or kinds of data with another person on Hypersona. Your app can start that for the person and open what others share with them. Hypersona always asks the person first: your app proposes, the person confirms on a Hypersona page, and nothing is shared until they do.
@@ -24,6 +24,10 @@ const found = await findHandle('@sam', { issuer: 'https://app.hypersona.org' })
 
 Use it to show "@sam is on Hypersona" while the person types. A handle is for showing: it can change, so never use it to tell people apart. Your app never gets an email address, and Hypersona never writes to anyone your app picks.
 
+:::caution[Not from a browser yet]
+For now `findHandle` works from a server, but not from a web page: the browser refuses the answer. In a web app, leave `to` out of `client.share` (below), and the person types the handle on Hypersona's page. This page will say when the lookup works in a browser too.
+:::
+
 ## 2. Ask the person to share
 
 `client.share` posts an access request to the person's own storage and answers the Hypersona page to send them to.
@@ -32,7 +36,7 @@ Use it to show "@sam is on Hypersona" while the person types. A handle is for sh
 const state = crypto.randomUUID()
 const started = await client.share({
   things: [{ item: pageUrl }],          // or { collection: folderUrl }, or { kinds: [shapeIri] }
-  to: '@sam',                           // leave out to let the person type it on the page
+  to: '@sam',                           // leave out to let the person type it on the page (needed in a browser for now)
   change: true,                         // suggests "can change"; the person decides, and the page may offer looking only
   returnTo: 'https://myapp.example/',   // one of your registered redirect addresses, spelled exactly
   state,                                // required: a new random value for each share
