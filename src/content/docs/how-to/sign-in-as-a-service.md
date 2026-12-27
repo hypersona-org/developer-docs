@@ -4,7 +4,7 @@ description: "Let your app's server read and write a person's data on its own, w
 mode: how-to
 verified:
   commit: 8b74a874914ee4c9683594470e99f2e4e9526050
-  evidence: "Ran on 27 Dec 2026 against a local server at version 8.5.0 with person subjects on, in Chromium, with the SDK built from hypersona-org/sdk pull request 88 (d17899f): every code block on this page as printed, with only the service address and the port changed; connecting with the switch on; the job creating and listing to-dos; stopping on the app page (held token 401, next exchange invalid_grant) and switching on again; and each code in the refusal table. An access that reached its end date, and a key replacement with its five-minute wait, were read in code (TokenExchange, RemoteServiceKeys), not run. Not run against staging or production, beyond reading the production metadata. Merge only once SDK 0.16.0 is on npm."
+  evidence: "Ran on 27 Dec 2026 against a local server at version 8.5.0 with person subjects on, in Chromium, with the SDK built from hypersona-org/sdk pull request 88: every code block on this page as printed, with only the service address and the port changed; connecting with the switch on; the job creating and listing to-dos; stopping on the app page (held token 401, next exchange invalid_grant) and switching on again; the job for 130 people, which waited at the token limit and skipped only the one bad address; and each code in the refusal table. An access that reached its end date, and a key replacement with its five-minute wait, were read in code (TokenExchange, RemoteServiceKeys), not run. Not run against staging or production, beyond reading the production metadata. Merge only once SDK 0.16.0 is on npm."
 ---
 
 Your server can work on a person's data while they are away: write a digest each morning, or bring in new events each night. The person allows it once, on the screen where they connect your app. From then on your server signs in with its own key, sees only what they allowed, and stops the moment they say so.
@@ -98,19 +98,22 @@ createServer(async (request, response) => {
     if (url.pathname === '/callback' && visitors.has(visitor)) {
       const session = sessionFor(visitor)
       await session.complete(url.href) // refuses an answer this visitor did not ask for
-      await saveStorage(session.connection().storage)
+      const { storage } = session.connection()
+      visitors.delete(visitor) // their tokens: your job signs in with its own key instead
+      await saveStorage(storage)
       return response.end('Connected. Your first digest comes tomorrow morning.')
     }
     response.writeHead(404).end()
-  } catch {
-    response.writeHead(400).end('Hypersona did not connect. Nothing was shared.')
+  } catch (error) {
+    console.error('connect failed', error.code ?? error.name)
+    response.writeHead(400).end('Morning digest is not connected yet. Try again.')
   }
 }).listen(8080)
 ```
 
 `storage` looks like `https://app.hypersona.org/p/<persona id>/storage`. Keep one for each connection: a person who connects two personas gives you two.
 
-If `start` throws `invalid_authorization_details`, Hypersona found no usable key in your document. Check step 2.
+If your log says `connect failed invalid_authorization_details`, Hypersona found no usable key in your document. Check step 2.
 
 ## 4. Do the work
 
@@ -118,11 +121,11 @@ Run this from your scheduler. No person is signed in, and there is no token to s
 
 ```js
 // job.mjs
-import { ServiceSession, createClient, OAuthError } from '@hypersona-org/sdk'
+import { ServiceSession, createClient } from '@hypersona-org/sdk'
 import { todoShape } from '@hypersona-org/sdk/todo'
 import { allStorages } from './people.mjs' // your database
 
-for (const storage of await allStorages()) {
+async function writeDigest(storage) {
   const session = new ServiceSession({
     issuer: 'https://app.hypersona.org',
     clientId: 'https://digest.example/client.json',
@@ -130,15 +133,28 @@ for (const storage of await allStorages()) {
     key: JSON.parse(process.env.SERVICE_KEY),
     keyId: 'key-1', // the part after # in your document
   })
-  try {
-    const todos = await createClient({ storage, auth: session }).shape(todoShape)
-    await todos.create({ name: 'Read your morning digest', actionStatus: 'PotentialActionStatus', dateCreated: new Date().toISOString() })
-  } catch (error) {
-    if (error instanceof OAuthError && error.code === 'invalid_grant') continue // this person said no or stopped it
-    throw error
+  const todos = await createClient({ storage, auth: session }).shape(todoShape)
+  await todos.create({ name: 'Read your morning digest', actionStatus: 'PotentialActionStatus', dateCreated: new Date().toISOString() })
+}
+
+for (const storage of await allStorages()) {
+  for (let tries = 1; tries <= 3; tries++) {
+    try {
+      await writeDigest(storage)
+      break
+    } catch (error) {
+      if (error.status === 429 && tries < 3) {
+        await new Promise(done => setTimeout(done, 60_000)) // too many requests: wait a minute, then the same person again
+        continue
+      }
+      console.error('skipped one person', error.code ?? error.name, error.status ?? '') // and go on with the next
+      break
+    }
   }
 }
 ```
+
+Hypersona gives one network address [60 tokens a minute](../../reference/limits/#request-rates), and each person takes one. That is why the job waits on HTTP 429. Whatever goes wrong for one person, the others still get their digest.
 
 The person finds the new to-do in their apps. In Activity it stands under your app's name, marked "While you were away".
 
@@ -148,14 +164,17 @@ A person can turn **Works while you're away** off on your app's page in Apps & a
 
 `invalid_grant` also comes when they disconnect your app or when the end date of their access has passed. So skip that person and carry on, and tell them the next time they open your app.
 
+Leave `whileAway` out when you connect someone who said no. With it, they are asked again each time, with the switch on. Pass it again only when they choose the feature in your app.
+
 ## If it is refused
 
-| `OAuthError` code | Why, and what to do |
+| What the error says | Why, and what to do |
 | --- | --- |
 | `invalid_grant` for one person | They did not allow it, stopped it, disconnected your app, or their access ended. |
 | `invalid_grant` for everyone | The key does not match. Compare `keyId` and the public key with your document, and open the document from outside your network. |
 | `invalid_request` | The signed token is wrong. Most often your server's clock is off by more than a minute. |
 | `invalid_target` | The storage address is not one on Hypersona. |
+| `status` 429 | Too many token requests from your network address. Wait a minute, then try the same person again. |
 
 To replace a key, add the new one to `authentication` as `key-2`, wait five minutes, switch your job to it, and then remove `key-1`. Hypersona keeps a copy of your keys for at most five minutes, so a key you remove stops working within that time.
 
