@@ -33,9 +33,9 @@ const state = crypto.randomUUID()
 const started = await client.share({
   things: [{ item: pageUrl }],          // or { collection: folderUrl }, or { kinds: [shapeIri] }
   to: '@sam',                           // leave out to let the person type it on the page
-  change: true,                         // suggests "can change"; the person decides
+  change: true,                         // suggests "can change"; the person decides, and the page may offer looking only
   returnTo: 'https://myapp.example/',   // one of your registered redirect addresses, spelled exactly
-  state,
+  state,                                // required: a new random value for each share
 })
 sessionStorage.setItem('share-state', state)
 location.assign(started.approval)
@@ -47,18 +47,27 @@ On the page the person sees your app's name, what it asks to share and with whom
 
 ## 3. Read the way back
 
-After Share or Cancel the person lands on `returnTo` with `outcome`, your `state` and `iss`. `shareOutcome` reads them and throws when `iss` or `state` is not yours:
+After Share or Cancel the person lands on `returnTo` with `outcome`, your `state` and `iss`. `shareOutcome` reads them and throws when `iss` is not your server or `state` is not the one you kept, also when you kept none, so a link somebody made up is never taken for the person's answer. Use the kept state up and clear the address bar before you read it, so a reload does not say "Shared" again:
 
 ```js
 import { shareOutcome } from '@hypersona-org/sdk'
 
-const back = shareOutcome(location.href, { issuer: 'https://app.hypersona.org', state: sessionStorage.getItem('share-state') ?? undefined })
-if (back?.outcome === 'sent') toast('Shared. They see it once they accept.')
+const back = new URL(location.href)
+if (back.searchParams.has('outcome')) {
+  const state = sessionStorage.getItem('share-state')
+  sessionStorage.removeItem('share-state')
+  history.replaceState(null, '', back.pathname)
+  try {
+    if (shareOutcome(back.href, { issuer: 'https://app.hypersona.org', state })?.outcome === 'sent') toast('Shared. They see it once they accept.')
+  } catch {
+    // Not this person's answer: say nothing.
+  }
+}
 ```
 
 The way back says only the outcome. Who it went to and what was shared stay on Hypersona.
 
-`client.sharedByMe()` lists the shares your app started, newest first, each with its things and `rights` (`look`, `change`). `to` is there only when the person kept the handle your app filled in. The list does not say whether the other person accepted, and an entry leaves it 44 days after it was sent.
+`client.sharedByMe()` lists the shares your app started, newest first, each with its things and `rights` (`look`, `change`, and `add` and `remove` in a folder shared whole). `to` is there only when the person kept the handle your app filled in; without it, say something like "Shared with someone else". Read the list again whenever you show it: it is the same on every device, also when the person confirmed and never came back through `returnTo`. The list does not say whether the other person accepted, and an entry leaves it 44 days after it was sent.
 
 ## 4. Open what others share with your person
 
@@ -71,7 +80,7 @@ for (const entry of shared) {
 }
 ```
 
-`permission` is `false`, with an empty list, until the person allows it. The list holds only what your own grant can read. A collection or a single thing may carry a `title`, at most 200 characters, written by another person: show it as text only, and have a fallback, since it is often absent. A single thing names its `kinds`, so your app can tell what it is.
+`permission` is `false`, with an empty list, until the person allows it. Handles in this list and in `sharedByMe` come without the `@` that `findHandle` puts in front. The list holds only what your own grant can read. A collection or a single thing may carry a `title`, at most 200 characters, written by another person: show it as text only, and have a fallback, since it is often absent. A single thing names its `kinds`, so your app can tell what it is.
 
 To read or change a shared thing, open the other storage with a visit token. `session.visit(storage)` trades your access token for a short visit token and trades again before it lapses:
 
@@ -80,7 +89,12 @@ import { createClient } from '@hypersona-org/sdk'
 
 const visit = createClient({ storage: entry.storage, auth: session.visit(entry.storage) })
 const page = await visit.lws.read(entry.things[0].item)
+
+// A shared list: read it where it is. A plain visit.shape(Todo) looks for a home folder there and answers 404.
+const groceries = visit.shape(Todo, { anywhere: true }).in(entry.things[0].collection)
 ```
+
+Signing out in your app ends every visit at once.
 
 Every request is checked again, so a share that is stopped, a permission turned off or a grant that ended closes the next read. A thing that is not shared answers `404`. A change answers `403` unless the person who shares gave the right to change and your own grant lets you change that kind. The metadata of a shared document stays closed, so keep what a visitor needs to see, like a title, in the document itself.
 
