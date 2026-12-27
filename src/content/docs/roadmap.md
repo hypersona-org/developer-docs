@@ -12,7 +12,7 @@ These are the next things Hypersona ships. They are plans, not promises of a dat
 ## Next
 
 - **Paid plans.** Plans above the free one, for people and for developers, with a billing page in the web app.
-- **Changing what someone shares.** A person can share kinds, a collection or a single item with another person, who can look at it with an app or assistant they allow. Next, they can let that person change it too.
+- **Changing what someone shares.** A person can share kinds, a collection or a single item with another person, who can look at it with an assistant they allow. Next, they can let that person change it too.
 - **Base kinds for every app.** A record, a file and a folder that every app can work with, so an app can keep things that no shape on ShapeHub describes yet.
 
 ## After that
