@@ -25,7 +25,7 @@ const found = await findHandle('@sam', { issuer: 'https://app.hypersona.org' })
 Use it to show "@sam is on Hypersona" while the person types. A handle is for showing: it can change, so never use it to tell people apart. Your app never gets an email address, and Hypersona never writes to anyone your app picks.
 
 :::caution[Not from a browser yet]
-For now `findHandle` works from a server, but not from a web page: the browser refuses the answer. A web app can still pass the handle a person types as `to`. Hypersona's page says so when nobody uses it.
+For now `findHandle` works from a server, but not from a web page: the browser refuses the answer. A web app can still pass the handle a person types as `to`. Ask them to check the spelling: Hypersona does not say when nobody uses a handle, and such a share only waits.
 :::
 
 ## 2. Ask the person to share
