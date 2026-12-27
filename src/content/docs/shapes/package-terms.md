@@ -73,7 +73,7 @@ Published packages hold data shapes. A file kind, a shape with `hsd:mediaType`, 
 | `hsd:datatype` | one of these four | A literal of this datatype. | `hsd:datatype xsd:string` |
 | `hsd:enumeration` | | One of the members of a choice list. | `hsd:enumeration :ReadingState` |
 | `hsd:uri` | | The address of another document, not embedded. | `hsd:uri true` |
-| `hsd:class` | no | With `hsd:uri`: the class of the document a link may point at. A link to a document of another class in the same storage is refused. | `hsd:class book:Binding` |
+| `hsd:class` | no | With `hsd:uri`: the class of the document a link may point at. A link to a document of another class is refused with [`LINK_TARGET`](../../reference/errors/#shape-violations), when it is in the same storage and the app may read it. | `hsd:class book:Binding` |
 | `hsd:nodeShape` | | A node embedded in the document, checked against that shape. | `hsd:nodeShape :Chapter` |
 | `hsd:oneOf` | | An embedded node that fits one of the shapes listed, each with its own `hsd:targetClass`. Name them with commas. A publish refuses a list in brackets, `( :Chapter :Interlude )`, with `invalid_package`. | `hsd:oneOf :Chapter, :Interlude` |
 | `hsd:minLength` | no | For text, the fewest characters. `1` refuses an empty value. | `hsd:minLength 1` |
@@ -140,7 +140,7 @@ book:hardcover a book:Binding ;
     hsd:maxCount 1 .
 ```
 
-- **Address.** Under the package, without the version: `https://shapehub.org/acme/bookshelf#hardcover`. People's documents hold that address, so it never changes.
+- **Address.** Under the package, without the version: `https://shapehub.org/acme/bookshelf#hardcover`. People's documents hold that address, so it never changes. It answers 404 until Hypersona has reviewed the version, and then leads to the newest reviewed one. The files below work as soon as you publish.
 - **Contents.** The check validates each instance as a document of its shape, which needs an `hsd:targetClass`. A write does not check that an instance it links to exists.
 - **Label and description.** The label is `skos:prefLabel`, then `rdfs:label`, then the value of the field called `name`, then the end of the address: at most 80 characters. The description is `skos:definition`, then `rdfs:comment`: at most 500.
 - **Limits.** 500 instances in a package, 200 statements in each. Many instances with many fields can reach the limit on what a package may be to compile first, which is `invalid_package`.

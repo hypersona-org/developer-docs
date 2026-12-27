@@ -16,7 +16,7 @@ A published version never changes, so a change is a new version. Pick the number
 | Change | Version | What people do |
 | --- | --- | --- |
 | Add or take out an optional property, add a choice, fix a label | Minor, such as 1.0.0 to 1.1.0 | Nothing. A grant on the kind covers every version with the same first number. |
-| Take out a required property, make a property required, make a required property optional, add a required property, give a property another type, take out a shape, rename a shape, take a choice out of a choice list, change its class or the shape it extends, add personal details of a new sort, give a property another meaning | Major, such as 1.0.0 to 2.0.0 | Approve it on its own. It is a new kind, and your app asks for it. |
+| Take out a required property, make a property required, make a required property optional, add a required property, give a property another type, take out a shape, rename a shape, change its class or the shape it extends, take a choice out of a choice list, add personal details of a new sort, give a property another meaning | Major, such as 1.0.0 to 2.0.0 | Approve it on its own. It is a new kind, and your app asks for it. |
 
 [Versions](../versions/) explains the rule.
 
@@ -63,7 +63,7 @@ A published version never changes, so a change is a new version. Pick the number
    Next: hypersona publish publishes it
    ```
 
-4. Read every hint before you publish, because a published version cannot be taken back. A hint does not stop the publish. Most name what people and agents will miss, such as a description. Two are a reason to raise the major version:
+4. Read every hint before you publish, because you cannot take a published version back yourself. A hint does not stop the publish. Most name what people and agents will miss, such as a description. Two are a reason to raise the major version:
 
    - `choice_removed_in_same_major`: a choice is gone, so what people saved with it does not pass this version.
    - `instance_removed_in_same_major`: a shared instance is gone, so links to it lead nowhere.
