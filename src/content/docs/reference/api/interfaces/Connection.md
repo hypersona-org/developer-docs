@@ -33,5 +33,6 @@ The persona's storage: from the token response's `authorization_details` when it
 
 > **subject**: `string`
 
-The ID token's `sub`: the identifier the connection signed in as. Today it names the persona. It is not the key
+The ID token's `sub`: the identifier of the person (`{issuer}/cid/o/{id}`), the same for each of their personas, or
+of the persona (`{issuer}/cid/{id}`) from a server that names it there. It is not the key
 of the storage: compare `storage` to tell two connections apart.

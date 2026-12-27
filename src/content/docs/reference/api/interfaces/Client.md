@@ -33,7 +33,8 @@ The persona the storage lives under.
 
 > **authors**(`resource`): `Promise`\<`Authors`\>
 
-Who created a resource and who changed it last: each the person (their persona's identifier) and the app or agent
+Who created a resource and who changed it last: each the person (their identifier, or that of
+the persona the write was made in) and the app or agent
 that wrote, read from the server's own links. A client sees them only on what it may read.
 
 #### Parameters
@@ -134,3 +135,49 @@ to create a shape do this; it lets that client title the container only while it
 #### Returns
 
 `Promise`\<[`Collection`](/reference/api/interfaces/collection/)\<`T`\>\>
+
+***
+
+### share()
+
+> **share**(`options`): `Promise`\<`StartedShare`\>
+
+Asks the person to share `things` with someone: posts an LWS access request on the person's storage and
+answers the page to send them to. Nothing is shared until the person confirms there; they come back to `returnTo`,
+which `shareOutcome` reads. Needs the app's own grant token (`auth`).
+
+#### Parameters
+
+##### options
+
+`ShareOptions`
+
+#### Returns
+
+`Promise`\<`StartedShare`\>
+
+***
+
+### sharedByMe()
+
+> **sharedByMe**(): `Promise`\<`SharedByMe`[]\>
+
+The shares this app started, newest first, as far as its grant still reads them. Whether the other person accepted
+is never told; keep your own marker when the person comes back with `sent`.
+
+#### Returns
+
+`Promise`\<`SharedByMe`[]\>
+
+***
+
+### sharedWithMe()
+
+> **sharedWithMe**(): `Promise`\<`SharedWithMe`\>
+
+What other people share with the person, as far as this app may read it, by storage and by the sharer's handle.
+`permission` is false until the person lets the app see it. Open a storage with `session.visit(storage)`.
+
+#### Returns
+
+`Promise`\<`SharedWithMe`\>

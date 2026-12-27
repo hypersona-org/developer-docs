@@ -69,6 +69,7 @@ export const starlightOptions = {
         // The SDK is read from its installed .d.ts files, under node_modules: only other packages count as external.
         externalPattern: ['**/node_modules/!(@hypersona-org)/**'],
         readme: 'none',
+        plugin: ['./typedoc/no-tickets.mjs'],
       },
     }),
   ],
@@ -127,6 +128,7 @@ export const starlightOptions = {
             { label: 'React to changes', link: '/apps/notifications/' },
             { label: 'Share with other people', link: '/apps/share/' },
             { label: 'Let people choose a persona', link: '/apps/choose-a-persona/' },
+            { label: 'Work while the person is away', link: '/how-to/sign-in-as-a-service/' },
           ],
         },
         {

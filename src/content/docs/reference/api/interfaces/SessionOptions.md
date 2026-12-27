@@ -135,3 +135,18 @@ everything in memory only.
 > `optional` **timeoutMs?**: `number`
 
 Timeout in milliseconds for each discovery and token request. Default 10000.
+
+***
+
+### whileAway?
+
+> `optional` **whileAway?**: `boolean`
+
+True asks, next to `access`, whether the app may use what it is given on its own, while the person is away: a
+server that runs with a `ServiceSession`. Each entry of `access` is then sent a second time with the app itself as
+its `assignee`, and the consent screen shows a "Works while you're away" switch the person can leave on or turn
+off. Only for an app that hosts its own client ID document and lists a key there under `authentication`: the server
+refuses the request of any other app. Needs `access`.
+Someone who said no is asked again, with the switch on, at every `start` that passes it, so leave it out for them.
+Someone who allowed it and stopped it is not asked again: only they can switch it on, on the app's page in
+Hypersona or on the page `start({ review: true })` opens.
