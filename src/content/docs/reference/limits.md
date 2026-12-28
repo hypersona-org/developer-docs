@@ -89,6 +89,7 @@ Reads, Type Search and `tools/list` are not counted. A bucket refills gradually 
 | Refresh token | 30 days, renewed on each use. Each use returns a new one. An old one sent again within 30 seconds is answered once more; any later reuse ends the whole chain. |
 | Sign-in on the way to the consent screen | 10 minutes from the redirect to sign in |
 | Consent screen, once open | 10 minutes to decide |
+| [Several personas in one approval](../oauth/#several-personas-in-one-approval) | 10 personas at most, and 10 minutes to ask for the tokens of each |
 | Approval link from an agent's request | 24 hours |
 | Approval link for an agent's publish | 24 hours |
 | Link of an agent that asks for [another persona](../mcp/#ask-for-another-persona) | 24 hours |

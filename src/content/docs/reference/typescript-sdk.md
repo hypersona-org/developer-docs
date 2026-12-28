@@ -513,13 +513,13 @@ When a connection completes for another persona than the one before, the session
 
 ### Several personas
 
-`multiplePersonas: true` on the session keeps a connection in every persona the person connects, instead of the last one only. It throws a `TypeError` without `access`, or together with `resource`. [Work in several personas](../../apps/several-personas/) builds an app with it.
+`multiplePersonas: true` on the session asks for several personas in one approval and keeps a connection in each. It throws a `TypeError` without `access`, or together with `resource`. [Work in several personas](../../apps/several-personas/) builds an app with it.
 
 | On the session | What it gives |
 | --- | --- |
 | `personas()` | An entry for each persona the app is connected in, and an empty list when it is not connected. The first is the persona the app was connected in first. |
 | `connection()`, `token()`, `fresh()` | The first entry's. |
-| `start({ persona: 'ask' })` | The page where the person picks another persona, to add it. The new entry comes last, and the others stay. |
+| `start({ persona: 'ask' })` | The approval page with the connected personas switched on, to add one. The new entry comes last, and one that is switched off there stays. |
 | `visit(storage)` | The first entry's. |
 | `disconnect()` | Signs out of all of them. |
 
@@ -534,7 +534,7 @@ A client made with the session itself sends each address the token of the person
 
 When the list changes, in this tab or another, the session fires `personas-changed` (`PERSONAS_CHANGED_EVENT`). `detail.added` holds entries, and `detail.removed` the `storage` and `name` of each persona the app has lost: the person turned it off there, its access there reached the end date, or it signed out.
 
-How many personas one approval gives is up to the server. From one whose metadata says `multiple_personas_supported`, several can come at once, and some of them a moment after `complete()`: `personas-changed` tells when.
+`complete()` resolves when the SDK has [asked for the tokens](../oauth/#several-personas-in-one-approval) of every persona once. A busy server is asked again in the background, for ten minutes at most and also after a reload, and a request whose answer got lost is repeated once. `personas-changed` tells when that persona is in. With a server whose metadata does not say `multiple_personas_supported`, each approval gives one persona.
 
 The list is of the device: someone else who signs in on the approval page adds their persona to it, so call `disconnect()` before another person connects. An event stream reaches one persona at a time, and the syncs of the others check every `refreshEvery`.
 

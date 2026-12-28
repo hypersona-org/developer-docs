@@ -36,4 +36,4 @@ The data stays apart, but the person's identifier is the same in every persona. 
 
 ## The person picks the persona when they connect
 
-The consent screen asks which persona your app may use. Your app does not choose it, and it does not need to: from then on its session is for that one persona. An app that [shows several side by side](../../apps/several-personas/) keeps a session for each persona the person adds. An app can suggest one with a hint, and it can send the person back to pick another. [Let people choose a persona](../../apps/choose-a-persona/) shows both.
+The consent screen asks which persona your app may use. Your app does not choose it, and it does not need to: from then on its session is for that one persona. An app that [shows several side by side](../../apps/several-personas/) can ask for more than one, and then the person switches on each persona it may use. An app can suggest one with a hint, and it can send the person back to pick another. [Let people choose a persona](../../apps/choose-a-persona/) shows both.
