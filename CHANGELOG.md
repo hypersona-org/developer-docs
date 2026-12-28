@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.6.0](https://github.com/hypersona-org/developer-docs/compare/v1.5.0...v1.6.0) (2026-12-28)
+
+
+### Features
+
+* describe service version 8.6.0 ([#93](https://github.com/hypersona-org/developer-docs/issues/93)) ([b479312](https://github.com/hypersona-org/developer-docs/commit/b479312bd2995e64a5d156f38b36c78986ba9f9e))
+* explain how an app shows repeating events ([#99](https://github.com/hypersona-org/developer-docs/issues/99)) ([a54523e](https://github.com/hypersona-org/developer-docs/commit/a54523e3038c4fbe2150fd65cf7c16762070ed78))
+
+
+### Bug Fixes
+
+* move to SDK 0.17.0, with the small mark on the Connect button ([#98](https://github.com/hypersona-org/developer-docs/issues/98)) ([10b6e07](https://github.com/hypersona-org/developer-docs/commit/10b6e07eac1724bef40dd2c79ced69d0695c9634))
+
 ## [1.5.0](https://github.com/hypersona-org/developer-docs/compare/v1.4.1...v1.5.0) (2026-12-27)
 
 
