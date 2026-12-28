@@ -9,7 +9,7 @@ verified:
 
 These kinds come with Hypersona, and any app or agent may use them. Look here before you make a kind of your own: data in a shared kind follows the person from one app to the next.
 
-A kind's address is `https://shapehub.org/hypersona/{package}@{version}#{Kind}`, such as `https://shapehub.org/hypersona/food@1.0.0#Recipe`. An app that reads every 1.x version asks for `food@1#Recipe`. Each package's page on [ShapeHub](https://shapehub.org) lists the fields, with an example. The versions below are the newest on 28 December 2026.
+A kind's address is `https://shapehub.org/hypersona/{package}@{version}#{Kind}`, such as `https://shapehub.org/hypersona/food@1.0.0#Recipe`. An app that reads every 1.x version asks for `food@1#Recipe`. Each package's page on [ShapeHub](https://shapehub.org) lists the fields, with an example. The versions below are the newest on 28 December 2026. Kinds that are written inside another, such as an ingredient of a recipe, are left out.
 
 ## Everyday things
 
