@@ -4,7 +4,7 @@ description: "Create a container, post a Todo document that declares its shape, 
 mode: how-to
 verified:
   commit: 95dafa2e48fd925212222a57854871524aab162b
-  evidence: "The HTTP steps ran again on 3 Dec 2026 against an instance of this commit in the sandbox profile, with the persona's own hs_ key as the credential: the storage description, the container, the create with the @ shape and context addresses, the search with todo@1#Todo and the 422. Each response shown is the one received, shortened. Earlier, at 34127fa, the same steps ran with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. On 22 Dec 2026 every request on this page was sent again with todo 1.5.0 to a local server at bbb5d49c (8.3.0, sandbox profile, ShapeHub at https://shapehub.org), with the persona's own hs_ key: the answers are the same but for the version."
+  evidence: "The HTTP steps ran again on 3 Dec 2026 against an instance of this commit in the sandbox profile, with the persona's own hs_ key as the credential: the storage description, the container, the create with the @ shape and context addresses, the search with todo@1#Todo and the 422. Each response shown is the one received, shortened. Earlier, at 34127fa, the same steps ran with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. On 22 Dec 2026 every request on this page was sent again with todo 1.5.0 to a local server at bbb5d49c (8.3.0, sandbox profile, ShapeHub at https://shapehub.org), with the persona's own hs_ key: the answers are the same but for the version. The link to the search by fields was added on 28 Dec 2026; that page has its own evidence."
 ---
 
 Store a to-do that the server checks against the shared `Todo` shape, find it again by its shape, and handle a refusal. With the SDK this is a few lines; underneath it is plain HTTP, shown step by step here.
@@ -77,7 +77,7 @@ const all = await todos.list()
      --data '{"http://purl.org/dc/terms/conformsTo": ["https://shapehub.org/hypersona/todo@1#Todo"]}'
    ```
 
-   The result lists your document with `"type": ["DataResource", "https://schema.org/Action"]`.
+   The result lists your document with `"type": ["DataResource", "https://schema.org/Action"]`. To search by a due date or a word instead, see [Find things by their fields and words](../search/).
 
 ## The document
 

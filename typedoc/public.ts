@@ -14,6 +14,14 @@ export {
   UnsupportedShapeError,
   OAuthError,
   OAuthSession,
+  ServiceSession,
+  APPROVAL_RELATION,
+  findHandle,
+  handleDomain,
+  handleParts,
+  linkWith,
+  shareOutcome,
+  shareRequest,
   bearerFetch,
   buildAuthorizationRequest,
   createAuthorizationMaterial,
@@ -59,6 +67,17 @@ export type {
   OAuthErrorCode,
   PkceMaterial,
   ProtectedResourceMetadata,
+  ServiceSessionOptions,
+  FindHandleOptions,
+  FoundHandle,
+  ShareOptions,
+  ShareOutcome,
+  ShareThing,
+  SharedByMe,
+  SharedStorage,
+  SharedThing,
+  SharedWithMe,
+  StartedShare,
   SessionOptions,
   SessionStore,
   Token,
@@ -83,3 +102,5 @@ export type { TypegenInput } from '../node_modules/@hypersona-org/sdk/dist/typeg
 export { parseArgs, run } from '../node_modules/@hypersona-org/sdk/dist/cli.js'
 export { todoShape } from '../node_modules/@hypersona-org/sdk/dist/generated/todo.js'
 export type { Todo, TodoActionStatus } from '../node_modules/@hypersona-org/sdk/dist/generated/todo.js'
+export { occurrences } from '../node_modules/@hypersona-org/sdk/dist/recurrence.js'
+export type { Occurrence, Range, Timed } from '../node_modules/@hypersona-org/sdk/dist/recurrence.js'
