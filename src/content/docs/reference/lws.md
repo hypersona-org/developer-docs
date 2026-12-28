@@ -4,7 +4,7 @@ description: "Addresses, methods, status codes, and limits for one persona's Lin
 mode: reference
 verified:
   commit: 091894facc12a62ce32064a3870fa45212cd6d7b
-  evidence: "App 8.3.0: a grant past its end date is 401 invalid_token (BearerClaims, ran in EndedGrantKindListTest on 19 Dec 2026); any origin may read shapes, the catalog and discovery without credentials (RegisteredCors.allowAnyone, ran in RegisteredCorsTest and ShapeHubApiTest on 20 Dec 2026, and against staging on 22 Dec 2026). Cross-origin rules and todo 1.1.0 were read in code at this commit. Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The storage description, container and document creation, a shape refusal, a conditional write, a listing, the type index, and type search were exercised. The remaining rows were read in code and in the engineering server reference. The loopback browser origin was read in CorsOrigins at ba07a6e, and ran in the sandbox on 13 Nov 2026. Updated 16 Dec 2026, read in code at 5f40d0f (release 7.19.0) and not run: the createdBy, createdWith, modifiedBy and modifiedWith links (LinkHeaders.authors, notify.Authorship; ran in the server test AuthorLinksTest). Updated 2 Dec 2026, read in code at 2dd21956 and not run: the write preconditions (Preconditions), the nesting limits (ConformanceGuard, MetadataService, IndexProjector), the index timing (TypeIndexer), and revocation for code-flow and exchanged tokens (ConsentBearerFilter, StoredAccessRevocation). Updated 21 Dec 2026, read in code at hypersona-app adc6da0 and not run: a search by type also finds documents that state the type but declare no shape, unchecked; a grant-limited search filters every hit by the grant's shapes (TypeIndex.searchKinds, THU-837). Updated 22 Dec 2026, read in code at hypersona-app 2e8663f9 and ran in the server test StorageDescriptionJsonTest: conformsTo in the storage description (THU-1174). Updated 23 Dec 2026, read in code at v8.4.0 and not run: the exposed response headers (RegisteredCors). Updated 26 Dec 2026 for the switch to one identifier per person (HYPERSONA_OP_SUBJECT=person, THU-384), merge and release only once it is on in production. Read in code at hypersona-app v8.5.0 (ConsentTokens.authorIdentifier, AuthorLinksTest.thePersonIsNamedOnceTokensNameThePerson); not run against production."
+  evidence: "App 8.3.0: a grant past its end date is 401 invalid_token (BearerClaims, ran in EndedGrantKindListTest on 19 Dec 2026); any origin may read shapes, the catalog and discovery without credentials (RegisteredCors.allowAnyone, ran in RegisteredCorsTest and ShapeHubApiTest on 20 Dec 2026, and against staging on 22 Dec 2026). Cross-origin rules and todo 1.1.0 were read in code at this commit. Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The storage description, container and document creation, a shape refusal, a conditional write, a listing, the type index, and type search were exercised. The remaining rows were read in code and in the engineering server reference. The loopback browser origin was read in CorsOrigins at ba07a6e, and ran in the sandbox on 13 Nov 2026. Updated 16 Dec 2026, read in code at 5f40d0f (release 7.19.0) and not run: the createdBy, createdWith, modifiedBy and modifiedWith links (LinkHeaders.authors, notify.Authorship; ran in the server test AuthorLinksTest). Updated 2 Dec 2026, read in code at 2dd21956 and not run: the write preconditions (Preconditions), the nesting limits (ConformanceGuard, MetadataService, IndexProjector), the index timing (TypeIndexer), and revocation for code-flow and exchanged tokens (ConsentBearerFilter, StoredAccessRevocation). Updated 21 Dec 2026, read in code at hypersona-app adc6da0 and not run: a search by type also finds documents that state the type but declare no shape, unchecked; a grant-limited search filters every hit by the grant's shapes (TypeIndex.searchKinds, THU-837). Updated 22 Dec 2026, read in code at hypersona-app 2e8663f9 and ran in the server test StorageDescriptionJsonTest: conformsTo in the storage description (THU-1174). Updated 23 Dec 2026, read in code at v8.4.0 and not run: the exposed response headers (RegisteredCors). Updated 24 Dec 2026: Prefer, Content-Profile and Preference-Applied over CORS, read in code and ran in RegisteredCorsTest at hypersona-app abae64b4; not run against staging or production. Merge once that is live. Updated 26 Dec 2026 for the switch to one identifier per person (HYPERSONA_OP_SUBJECT=person, THU-384), merge and release only once it is on in production. Read in code at hypersona-app v8.5.0 (ConsentTokens.authorIdentifier, AuthorLinksTest.thePersonIsNamedOnceTokensNameThePerson); not run against production. Updated 28 Dec 2026: the search by fields and words ran against an instance of v8.6.0 (3748da37) in the sandbox profile with the search on: the conditions, days, words, sort, both pages, the 400, 404, 415 and 422 answers. Access under a grant and through a share was read in code and ran in the server's FieldSearchTest. The hosted service has it on since 28 Dec 2026, stated by the team and not run there."
 ---
 
 `{base}` is the address of the Hypersona service. `{personaId}` is the persona's UUID. The server follows the [LWS 1.0 core editor's draft](https://w3c.github.io/lws-protocol/lws10-core/) of 23 November 2026, which comes after the [Working Draft of 23 October 2026](https://www.w3.org/TR/2026/WD-lws10-core-20261023/). [LWS conformance](../lws-conformance/) shows how this release scores against the LWS test suites.
@@ -28,7 +28,7 @@ The storage description answers `GET`, `HEAD` and `OPTIONS` without a credential
 | `/p/{personaId}/r/{id}/linkset` | Linkset for that resource, `application/linkset+json`. |
 | The `describedby` link target | RDF metadata for that resource. |
 | `GET /p/{personaId}/types` | Type index, paged. |
-| `QUERY` or `POST /p/{personaId}/types/search` | Type search. Body `application/lws-query+json`, at most 64 KiB. Both methods give the same answer; use `POST` from a browser, because the hosted service's front end refuses `QUERY`. See [Type index and type search](#type-index-and-type-search). |
+| `QUERY` or `POST /p/{personaId}/types/search` | Type search. Body `application/lws-query+json`, at most 64 KiB. Both methods give the same answer; use `POST` from a browser, because the hosted service's front end refuses `QUERY`. See [Type index and type search](#type-index-and-type-search). With `application/vnd.hypersona.search+json` the same address also [searches by fields and words](#search-by-fields-and-words). `Accept-Query` names both formats. |
 | `GET` on a search page link | The page the `first` or `next` link names. See [Pages](#pages). |
 
 The storage description lists no `AccessRequestService` or `AccessGrantService`: apps and agents ask for access through OAuth and the consent screen.
@@ -56,7 +56,7 @@ A body in an RDF media type (JSON-LD, Turtle, TriG, N-Quads), sent with `POST` o
 - Listings, type search pages and subscriptions are `application/ld+json; profile="https://www.w3.org/ns/lws/v1"`, and the storage description is `application/cid`, as in the LWS drafts since 23 Nov 2026. A request with no `Accept` header gets these types too.
 - A container has no other representation. An `Accept` header that admits none of these types, JSON or a wildcard, such as `text/turtle` or `application/lws+json` alone, is HTTP 406. Responses carry `Vary: Accept`.
 - `application/lws+json` and `application/lws+cid`, the types of earlier drafts, are no longer served. Read a member's media type and size from `representations`.
-- A browser sends a CORS preflight before a cross-origin request with the quoted `profile` parameter. The service answers preflights for registered app origins.
+- A browser sends a CORS preflight before a cross-origin request with the quoted `profile` parameter. The service answers preflights for registered app origins. They may send `Prefer`, and read `Content-Profile` and `Preference-Applied` on the answer.
 
 ### Pages
 
@@ -128,6 +128,48 @@ A major range finds every version of a kind:
 ```
 
 For a grant-limited token, the class of a shape the grant gives read is listed. With `discover` on the grant, the index also lists other non-sensitive types, without their documents. A search by shape needs read on that shape. A search by type needs read on a shape that has the type as its class, and returns only documents of shapes the grant gives; a search by any other type is `404`. An empty search needs `discover`.
+
+### Search by fields and words
+
+A search with the media type `application/vnd.hypersona.search+json` also asks about the fields of a kind, and can sort. It is Hypersona's own format, because LWS keeps its filter closed to additions. [Find things by their fields and words](../../apps/search/) shows it in use.
+
+```json
+{
+  "http://purl.org/dc/terms/conformsTo": ["https://shapehub.org/hypersona/todo@1#Todo"],
+  "http://purl.org/dc/terms/title": [{ "match": "ghent" }],
+  "content": {
+    "https://schema.org/scheduledTime": [{ "gte": "2026-12-21", "lt": "2026-12-28" }]
+  },
+  "sort": { "content": "https://schema.org/scheduledTime", "order": "desc" }
+}
+```
+
+| Member | Holds |
+| --- | --- |
+| `http://purl.org/dc/terms/conformsTo` | The kind, as in the LWS filter. Required with a condition on a field or with `sort`. With several shapes, a field is one that any of them marks. |
+| `content` | Conditions on fields of the document, each named by its address, the property's `hsd:path`. |
+| Any other address at the top | A condition on a field of the metadata. `http://purl.org/dc/terms/title` works for every kind. |
+| `sort` | One date or number field, as `{"content": "<address>"}` or `{"metadata": "<address>"}`, with `"order": "desc"` for the other way. |
+
+Each field takes a list of conditions, which must all hold:
+
+| Condition | Works on | Finds |
+| --- | --- | --- |
+| A value | Fields marked `"value"` | Documents where the field has this value |
+| A list of values | Fields marked `"value"` | Documents where the field has one of them |
+| `{"gte", "gt", "lte", "lt"}` | Dates and numbers marked `"value"` | Values in the range. One lower and one upper bound at most. |
+| `{"match": "some words"}` | Fields marked `"text"` | Documents with all these words in the field |
+
+- **Fields.** A package [marks its searchable fields](../../shapes/package-terms/#searchable-fields). The marks of the newest version of a major count for documents of the older ones too. The content of a file is not searched, so a file kind such as `notes@1#Note` has its fields in the metadata.
+- **Choices and links.** A member of a choice list is its short name or its address. A link is an absolute address.
+- **Days.** On a date-time field, a day such as `2026-12-24` is the whole of that day: `lte` includes it, `gt` starts after it. A day or a time without a zone is in UTC. A list of values takes date-times only.
+- **Words.** Capitals and accents do not matter. The last word may be the start of a word when it has three letters or more and nothing follows it: `inv` finds "invoice", `in` does not. Only the first 10,000 characters of a document's searchable text are looked at, all its text fields together.
+- **Order.** Documents without the sort field come last. Without `sort` the order means nothing.
+- **Pages.** `next` is not a link to `GET`: send the same body to it. There is no `first` link. With another body, `next` is HTTP 404.
+- **Access.** The search needs read on the shape, as any search by shape does. `totalItems` counts only what the token may read. What another person shares is found by kind only: a condition on fields there is HTTP 422.
+- **Delay.** A new or changed document is found about a second after the write.
+
+A search that is not a JSON object is HTTP 400. A field that is not marked, a value that does not fit the field and a search past a [limit](../limits/#sizes) are HTTP 422, with a `detail` that says what to change.
 
 ## What a grant changes
 
