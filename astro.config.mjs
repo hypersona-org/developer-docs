@@ -188,6 +188,7 @@ export const starlightOptions = {
         { label: 'MCP tools', link: '/reference/mcp/' },
         { label: 'OAuth endpoints and tokens', link: '/reference/oauth/' },
         { label: 'Client ID document checks', link: '/reference/client-id-document/' },
+        { label: 'Hypersona\'s own kinds', link: '/shapes/hypersona-kinds/' },
         { label: 'Package terms', link: '/shapes/package-terms/' },
         { label: 'Errors', link: '/reference/errors/' },
         { label: 'Limits and quotas', link: '/reference/limits/' },
