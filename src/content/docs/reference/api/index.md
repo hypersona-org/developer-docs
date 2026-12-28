@@ -24,6 +24,7 @@ title: "@hypersona-org/sdk"
 - [Client](/reference/api/interfaces/client/)
 - [ClientOptions](/reference/api/interfaces/clientoptions/)
 - [Collection](/reference/api/interfaces/collection/)
+- [ConnectedPersona](/reference/api/interfaces/connectedpersona/)
 - [ConnectErrorDetail](/reference/api/interfaces/connecterrordetail/)
 - [Connection](/reference/api/interfaces/connection/)
 - [ConnectOptions](/reference/api/interfaces/connectoptions/)
@@ -42,6 +43,8 @@ title: "@hypersona-org/sdk"
 - [ListingPage](/reference/api/interfaces/listingpage/)
 - [Member](/reference/api/interfaces/member/)
 - [Occurrence](/reference/api/interfaces/occurrence/)
+- [OtherPersona](/reference/api/interfaces/otherpersona/)
+- [PersonasChangedDetail](/reference/api/interfaces/personaschangeddetail/)
 - [PkceMaterial](/reference/api/interfaces/pkcematerial/)
 - [Problem](/reference/api/interfaces/problem/)
 - [PropertyBinding](/reference/api/interfaces/propertybinding/)
@@ -82,6 +85,7 @@ title: "@hypersona-org/sdk"
 - [SharedThing](/reference/api/type-aliases/sharedthing/)
 - [ShareThing](/reference/api/type-aliases/sharething/)
 - [TodoActionStatus](/reference/api/type-aliases/todoactionstatus/)
+- [VisitSource](/reference/api/type-aliases/visitsource/)
 
 ## Variables
 
@@ -91,6 +95,7 @@ title: "@hypersona-org/sdk"
 - [CONNECT\_EVENT](/reference/api/variables/connect_event/)
 - [CONNECT\_LABEL](/reference/api/variables/connect_label/)
 - [connectButtonCss](/reference/api/variables/connectbuttoncss/)
+- [PERSONAS\_CHANGED\_EVENT](/reference/api/variables/personas_changed_event/)
 - [todoShape](/reference/api/variables/todoshape/)
 
 ## Functions

@@ -4,7 +4,7 @@ description: "List what other people share with your person, trade your token fo
 mode: how-to
 verified:
   commit: 89f308c2
-  evidence: "Ran on 28 Dec 2026 against an instance of v8.7.0 (89f308c2) with @hypersona-org/sdk 0.17.1 and a registered app: sharedWithMe, session.visit, shape with and without anywhere, list, read, in and lws.list, with a folder and a single to-do shared by another person; then with the app not reviewed (invalid_grant), without the permission (access_denied), with the app's own storage (invalid_target), after one share stopped (404 and gone from the list) and after the grant ended (invalid_grant). The server's SharedVisitTest ran on the same version. The access token was issued in the test and not through a sign-in. The 300 seconds, the refusal of a search by fields and of a change were read in code. The words on the connect page were read in the engineering reference. Not run against the hosted service, which has 8.7.0 since 28 Dec 2026."
+  evidence: "Ran on 28 Dec 2026 against an instance of v8.7.0 (89f308c2) with @hypersona-org/sdk 0.17.1 and a registered app: sharedWithMe, session.visit, shape with and without anywhere, list, read, in and lws.list, with a folder and a single to-do shared by another person; then with the app not reviewed (invalid_grant), without the permission (access_denied), with the app's own storage (invalid_target), after one share stopped (404 and gone from the list) and after the grant ended (invalid_grant). The server's SharedVisitTest ran on the same version. The access token was issued in the test and not through a sign-in. The 300 seconds, the refusal of a search by fields and of a change were read in code. The words on the connect page were read in the engineering reference. That every persona of a person lists the same shared thing, each after the person allowed the app there, ran in a temporary test on the same version. Not run against the hosted service, which has 8.7.0 since 28 Dec 2026."
 ---
 
 Show your person the to-dos, notes or folders that other people share with them, next to their own. The things stay in the other person's storage: your app lists them, gets a short token for that storage, and reads them there.
@@ -52,6 +52,8 @@ Pass `session.visit(storage)` as the `auth` of a second client. It trades your t
 const theirs = createClient({ storage: entry.storage, auth: session.visit(entry.storage) })
 const todos = await theirs.shape(todoShape, { anywhere: true })
 ```
+
+An app that [works in several personas](../several-personas/) uses the entry's own `persona.visit(storage)`. People share with the person, so every persona can list the same thing: show it once.
 
 Keep `anywhere: true`. Without it, `shape()` looks for the folder your app keeps its to-dos in, which it may not see on another person's storage, and throws a `404`.
 

@@ -137,7 +137,7 @@ keeps the remembered persona; an unreachable server keeps it, for the next try.
 
 ### personas()
 
-> **personas**(): `ConnectedPersona`[]
+> **personas**(): [`ConnectedPersona`](/reference/api/interfaces/connectedpersona/)[]
 
 The personas the app is connected to, each with what `createClient` takes. Switching to another one is choosing
 another entry, so it needs no request. With `multiplePersonas` these are the ones the person allowed, in the order
@@ -148,7 +148,7 @@ rest, and `personas-changed` says when they are there.
 
 #### Returns
 
-`ConnectedPersona`[]
+[`ConnectedPersona`](/reference/api/interfaces/connectedpersona/)[]
 
 ***
 
@@ -243,7 +243,7 @@ The current Hypersona access token, or undefined when there is none or it expire
 
 ### visit()
 
-> **visit**(`storage`): `VisitSource`
+> **visit**(`storage`): [`VisitSource`](/reference/api/type-aliases/visitsource/)
 
 A token source for another persona's storage that shares something with this person: trades this
 session's own access token for a short visit token (RFC 8693 token exchange, `resource` the other storage) and
@@ -265,4 +265,4 @@ its own.
 
 #### Returns
 
-`VisitSource`
+[`VisitSource`](/reference/api/type-aliases/visitsource/)
