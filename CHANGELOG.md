@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.8.0](https://github.com/hypersona-org/developer-docs/compare/v1.7.0...v1.8.0) (2026-12-28)
+
+
+### Features
+
+* explain how an app opens what other people share ([#106](https://github.com/hypersona-org/developer-docs/issues/106)) ([c978f38](https://github.com/hypersona-org/developer-docs/commit/c978f38748d4d0565b734020f563cafb37f9705f))
+
 ## [1.7.0](https://github.com/hypersona-org/developer-docs/compare/v1.6.0...v1.7.0) (2026-12-28)
 
 
