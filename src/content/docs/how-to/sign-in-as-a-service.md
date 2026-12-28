@@ -86,8 +86,8 @@ function sessionFor(visitor) {
 }
 
 createServer(async (request, response) => {
-  const url = new URL(request.url, 'https://digest.example')
   try {
+    const url = new URL(request.url, 'https://digest.example')
     if (url.pathname === '/connect') {
       const visitor = randomUUID()
       const { href } = await sessionFor(visitor).start()
