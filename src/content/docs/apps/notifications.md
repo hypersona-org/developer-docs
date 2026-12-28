@@ -4,7 +4,7 @@ description: "Hear about every create, change, move and delete in the person's d
 mode: how-to
 verified:
   commit: c90692f5fe8b580a115d9036ca3c574c2d29a3bd
-  evidence: "Read in code and in the engineering server reference at this commit (Notifications). Ran in the server's tests: LwsNotificationsTest, LwsNotificationGrantTest, LwsWebhooksTest, LwsWebhookGrantTest, WebhookInboxesTest, ActivityFeedTest. The SDK's openSync subscription, follow, and webhook subscriptions ran in the SDK's tests (sync.test.ts, follow.test.ts, lws.test.ts), against a fixture. Not run against staging for this page. Move: read in code and ran in LwsNotificationsTest at server commit 41a39cb0be93b4ca9c64bcfd6c54e4c6e86f8e95."
+  evidence: "Read in code and in the engineering server reference at this commit (Notifications). Ran in the server's tests: LwsNotificationsTest, LwsNotificationGrantTest, LwsWebhooksTest, LwsWebhookGrantTest, WebhookInboxesTest, ActivityFeedTest. The SDK's openSync subscription, follow, and webhook subscriptions ran in the SDK's tests (sync.test.ts, follow.test.ts, lws.test.ts), against a fixture. Not run against staging for this page. Move: read in code and ran in LwsNotificationsTest at server commit 41a39cb0be93b4ca9c64bcfd6c54e4c6e86f8e95. Live since app 8.7.0, which has that commit and was promoted to production on 28 Dec 2026 at 12:45 Brussels time (read in the promotion's run); not run against production. The SDK's event.container for a move was read in code in 0.17.1 (lws.js)."
 ---
 
 When an agent ticks off a to-do, your app can show it a second later. Subscribe to a container or a document and Hypersona tells you about every create, change, move and delete in it: on a live stream for an app that is open, or as signed webhooks to your server. You only ever hear about what your grant lets you read.
@@ -77,7 +77,7 @@ The type is one of four:
 | `Delete` | It was removed. | `origin`: the container it was in |
 | `Move` | The person moved a document to another container. | `origin` and `target`: the container it left and the one it is in now |
 
-A moved document keeps its address, content and `ETag`. You get one `Move` when you subscribed to the document or to either container, so when you follow one container, compare `target` with it to see whether the document came or went. Only the person can move a document, on Hypersona's own pages.
+A moved document keeps its address, content and `ETag`. You get one `Move` when you subscribed to the document or to either container, so when you follow one container, compare `target` with it to see whether the document came or went. In the SDK that is `event.container`. Only the person can move a document, on Hypersona's own pages.
 
 A stream ends after an hour, so open it again. Nothing is replayed after a gap: check what you hold with `ETag` when you reconnect.
 
