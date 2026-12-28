@@ -128,6 +128,7 @@ export const starlightOptions = {
             { label: 'Find things by their fields and words', link: '/apps/search/' },
             { label: 'React to changes', link: '/apps/notifications/' },
             { label: 'Share with other people', link: '/apps/share/' },
+            { label: 'Open what others share', link: '/apps/shared-with-you/' },
             { label: 'Let people choose a persona', link: '/apps/choose-a-persona/' },
             { label: 'Work while the person is away', link: '/how-to/sign-in-as-a-service/' },
           ],
