@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.7.0](https://github.com/hypersona-org/developer-docs/compare/v1.6.0...v1.7.0) (2026-12-28)
+
+
+### Features
+
+* explain how to search by fields and words ([#102](https://github.com/hypersona-org/developer-docs/issues/102)) ([616b7ba](https://github.com/hypersona-org/developer-docs/commit/616b7baf45b4808f6360f97a311d9d767fc687dd))
+
+
+### Bug Fixes
+
+* **reference:** move to SDK 0.17.1, with one event stream and the rest of a refused batch ([#101](https://github.com/hypersona-org/developer-docs/issues/101)) ([72fa454](https://github.com/hypersona-org/developer-docs/commit/72fa454a02203c3dfffdfdcc28f91d14917eb8b3))
+
 ## [1.6.0](https://github.com/hypersona-org/developer-docs/compare/v1.5.0...v1.6.0) (2026-12-28)
 
 
