@@ -4,7 +4,7 @@ description: "The MCP endpoint, its credentials, the tools with their arguments,
 mode: reference
 verified:
   commit: 34127fa9151c101c1bcbc07a1368da7e9d80cbc1
-  evidence: "Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The tool list was read from tools/list. whoami, shapes-related lookups, types, find, browse, read, create_resource, and update_facts were called. The other tools were read from their schemas. check_package and publish_package, added later, were read in code at commit dd5fc32 and ran in its tests. Updated 2 Dec 2026, read in code at 2dd21956 and not run: the stored form after update_facts (RdfCodec) and API keys in the sandbox (ConsentBearerFilter). Updated 15 Dec 2026, read in code at hypersona-app main 77bf3c8 and not run against staging: the 10 MiB write limit (hypersona.mcp.max-resource-bytes, WriteTools.withinByteCap) and the 16 MB request body (quarkus.http.limits.max-body-size). Also 15 Dec 2026: browse and resources/read of a container as plain JSON without @context, read in code and ran in ReadToolsTest on hypersona-app branch claude/mcp-listing-plain-json (af9cd46c); merge once that is live. The advice on code tools follows an external developer report of 15 Dec 2026: a 28 KB file pasted into an agent runtime's execute tool failed with aborted, and the same file fetched inside the code was stored. Updated 21 Dec 2026, read in code at hypersona-app adc6da0 and not run: a search by type also finds documents that state the type but declare no shape, unchecked; a grant-limited search filters every hit by the grant's shapes (TypeIndex.searchKinds, THU-837). Updated 23 Dec 2026: request_access, read in code at hypersona-app 7e462560 and ran in its AskInWordsTest, AskReasonTest and, in Chromium on a desktop and a phone, SecondPersonaApprovalBrowserTest; not run against staging or production. Merge once that is live. Updated 23 Dec 2026: shared_with_me read in code at v8.4.0 (SharedTools, the people-sharing flag, off in production), not run against the hosted service. Updated 24 Dec 2026: the end of a listen stream with its token, read in code and ran in McpNoticeGrantTest at hypersona-app abae64b4; not run against staging or production. Merge once that is live. Updated 27 Dec 2026, read in code at hypersona-app v8.6.0 (3748da37), not run against the hosted service: set_home is gone and Hypersona alone chooses a home folder (ShapeHomeTest checks the tool list), and a new home folder takes the plural of the kind's label (KindPlural)."
+  evidence: "Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The tool list was read from tools/list. whoami, shapes-related lookups, types, find, browse, read, create_resource, and update_facts were called. The other tools were read from their schemas. check_package and publish_package, added later, were read in code at commit dd5fc32 and ran in its tests. Updated 2 Dec 2026, read in code at 2dd21956 and not run: the stored form after update_facts (RdfCodec) and API keys in the sandbox (ConsentBearerFilter). Updated 15 Dec 2026, read in code at hypersona-app main 77bf3c8 and not run against staging: the 10 MiB write limit (hypersona.mcp.max-resource-bytes, WriteTools.withinByteCap) and the 16 MB request body (quarkus.http.limits.max-body-size). Also 15 Dec 2026: browse and resources/read of a container as plain JSON without @context, read in code and ran in ReadToolsTest on hypersona-app branch claude/mcp-listing-plain-json (af9cd46c); merge once that is live. The advice on code tools follows an external developer report of 15 Dec 2026: a 28 KB file pasted into an agent runtime's execute tool failed with aborted, and the same file fetched inside the code was stored. Updated 21 Dec 2026, read in code at hypersona-app adc6da0 and not run: a search by type also finds documents that state the type but declare no shape, unchecked; a grant-limited search filters every hit by the grant's shapes (TypeIndex.searchKinds, THU-837). Updated 23 Dec 2026: request_access, read in code at hypersona-app 7e462560 and ran in its AskInWordsTest, AskReasonTest and, in Chromium on a desktop and a phone, SecondPersonaApprovalBrowserTest; not run against staging or production. Merge once that is live. Updated 23 Dec 2026: shared_with_me read in code at v8.4.0 (SharedTools, the people-sharing flag, off in production), not run against the hosted service. Updated 24 Dec 2026: the end of a listen stream with its token, read in code and ran in McpNoticeGrantTest at hypersona-app abae64b4; not run against staging or production. Merge once that is live. Updated 27 Dec 2026, read in code at hypersona-app v8.6.0 (3748da37), not run against the hosted service: set_home is gone and Hypersona alone chooses a home folder (ShapeHomeTest checks the tool list), and a new home folder takes the plural of the kind's label (KindPlural). Updated 28 Dec 2026: the search by fields and words ran against an instance of v8.6.0 (3748da37) in the sandbox profile with the search on: find with content, metadata, sort and cursor, and the tool errors. The refusal with storage was read in code (IndexTools). The hosted service has it on since 28 Dec 2026, stated by the team and not run there."
 ---
 
 The MCP (Model Context Protocol) endpoint is `{base}/mcp`, over Streamable HTTP. `{base}` is the address of the Hypersona service. The legacy SSE paths `/mcp/sse` and `/mcp/messages/*` are denied. The tools read and write the same documents as LWS (Linked Web Storage), at the same IRIs.
@@ -37,7 +37,7 @@ To find and read documents:
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
-| `find` | `type`, `shape`, `cursor` | Documents of a type, or that declare a shape, wherever they are. |
+| `find` | `type`, `shape`, `content`, `metadata`, `sort`, `cursor` | Documents of a type, or that declare a shape, wherever they are. With a shape it also [searches by fields and words](#search-by-fields-and-words). |
 | `browse` | `container`, `cursor` | One page of a container. Omit `container` for the root. |
 | `read` | `iri`, `frame` | One document with its `version`. |
 | `read_many` | `iris` | Up to 100 documents in one call, each as `read` returns it. |
@@ -74,6 +74,37 @@ To ask the person for access:
 - **By type.** An agent allowed to read a shape may also search by that shape's type, and finds only the documents of that shape and of the shapes that extend it. With access to everything, a search by type also finds documents that state the type but declare no shape, which were never checked. Only a search by shape returns documents that passed a shape's check.
 - **Counts.** A count in `types` is the same number `find` with that type gives as `total`.
 - **Home folders.** In `types`, a type that is the class of a shape with a home folder lists it in `homes`, as `shape` and `container`. In `browse`, a shape's home folder lists that shape in `homeOf`, and `holds` lists the shapes of the documents a folder holds at any depth. Hypersona sets both, and each shows only shapes you may read.
+
+### Search by fields and words
+
+With a `shape`, `find` takes conditions on the fields that the shape's package marks as searchable. `content` holds conditions on the document and `metadata` on its metadata, each by the field's short name. All of them must hold. This finds the open to-dos about an invoice that are due in the week of 21 December, the first due first:
+
+```json
+{
+  "shape": "todo@1#Todo",
+  "content": {
+    "name": { "match": "invoice" },
+    "actionStatus": "PotentialActionStatus",
+    "due": { "gte": "2026-12-21", "lte": "2026-12-27" }
+  },
+  "sort": { "content": "due" }
+}
+```
+
+| Condition | Example |
+| --- | --- |
+| A value | `"tags": "work"` |
+| One of several values | `"tags": ["work", "health"]` |
+| A range of a date or a number, with `gte`, `gt`, `lte` and `lt` | `"due": {"gte": "2026-12-21", "lte": "2026-12-27"}` |
+| All these words in a text | `"name": {"match": "invoice ghent"}` |
+
+- **The title.** `"metadata": {"title": {"match": "ghent"}}` works for every kind. A note is a file, so all its searchable fields are in `metadata`. The text inside a file is not searched.
+- **Sorting.** `sort` names one date or number field, as `{"content": "due"}` or `{"metadata": "learned"}`, with `"order": "desc"` for the other way. Documents without the field come last.
+- **Refusals.** A field that is not searchable is a tool error that lists the ones that are, so an agent can correct the call itself. So is a value that does not fit, or a search past a [limit](../limits/#sizes).
+- **Not with `storage`.** What another person shares is found by shape only.
+- **Delay.** A new or changed document is found this way about a second after the write.
+
+Days, words, choices and access follow the same rules as [the search over LWS](../lws/#search-by-fields-and-words).
 
 ### Read documents
 

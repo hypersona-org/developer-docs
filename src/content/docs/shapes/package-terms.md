@@ -4,7 +4,7 @@ description: "Every term a shape package may use, on the package, on a shape, on
 mode: reference
 verified:
   commit: 9305ab1ad20dd8a52f3b2e1fd6dec6a66b9e2cdb
-  evidence: "Read in code at this commit: HsdVocabulary and LiteralDatatype in org.hypersona.sdk 4.3.0, ShapePackage, PackageListing (titles, categories and icons) and PackagePublishing (the address rules and error codes), and the shipped packages under src/main/resources/shapehub. The examples ran on 24 Nov 2026 in packages checked against a local server of this commit (bookshelf and reading-club). Descriptions, examples and skills (THU-477, THU-571, THU-774) ran in ShapeDocumentationTest on 1 Dec 2026. Not run on staging. The byte budget (5 MiB per developer name), the 10 drafts and the publish and check rates (THU-809) ran in PackagePublishingTest and RequestLimitTest on the branch that adds them. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. The rule for property, choice list and member names (THU-844) ran in ShapeTermNameTest and the ShapeHub tests on hypersona-app branches claude/thu-844-property-names and claude/thu-844-member-names, 20 Dec 2026. Updated 21 Dec 2026: the 100 shapes, the 100 choice lists, the limit on what a package takes to compile and too_much_work ran in PackageWorkTest and PackagePublishingTest on the branch that adds them (THU-1207), not against the hosted service. On 24 Dec 2026 the choices got the package's own address (THU-1241): the package of the tutorial with the example of Package terms was checked and published as 1.0.0, and checked as 1.1.0, in a server test on hypersona-app main (aa533455), not against the hosted service. On 26 Dec 2026 the meeting that embeds a book passed the check of hypersona-app main (107f5d65) in a server test, with the address of the book in the @ form and in the slash form. Updated 27 Dec 2026, read in code at hypersona-app v8.6.0 (3748da37), not run against the hosted service: the check of a shape's label (ShapeLabelTest) and of an hsd:oneOf written as a list (PackagePublishingTest). Updated 27 Dec 2026 at hypersona-app v8.6.0: shared instances, hsd:class, labels, meanings and wider choices, and their codes. The examples on this page, put into the bookshelf package of the tutorial, passed the check and were published on a test server, and wrong variants gave choice_label_too_long, several_choice_texts, invalid_broader, instance_not_a_node, instance_does_not_fit, choice_removed_in_same_major and instance_removed_in_same_major. The other limits and codes were read in code (PackageChoices, PackageInstances, ShapeView.checkLinks). Not run against the hosted service."
+  evidence: "Read in code at this commit: HsdVocabulary and LiteralDatatype in org.hypersona.sdk 4.3.0, ShapePackage, PackageListing (titles, categories and icons) and PackagePublishing (the address rules and error codes), and the shipped packages under src/main/resources/shapehub. The examples ran on 24 Nov 2026 in packages checked against a local server of this commit (bookshelf and reading-club). Descriptions, examples and skills (THU-477, THU-571, THU-774) ran in ShapeDocumentationTest on 1 Dec 2026. Not run on staging. The byte budget (5 MiB per developer name), the 10 drafts and the publish and check rates (THU-809) ran in PackagePublishingTest and RequestLimitTest on the branch that adds them. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. The rule for property, choice list and member names (THU-844) ran in ShapeTermNameTest and the ShapeHub tests on hypersona-app branches claude/thu-844-property-names and claude/thu-844-member-names, 20 Dec 2026. Updated 21 Dec 2026: the 100 shapes, the 100 choice lists, the limit on what a package takes to compile and too_much_work ran in PackageWorkTest and PackagePublishingTest on the branch that adds them (THU-1207), not against the hosted service. On 24 Dec 2026 the choices got the package's own address (THU-1241): the package of the tutorial with the example of Package terms was checked and published as 1.0.0, and checked as 1.1.0, in a server test on hypersona-app main (aa533455), not against the hosted service. On 26 Dec 2026 the meeting that embeds a book passed the check of hypersona-app main (107f5d65) in a server test, with the address of the book in the @ form and in the slash form. Updated 27 Dec 2026, read in code at hypersona-app v8.6.0 (3748da37), not run against the hosted service: the check of a shape's label (ShapeLabelTest) and of an hsd:oneOf written as a list (PackagePublishingTest). Updated 27 Dec 2026 at hypersona-app v8.6.0: shared instances, hsd:class, labels, meanings and wider choices, and their codes. The examples on this page, put into the bookshelf package of the tutorial, passed the check and were published on a test server, and wrong variants gave choice_label_too_long, several_choice_texts, invalid_broader, instance_not_a_node, instance_does_not_fit, choice_removed_in_same_major and instance_removed_in_same_major. The other limits and codes were read in code (PackageChoices, PackageInstances, ShapeView.checkLinks). Not run against the hosted service. Updated 28 Dec 2026: hsd:searchable ran on the hosted service with check_package (a text and a date mark pass, a text mark on a date is refused with invalid_package). The number of marks, the other refusals and the cover of older versions were read in code at v8.6.0 (3748da37, SearchField, ShapeView.searched) and ran in the server's SearchFieldTest and SearchIndexTest."
 ---
 
 A package is Turtle. The `hsd:` prefix is `https://hypersona.org/sdk/domain#`. `rdfs:` is `http://www.w3.org/2000/01/rdf-schema#`, `skos:` is `http://www.w3.org/2004/02/skos/core#` and `xsd:` is `http://www.w3.org/2001/XMLSchema#`.
@@ -77,11 +77,39 @@ Published packages hold data shapes. A file kind, a shape with `hsd:mediaType`, 
 | `hsd:nodeShape` | | A node embedded in the document, checked against that shape. | `hsd:nodeShape :Chapter` |
 | `hsd:oneOf` | | An embedded node that fits one of the shapes listed, each with its own `hsd:targetClass`. Name them with commas. A publish refuses a list in brackets, `( :Chapter :Interlude )`, with `invalid_package`. | `hsd:oneOf :Chapter, :Interlude` |
 | `hsd:minLength` | no | For text, the fewest characters. `1` refuses an empty value. | `hsd:minLength 1` |
+| `hsd:searchable` | no | `"value"` or `"text"`: apps and agents can search by this property. See [Searchable fields](#searchable-fields). | `hsd:searchable "text"` |
 | `rdfs:comment` | recommended | What the property holds, up to 500 characters. It becomes the property's `description` in the JSON Schema. | `rdfs:comment "The title on the cover."` |
 
 A property's name, a choice list's name and a member's short name start with a letter or `_` and hold only letters, digits, `.`, `_` and `-`, at most 100 characters, such as `dueDate`, `cook_time` or `WantToRead`. The name is a key or value in JSON and in the code `hypersona pull` generates, so a publish refuses `@id`, `ex:title` or `due date` with `invalid_package`.
 
 The datatypes the check knows are `xsd:string`, `xsd:boolean`, `xsd:dateTime`, `xsd:decimal`, `xsd:double`, `xsd:float`, `xsd:integer`, and the bounded integers `xsd:long`, `xsd:int`, `xsd:short`, `xsd:byte`, `xsd:nonNegativeInteger`, `xsd:positiveInteger`, `xsd:nonPositiveInteger`, `xsd:negativeInteger`, `xsd:unsignedLong`, `xsd:unsignedInt`, `xsd:unsignedShort` and `xsd:unsignedByte`. The TypeScript type generator supports fewer: the [TypeScript SDK reference](../../reference/typescript-sdk/) lists them.
+
+## Searchable fields
+
+Apps and agents can [search a kind by its fields](../../apps/search/), but only by the properties its package marks. Mark what people look things up by, and leave out long or private text.
+
+```turtle
+:Book-name a hsd:Property ;
+    rdfs:label "name" ;
+    hsd:path schema:name ;
+    hsd:datatype xsd:string ;
+    hsd:searchable "text" .
+
+:Book-finished a hsd:Property ;
+    rdfs:label "finished" ;
+    hsd:path schema:endDate ;
+    hsd:datatype xsd:date ;
+    hsd:searchable "value" .
+```
+
+| Mark | A search finds it by | Works on |
+| --- | --- | --- |
+| `"value"` | The whole value, or a range of a date or a number | Any property with plain values, links or a choice list |
+| `"text"` | The words in it | `xsd:string` and `rdf:langString` |
+
+A shape has at most six `"value"` and two `"text"` marks, with those it inherits from shapes in the same package. A property has one mark, and an embedded node or an `hsd:oneOf` property has none. A publish refuses a mark that does not fit with `invalid_package`, and the message names the property.
+
+To mark a property of a package you already published, [publish a new version](../new-version/). Its marks also cover the documents saved with older versions of the same major. The title in a document's metadata is searchable without a mark.
 
 ## On a choice list
 
