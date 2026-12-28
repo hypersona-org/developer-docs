@@ -4,7 +4,7 @@ description: "The MCP endpoint, its credentials, the tools with their arguments,
 mode: reference
 verified:
   commit: 34127fa9151c101c1bcbc07a1368da7e9d80cbc1
-  evidence: "Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The tool list was read from tools/list. whoami, shapes-related lookups, types, find, browse, read, create_resource, and update_facts were called. The other tools were read from their schemas. check_package and publish_package, added later, were read in code at commit dd5fc32 and ran in its tests. Updated 2 Dec 2026, read in code at 2dd21956 and not run: the stored form after update_facts (RdfCodec) and API keys in the sandbox (ConsentBearerFilter). Updated 15 Dec 2026, read in code at hypersona-app main 77bf3c8 and not run against staging: the 10 MiB write limit (hypersona.mcp.max-resource-bytes, WriteTools.withinByteCap) and the 16 MB request body (quarkus.http.limits.max-body-size). Also 15 Dec 2026: browse and resources/read of a container as plain JSON without @context, read in code and ran in ReadToolsTest on hypersona-app branch claude/mcp-listing-plain-json (af9cd46c); merge once that is live. The advice on code tools follows an external developer report of 15 Dec 2026: a 28 KB file pasted into an agent runtime's execute tool failed with aborted, and the same file fetched inside the code was stored. Updated 21 Dec 2026, read in code at hypersona-app adc6da0 and not run: a search by type also finds documents that state the type but declare no shape, unchecked; a grant-limited search filters every hit by the grant's shapes (TypeIndex.searchKinds, THU-837). Updated 23 Dec 2026: request_access, read in code at hypersona-app 7e462560 and ran in its AskInWordsTest, AskReasonTest and, in Chromium on a desktop and a phone, SecondPersonaApprovalBrowserTest; not run against staging or production. Merge once that is live. Updated 23 Dec 2026: shared_with_me read in code at v8.4.0 (SharedTools, the people-sharing flag, off in production), not run against the hosted service."
+  evidence: "Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The tool list was read from tools/list. whoami, shapes-related lookups, types, find, browse, read, create_resource, and update_facts were called. The other tools were read from their schemas. check_package and publish_package, added later, were read in code at commit dd5fc32 and ran in its tests. Updated 2 Dec 2026, read in code at 2dd21956 and not run: the stored form after update_facts (RdfCodec) and API keys in the sandbox (ConsentBearerFilter). Updated 15 Dec 2026, read in code at hypersona-app main 77bf3c8 and not run against staging: the 10 MiB write limit (hypersona.mcp.max-resource-bytes, WriteTools.withinByteCap) and the 16 MB request body (quarkus.http.limits.max-body-size). Also 15 Dec 2026: browse and resources/read of a container as plain JSON without @context, read in code and ran in ReadToolsTest on hypersona-app branch claude/mcp-listing-plain-json (af9cd46c); merge once that is live. The advice on code tools follows an external developer report of 15 Dec 2026: a 28 KB file pasted into an agent runtime's execute tool failed with aborted, and the same file fetched inside the code was stored. Updated 21 Dec 2026, read in code at hypersona-app adc6da0 and not run: a search by type also finds documents that state the type but declare no shape, unchecked; a grant-limited search filters every hit by the grant's shapes (TypeIndex.searchKinds, THU-837). Updated 23 Dec 2026: request_access, read in code at hypersona-app 7e462560 and ran in its AskInWordsTest, AskReasonTest and, in Chromium on a desktop and a phone, SecondPersonaApprovalBrowserTest; not run against staging or production. Merge once that is live. Updated 23 Dec 2026: shared_with_me read in code at v8.4.0 (SharedTools, the people-sharing flag, off in production), not run against the hosted service. Updated 24 Dec 2026: the end of a listen stream with its token, read in code and ran in McpNoticeGrantTest at hypersona-app abae64b4; not run against staging or production. Merge once that is live. Updated 27 Dec 2026, read in code at hypersona-app v8.6.0 (3748da37), not run against the hosted service: set_home is gone and Hypersona alone chooses a home folder (ShapeHomeTest checks the tool list), and a new home folder takes the plural of the kind's label (KindPlural). Updated 28 Dec 2026: the search by fields and words ran against an instance of v8.6.0 (3748da37) in the sandbox profile with the search on: find with content, metadata, sort and cursor, and the tool errors. The refusal with storage was read in code (IndexTools). The hosted service has it on since 28 Dec 2026, stated by the team and not run there."
 ---
 
 The MCP (Model Context Protocol) endpoint is `{base}/mcp`, over Streamable HTTP. `{base}` is the address of the Hypersona service. The legacy SSE paths `/mcp/sse` and `/mcp/messages/*` are denied. The tools read and write the same documents as LWS (Linked Web Storage), at the same IRIs.
@@ -37,7 +37,7 @@ To find and read documents:
 
 | Tool | Arguments | What it does |
 | --- | --- | --- |
-| `find` | `type`, `shape`, `cursor` | Documents of a type, or that declare a shape, wherever they are. |
+| `find` | `type`, `shape`, `content`, `metadata`, `sort`, `cursor` | Documents of a type, or that declare a shape, wherever they are. With a shape it also [searches by fields and words](#search-by-fields-and-words). |
 | `browse` | `container`, `cursor` | One page of a container. Omit `container` for the root. |
 | `read` | `iri`, `frame` | One document with its `version`. |
 | `read_many` | `iris` | Up to 100 documents in one call, each as `read` returns it. |
@@ -54,7 +54,6 @@ To write:
 | `set_metadata` | `iri`, `jsonld` or `turtle`, `version` | Replaces the metadata. `version` is the one from `read_metadata`. |
 | `create_container` | `container`, `title` | Creates an empty container named `title`. |
 | `delete_resource` | `iri`, `version` | Deletes one resource and its metadata. |
-| `set_home` | `shape`, `container` | Makes a container the shape's home folder. Only the storage owner may call it. |
 
 To add a new kind to ShapeHub:
 
@@ -76,6 +75,37 @@ To ask the person for access:
 - **Counts.** A count in `types` is the same number `find` with that type gives as `total`.
 - **Home folders.** In `types`, a type that is the class of a shape with a home folder lists it in `homes`, as `shape` and `container`. In `browse`, a shape's home folder lists that shape in `homeOf`, and `holds` lists the shapes of the documents a folder holds at any depth. Hypersona sets both, and each shows only shapes you may read.
 
+### Search by fields and words
+
+With a `shape`, `find` takes conditions on the fields that the shape's package marks as searchable. `content` holds conditions on the document and `metadata` on its metadata, each by the field's short name. All of them must hold. This finds the open to-dos about an invoice that are due in the week of 21 December, the first due first:
+
+```json
+{
+  "shape": "todo@1#Todo",
+  "content": {
+    "name": { "match": "invoice" },
+    "actionStatus": "PotentialActionStatus",
+    "due": { "gte": "2026-12-21", "lte": "2026-12-27" }
+  },
+  "sort": { "content": "due" }
+}
+```
+
+| Condition | Example |
+| --- | --- |
+| A value | `"tags": "work"` |
+| One of several values | `"tags": ["work", "health"]` |
+| A range of a date or a number, with `gte`, `gt`, `lte` and `lt` | `"due": {"gte": "2026-12-21", "lte": "2026-12-27"}` |
+| All these words in a text | `"name": {"match": "invoice ghent"}` |
+
+- **The title.** `"metadata": {"title": {"match": "ghent"}}` works for every kind. A note is a file, so all its searchable fields are in `metadata`. The text inside a file is not searched.
+- **Sorting.** `sort` names one date or number field, as `{"content": "due"}` or `{"metadata": "learned"}`, with `"order": "desc"` for the other way. Documents without the field come last.
+- **Refusals.** A field that is not searchable is a tool error that lists the ones that are, so an agent can correct the call itself. So is a value that does not fit, or a search past a [limit](../limits/#sizes).
+- **Not with `storage`.** What another person shares is found by shape only.
+- **Delay.** A new or changed document is found this way about a second after the write.
+
+Days, words, choices and access follow the same rules as [the search over LWS](../lws/#search-by-fields-and-words).
+
 ### Read documents
 
 `read` returns RDF as JSON-LD, and a text file (Markdown, plain text, JSON, XML, YAML) as its text, with its `iri` and `mediaType`. A file that is not text, such as a PDF, is a tool error that names its media type and size; read it over LWS, which serves the stored bytes at the same IRI.
@@ -87,10 +117,9 @@ For a file that declares no kind, `read_metadata` also names the kind the servic
 ### Write documents
 
 - **Content.** `content` is a string: send JSON-LD as JSON text, with an `@context`. `shape` declares the shape in the same write. A media type that is neither text nor RDF, such as a PDF or an image, is a tool error: store those files over LWS.
-- **Where it goes.** Leave `container` out to store the document in the shape's home folder in the storage root, titled with the kind's plural ("Todos" for Todo). Hypersona makes the folder when the person grants create on the shape, or on the first such call. Content with no shape needs a `container`.
+- **Where it goes.** Leave `container` out to store the document in the shape's home folder in the storage root, titled with the plural of the kind's label ("To-dos" for a to-do). Hypersona chooses and makes the folder, and no tool changes which one it is. It makes it when the person grants create on the shape, or on the first such call. Content with no shape needs a `container`.
 - **Metadata.** `set_metadata` must keep the `dcterms:conformsTo` the metadata has, or declare a kind that extends it: taking a kind away needs a grant that names that kind itself. The result names `iri` and its `version`, with the metadata's IRI and new version in `metadata` and `metadataVersion`.
 - **Delete.** `delete_resource` deletes exactly the resource you name, with the `version` from `read`, or from `browse` for a container. A container must be empty first. The storage root and metadata resources cannot be deleted.
-- **Home.** After `set_home`, new documents go to the new home; documents stored before stay where they are.
 
 ### Write with a shape
 
@@ -146,7 +175,7 @@ The result has a `status`:
 - **Shape check.** A write that declares a shape is checked before it is stored. A refusal is a tool error whose text carries `detail` and `violations`. If neither the `shape` argument nor the metadata declares a shape, the content is not checked. A type in the content does not select a shape.
 - **Naming a node.** `update_facts` matches facts by subject. A node with no `@id` in the stored document cannot be named, so a `remove` does not match it.
 - **Stored form.** After `update_facts` on a JSON-LD document, the stored bytes are the document's JSON-LD compacted with its own `@context`, not the text that was first sent. When the original has no single top-level object, or the result would nest too deep, they are expanded JSON-LD instead.
-- **Home folders.** A shape's home folder is a place, not a permission. Minor versions of a shape share one home. What an agent may see follows the shape wherever its documents are, so moving a home or storing a document elsewhere changes no access.
+- **Home folders.** A shape's home folder is a place, not a permission. Minor versions of a shape share one home. What an agent may see follows the shape wherever its documents are, so storing a document elsewhere changes no access.
 - **Results.** Each result has `content` text and the same data as `structuredContent`. A resource is always `iri` and its media type `mediaType`, except in `browse`, which returns the container as plain JSON with the keys of the LWS container representation (`id`, and `format` in `representations`) and no `@context`. The tool's output schema describes it.
 - **Errors.** A call that fails or is refused is a tool result with `isError: true`, not a JSON-RPC error, so the agent reads it. It has text and no `structuredContent`, except `publish_package`, whose `invalid` and `declined` answers keep their result with `status`. A refusal from the grant also names its code in `_meta["org.hypersona/denial"]`: `error`, `error_description`, `error_uri`, and for an approval ask `approval_url` and `approval_request`.
 
@@ -168,7 +197,7 @@ The approval address is `{base}/consent/approve/{requestId}`. The person opens i
 
 `resources/read` on a stored document's IRI returns the bytes LWS would serve. On a container's IRI it returns the `browse` listing as `application/json`. `resources/list` exposes the Hypersona JSON-LD context. It is not a catalogue of stored documents.
 
-A committed write, from LWS or MCP, sends `notifications/resources/updated` to that persona's listeners. A create notifies the parent container. At most 32 listen streams stay open for one persona.
+A committed write, from LWS or MCP, sends `notifications/resources/updated` to that persona's listeners. A create notifies the parent container. At most 32 listen streams stay open for one persona. A listen stream ends with the access token that opened it, within 5 minutes, or at the next change after the token was revoked. Listen again with a new token and read again what you follow, since nothing missed in between is sent.
 
 ## Limits
 

@@ -4,7 +4,7 @@ description: "A grant records what one app or agent may do in one persona, kind 
 mode: explanation
 verified:
   commit: d99cf4c4ba7f89c09059460f825c952be1133839
-  evidence: "Read in code at this commit: grants per client and persona with read, create, modify and delete per shape; 404 for kinds the grant leaves out and 403 for a missing action; kinds that extend a kind (and the sensitive exception for Memory); a grant covering a whole major version; approvals that only add; a later connect that only adds (THU-815, ConsentFlowTest.aLaterSmallerAskOnTheConnectScreenAddsAndTakesNothingAway, ran at hypersona-app 1015bda); the grant read on every call; an app's asked kinds must stay switched on while an agent's may be switched off (ConnectView.vue, ConsentFlowTest per server.md). Ran in the server's consent, grant and permission tests at earlier commits, as recorded on the former Permissions page. The @ form of shape IRIs is served at this commit (server.md, Shapes)."
+  evidence: "Read in code at this commit: grants per client and persona with read, create, modify and delete per shape; 404 for kinds the grant leaves out and 403 for a missing action; kinds that extend a kind (and the sensitive exception for Memory); a grant covering a whole major version; approvals that only add; a later connect that only adds (THU-815, ConsentFlowTest.aLaterSmallerAskOnTheConnectScreenAddsAndTakesNothingAway, ran at hypersona-app 1015bda); the grant read on every call; an app's asked kinds must stay switched on while an agent's may be switched off (ConnectView.vue, ConsentFlowTest per server.md). Ran in the server's consent, grant and permission tests at earlier commits, as recorded on the former Permissions page. The @ form of shape IRIs is served at this commit (server.md, Shapes). 27 Dec 2026: sharing between people is on in production since 26 Dec (thundr-be/infra 98); that https://app.hypersona.org/.well-known/webfinger answers 400 without a resource, and not 404, ran on 27 Dec. Read in code at app 8.5.0: SharedPermission, SharedReads (the grant needs the permission to see what people share)."
 ---
 
 An app or agent can do only what the person gave it: in one persona, for the kinds of data they chose, and for each kind only the actions they allowed (see, add, change or delete). The record of that choice is a **grant**. Everything else on this page follows from one more fact: the server reads the grant on every request, so what the person did not give is not there for the client, and what they take back is gone on the next call.
@@ -45,7 +45,7 @@ For an app that may see to-dos and nothing else, a note answers `404 Not Found`,
 
 That is deliberate: a `403 Forbidden` would tell the app that something is there. Folders are the exception, so every connected client can find its way around, but inside them it sees only the documents its grant covers. A write the grant does not allow answers `403`, because the app already knows what it tried to write.
 
-A grant never crosses from one persona to another. A token for one persona is refused on another persona's addresses.
+A grant never crosses from one persona to another. A token for one persona is refused on another persona's addresses. What other people share with the person is a permission of its own: an app sees it only when the person allows that too.
 
 ## A kind covers the kinds that extend it
 

@@ -1,5 +1,54 @@
 # Changelog
 
+## [1.7.0](https://github.com/hypersona-org/developer-docs/compare/v1.6.0...v1.7.0) (2026-12-28)
+
+
+### Features
+
+* explain how to search by fields and words ([#102](https://github.com/hypersona-org/developer-docs/issues/102)) ([616b7ba](https://github.com/hypersona-org/developer-docs/commit/616b7baf45b4808f6360f97a311d9d767fc687dd))
+
+
+### Bug Fixes
+
+* **reference:** move to SDK 0.17.1, with one event stream and the rest of a refused batch ([#101](https://github.com/hypersona-org/developer-docs/issues/101)) ([72fa454](https://github.com/hypersona-org/developer-docs/commit/72fa454a02203c3dfffdfdcc28f91d14917eb8b3))
+
+## [1.6.0](https://github.com/hypersona-org/developer-docs/compare/v1.5.0...v1.6.0) (2026-12-28)
+
+
+### Features
+
+* describe service version 8.6.0 ([#93](https://github.com/hypersona-org/developer-docs/issues/93)) ([b479312](https://github.com/hypersona-org/developer-docs/commit/b479312bd2995e64a5d156f38b36c78986ba9f9e))
+* explain how an app shows repeating events ([#99](https://github.com/hypersona-org/developer-docs/issues/99)) ([a54523e](https://github.com/hypersona-org/developer-docs/commit/a54523e3038c4fbe2150fd65cf7c16762070ed78))
+
+
+### Bug Fixes
+
+* move to SDK 0.17.0, with the small mark on the Connect button ([#98](https://github.com/hypersona-org/developer-docs/issues/98)) ([10b6e07](https://github.com/hypersona-org/developer-docs/commit/10b6e07eac1724bef40dd2c79ced69d0695c9634))
+
+## [1.5.0](https://github.com/hypersona-org/developer-docs/compare/v1.4.1...v1.5.0) (2026-12-27)
+
+
+### Features
+
+* explain how an app shares with other people ([#94](https://github.com/hypersona-org/developer-docs/issues/94)) ([5fc975c](https://github.com/hypersona-org/developer-docs/commit/5fc975c50770e273411fd28477524504d04751df))
+* explain how to work while the person is away ([#95](https://github.com/hypersona-org/developer-docs/issues/95)) ([ca65159](https://github.com/hypersona-org/developer-docs/commit/ca65159dc98bef29702174c8a9528b21c22ebf78))
+* use the small Hypersona mark as the tab icon ([#96](https://github.com/hypersona-org/developer-docs/issues/96)) ([b14cde5](https://github.com/hypersona-org/developer-docs/commit/b14cde59fe31ee978829ca74678bdcc7785ad368))
+
+
+### Bug Fixes
+
+* say that Free has three invited people for each app for now ([#85](https://github.com/hypersona-org/developer-docs/issues/85)) ([02d8966](https://github.com/hypersona-org/developer-docs/commit/02d896678e2ff73f2eaa689f9b6c0571be9a79bb))
+
+## [1.4.1](https://github.com/hypersona-org/developer-docs/compare/v1.4.0...v1.4.1) (2026-12-27)
+
+
+### Bug Fixes
+
+* bring the page about Hypersona Build up to version 0.16.0 ([#89](https://github.com/hypersona-org/developer-docs/issues/89)) ([b608ce1](https://github.com/hypersona-org/developer-docs/commit/b608ce1c2b1f143c1f13c6c6d3f202fe9ee11692))
+* describe tokens whose subject is the person ([#84](https://github.com/hypersona-org/developer-docs/issues/84)) ([68d0983](https://github.com/hypersona-org/developer-docs/commit/68d0983d2d16a5fc188befec9d9ea002963da7b8))
+* name only the assistant for looking at shared things ([#92](https://github.com/hypersona-org/developer-docs/issues/92)) ([c2ad60e](https://github.com/hypersona-org/developer-docs/commit/c2ad60e83696874bfd79556c2f69f3fc2297851b))
+* say that sharing between people, end dates and history are live ([#91](https://github.com/hypersona-org/developer-docs/issues/91)) ([a8dc80e](https://github.com/hypersona-org/developer-docs/commit/a8dc80e46bf5b47474442cc84c2ab75d05bca198))
+
 ## [1.4.0](https://github.com/hypersona-org/developer-docs/compare/v1.3.0...v1.4.0) (2026-12-23)
 
 
