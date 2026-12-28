@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.9.0](https://github.com/hypersona-org/developer-docs/compare/v1.8.0...v1.9.0) (2026-12-28)
+
+
+### Features
+
+* add a tutorial on a server that works while the person is away ([#109](https://github.com/hypersona-org/developer-docs/issues/109)) ([10e8830](https://github.com/hypersona-org/developer-docs/commit/10e883056684cc21eb751b1b5b2716112369619c))
+
 ## [1.8.0](https://github.com/hypersona-org/developer-docs/compare/v1.7.0...v1.8.0) (2026-12-28)
 
 
