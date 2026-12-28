@@ -162,3 +162,28 @@ The current Hypersona access token, or undefined when there is none or it expire
 #### Implementation of
 
 [`TokenSource`](/reference/api/interfaces/tokensource/).[`token`](/reference/api/interfaces/tokensource/#token)
+
+***
+
+### visit()
+
+> **visit**(`storage`): `Required`\<[`TokenSource`](/reference/api/interfaces/tokensource/)\>
+
+A token source for another persona's storage that shares something with this person: trades this
+session's own access token for a short visit token (RFC 8693 token exchange, `resource` the other storage) and
+trades again shortly before it lapses. Pass it as `auth` to `createClient({ storage, auth: session.visit(storage) })`
+to read, and where the sharer allowed it change, add or remove, what is shared. The server checks every request
+against the share and the app's own grant, so a stopped share closes the next read.
+
+`fresh()` throws an `OAuthError`: `access_denied` while the person has not let the app see what is shared with them,
+`invalid_target` for an address that is no other persona's storage, `invalid_grant` once the app's own grant ended.
+
+#### Parameters
+
+##### storage
+
+`string`
+
+#### Returns
+
+`Required`\<[`TokenSource`](/reference/api/interfaces/tokensource/)\>

@@ -30,7 +30,7 @@ You can invite the few people you make an app for: a partner, a friend, a small 
 
 - **They use their own account.** Each person connects the app with their own Hypersona and approves its kinds of data on the consent screen, as for any app. The consent screen tells them you invited them and that Hypersona has not reviewed the app. An invitation shares no data between people.
 - **The address must be verified.** A person counts as invited when the account they sign in with has that email address and Hypersona verified it at their latest sign-in.
-- **How many people.** Your plan sets how many people each app can have besides you: 1 on Free, 5 on Plus and 10 on Pro. When you cannot invite more people, the page says so; the people you invited stay.
+- **How many people.** Your plan sets how many people each app can have besides you: 3 on Free for now, 5 on Plus and 10 on Pro. When you cannot invite more people, the page says so; the people you invited stay.
 - **One invitation email.** Hypersona sends one email per person and app. Taking someone out and inviting them again within 30 days sends none, and Hypersona sends at most 10 invitation emails a day for your account. The person can use the app either way.
 - **Taking someone out** ends their access at once: Hypersona turns off the app's access in every persona of theirs, the way Turn off does. What they stored stays theirs. Choosing **Only me** takes everyone out, after the page asks.
 

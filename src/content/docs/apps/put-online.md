@@ -18,7 +18,7 @@ The build and the client ID steps ran on 21 December 2026. Hypersona has not yet
 | When | Who can connect |
 | --- | --- |
 | You registered the app | Only you |
-| You invited people | You and them: 1 person on the Free plan, 5 on Plus, 10 on Pro |
+| You invited people | You and them: 3 people on the Free plan for now, 5 on Plus, 10 on Pro |
 | Hypersona reviewed the app | Anyone |
 
 Anyone who has the address can open the page. Only the people in this table get past **Connect with Hypersona**.

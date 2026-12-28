@@ -17,6 +17,5 @@ These are the next things Hypersona ships. They are plans, not promises of a dat
 
 ## After that
 
-- **Background access for services.** A service of yours reads and writes on the person's behalf while they are away.
 - **Bring your assistant's memory.** A person imports an assistant's export and keeps the typed things they choose.
 - **Teams.** Personas shared by a group, and sharing with a group.

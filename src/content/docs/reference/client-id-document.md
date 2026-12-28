@@ -4,7 +4,7 @@ description: "The checks Hypersona runs on an app's client ID document, what eac
 mode: reference
 verified:
   commit: c1dc9a1a1026549877f74f3f6a724954d2a4053d
-  evidence: "Phone and desktop redirects (THU-459, app 8.3.0): read in code at 59c655e7 (PrivateUseScheme, Redirects, ClientRegistrationRules) and ran there in PrivateUseSchemeTest, ClientRegistrationRulesTest, DocumentChecksTest, AuthorizationServerTest.aPhoneAppSignsInOnItsOwnSchemeAndOnAnyLoopbackPort and ConsentBrowserTest; not tried on a phone. Every check, its order and its message were read in code (ClientMetadataDocument, RemoteClientMetadata, DeveloperClients) and run in DocumentChecksTest, RemoteClientMetadataTest and DeveloperClientLinksTest (THU-585), and review-owner in DeveloperClientOwnershipTest (THU-856), not run against an instance."
+  evidence: "Phone and desktop redirects (THU-459, app 8.3.0): read in code at 59c655e7 (PrivateUseScheme, Redirects, ClientRegistrationRules) and ran there in PrivateUseSchemeTest, ClientRegistrationRulesTest, DocumentChecksTest, AuthorizationServerTest.aPhoneAppSignsInOnItsOwnSchemeAndOnAnyLoopbackPort and ConsentBrowserTest; not tried on a phone. Every check, its order and its message were read in code (ClientMetadataDocument, RemoteClientMetadata, DeveloperClients) and run in DocumentChecksTest, RemoteClientMetadataTest and DeveloperClientLinksTest (THU-585), and review-owner in DeveloperClientOwnershipTest (THU-856), not run against an instance. Updated 27 Dec 2026: a document with id and authentication registered, and one without client_id was refused, on a local server at version 8.5.0 (8b74a874)."
 ---
 
 Your app's client ID is the address of its client ID document, a small JSON file that describes the app. Hypersona checks that document in thirteen steps. The first ten must pass to register the app. All of them must pass to ask for review.
@@ -26,6 +26,8 @@ A good document looks like this:
   "logo_uri": "https://app.example/logo.png"
 }
 ```
+
+An app whose server [works while the person is away](../../how-to/sign-in-as-a-service/) adds `id`, the same address as `client_id`, and its public keys under `authentication`. An `id` that names another address makes the document unreadable.
 
 ## Address
 
