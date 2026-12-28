@@ -7,7 +7,7 @@ verified:
   evidence: "The exchange ran against 34127fa. The resource as the requested address and its realm as aud ran in TokenExchangeTest of hypersona-app THU-1127 (LWS OAuth profile, w3c/lws-protocol 44b0657). The grant check and the grant_id claim were read in code at this commit (TokenExchange, ConsentTokens.issueExchange). Updated 26 Dec 2026 for the switch to one identifier per person (HYPERSONA_OP_SUBJECT=person, THU-384), merge and release only once it is on in production. Read in code at hypersona-app v8.5.0 (TokenExchange, and AuthorizationServerTest.fromTheSwitchAnIdTokenIsExchangedOnlyForThePersonaOfItsConnection); not run against production."
 ---
 
-Token exchange turns an ID token into a five-minute access token for one persona's storage. It follows RFC 8693, and the token it returns is an RFC 9068 `at+jwt`. It exists because the LWS (Linked Web Storage) protocol authenticates clients this way.
+Token exchange turns an ID token into a five-minute access token for one persona's storage. It follows RFC 8693, and the token it returns is an RFC 9068 `at+jwt`. It exists because the LWS (Linked Web Storage) protocol authenticates clients this way. To open the storage of someone who shares with your person, trade an access token instead: see [Open what others share](../../apps/shared-with-you/).
 
 ```mermaid
 sequenceDiagram
