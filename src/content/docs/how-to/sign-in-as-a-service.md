@@ -9,7 +9,7 @@ verified:
 
 Your server can work on a person's data while they are away: write a digest each morning, or bring in new events each night. The person allows it once, on the screen where they connect your app. From then on your server signs in with its own key, sees only what they allowed, and stops the moment they say so.
 
-This takes a server. An app that runs only in the browser has nowhere to keep the key.
+This takes a server. An app that runs only in the browser has nowhere to keep the key. To see it all work once before you build your own, follow [Build a calendar that updates while the person is away](../../learn/club-calendar/).
 
 ## Before you start
 
