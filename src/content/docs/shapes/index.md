@@ -39,7 +39,7 @@ ShapeHub lists the packages everyone may use. People browse it at `https://shape
 - A **JSON-LD context**, which maps short names such as `name` to IRIs. A document points at it with `@context`.
 - A **JSON Schema**, which your app can use to check a document before sending it.
 
-Hypersona ships packages for to-dos, notes and memories, people, calendar events, journal entries, documents, slide decks and files. A developer can [publish their own](./publish/) under their developer name: [Make your first shape package](./first-package/) is the tutorial. Pick an existing kind when one fits: every app and agent that reads it then works with your data.
+Hypersona ships packages for everyday things such as to-dos, notes, people, events, recipes, places and files: [Hypersona's own kinds](./hypersona-kinds/) lists them all. A developer can [publish their own](./publish/) under their developer name: [Make your first shape package](./first-package/) is the tutorial. Pick an existing kind when one fits: every app and agent that reads it then works with your data.
 
 ## A document opts in by declaring the shape
 
@@ -51,9 +51,9 @@ A document that declares no shape is stored as it is. Its `@type` alone does not
 
 ## A plain file has a kind too
 
-A Markdown note or a PDF is not a document of properties, but it is still a kind of data a person can approve. A file kind is a shape whose content is a file of one media type. The service ships four base kinds: Markdown file, Plain text file, PDF and Image.
+A Markdown note or a PDF is not a document of properties, but it is still a kind of data a person can approve. A file kind is a shape whose content is a file of one media type. The service ships [base kinds](./hypersona-kinds/#files) for text, PDFs, pictures, video, audio, data and office files.
 
-A file saved with no shape gets the base kind of its media type, so a Markdown note is a Markdown file without the client doing anything. A file of a media type with no base kind, such as CSV, has no kind. The service sets the kind itself: it shows as a `type` link on the file and beside the metadata an agent reads, and a client cannot set or remove it.
+A file saved with no shape gets the base kind of its media type, so a Markdown note is a Markdown file without the client doing anything. A file of a media type with no base kind, such as a zip, has no kind. The service sets the kind itself: it shows as a `type` link on the file and beside the metadata an agent reads, and a client cannot set or remove it.
 
 ## A shape can extend another
 
@@ -82,7 +82,7 @@ A shape is worth most when many apps use it. A to-do that Folio Tasks, a calenda
 
 Reuse also costs the person less. A person approves a kind once for each app. An app that asks for a kind the person already shares with other apps asks for something they recognise. An app that asks for a new kind asks them to trust one more description of their data.
 
-So start from ShapeHub:
+So start from [Hypersona's own kinds](./hypersona-kinds/) and the rest of ShapeHub:
 
 - **A kind fits as it is.** Use it. Your app reads what other apps wrote, and theirs read yours.
 - **A kind almost fits.** Use it, and keep what it lacks in a kind of your own that points at it by address. If it should grow, ask its maker for a new minor version.
