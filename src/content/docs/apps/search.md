@@ -68,7 +68,7 @@ A note is a file, so its searchable fields are in its metadata. This finds the n
 }
 ```
 
-The text inside a file is not searched. [Search by fields and words](../../reference/lws/#search-by-fields-and-words) has every rule for days, words and sorting.
+The text inside a file is not searched, and of a long document only [the first 10,000 characters](../../reference/limits/#sizes) of its searchable text are. [Search by fields and words](../../reference/lws/#search-by-fields-and-words) has every rule for days, words and sorting.
 
 ## Get the next page
 
@@ -89,7 +89,10 @@ async function search(session, base, personaId, body) {
       headers: { 'Content-Type': 'application/vnd.hypersona.search+json' },
       body: JSON.stringify(body),
     })
-    if (!response.ok) throw new Error((await response.json()).detail)
+    if (!response.ok) {
+      const problem = await response.json().catch(() => ({}))
+      throw new Error(problem.detail ?? `The search answered ${response.status}`)
+    }
     found.push(...(await response.json()).items)
     url = links(response.headers, 'next')[0]
   }

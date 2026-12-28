@@ -163,7 +163,7 @@ Each field takes a list of conditions, which must all hold:
 - **Fields.** A package [marks its searchable fields](../../shapes/package-terms/#searchable-fields). The marks of the newest version of a major count for documents of the older ones too. The content of a file is not searched, so a file kind such as `notes@1#Note` has its fields in the metadata.
 - **Choices and links.** A member of a choice list is its short name or its address. A link is an absolute address.
 - **Days.** On a date-time field, a day such as `2026-12-24` is the whole of that day: `lte` includes it, `gt` starts after it. A day or a time without a zone is in UTC. A list of values takes date-times only.
-- **Words.** Capitals and accents do not matter. The last word may be the start of a word when it has three letters or more and nothing follows it: `inv` finds "invoice", `in` does not.
+- **Words.** Capitals and accents do not matter. The last word may be the start of a word when it has three letters or more and nothing follows it: `inv` finds "invoice", `in` does not. Only the first 10,000 characters of a document's searchable text are looked at, all its text fields together.
 - **Order.** Documents without the sort field come last. Without `sort` the order means nothing.
 - **Pages.** `next` is not a link to `GET`: send the same body to it. There is no `first` link. With another body, `next` is HTTP 404.
 - **Access.** The search needs read on the shape, as any search by shape does. `totalItems` counts only what the token may read. What another person shares is found by kind only: a condition on fields there is HTTP 422.

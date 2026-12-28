@@ -86,7 +86,7 @@ The datatypes the check knows are `xsd:string`, `xsd:boolean`, `xsd:dateTime`, `
 
 ## Searchable fields
 
-Apps and agents can [search a kind by its fields](../../apps/search/), but only by the properties its package marks. Mark what people look things up by, and leave out long or private text.
+Apps and agents can [search a kind by its fields](../../apps/search/), but only by the properties its package marks. Mark what people look things up by, and leave out private text and long text: a search covers only the first 10,000 characters of a document's marked text.
 
 ```turtle
 :Book-name a hsd:Property ;
