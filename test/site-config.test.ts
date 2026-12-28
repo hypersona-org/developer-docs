@@ -32,7 +32,7 @@ test('publishes the developer site', () => {
   assert.deepEqual(starlightOptions.sidebar.map(entry => entry.label), [
     'Start',
     'Understand Hypersona',
-    'Build the To-do app',
+    'Learn by building',
     'Guides',
     'Inside Hypersona',
     'Reference',

@@ -24,7 +24,7 @@ Source: `docs/src/content/docs/`. Readers: developers who build apps and agents 
 | --- | --- | --- | --- |
 | Start | Hypersona for developers, Quickstart, Try it with an agent | Decide, then get a first result | Rewritten 2 Dec. The quickstart runs the To-do app and shows its code (Laurens chose code first, 2 Dec); the agent page needs no code. |
 | Understand Hypersona | How Hypersona works, Personas, Shapes and ShapeHub, Storage, Grants and consent, Apps and agents | The model, one noun per page | Rewritten 2 Dec. Grants and consent replaces Permissions (redirect kept). |
-| Build the To-do app | Build a to-do app with no backend, How the To-do app works | Learn by building one real app | Tutorial ran 2 Dec against a local server, Folio Tasks included; the code walkthrough is new. |
+| Learn by building | Build a to-do app with no backend, How the To-do app works, Build a calendar that updates while the person is away | Learn by building a real app, first in the browser and then with a server | Tutorial ran 2 Dec against a local server, Folio Tasks included; the code walkthrough is new. |
 | Guides | TypeScript SDK, Agents and MCP, LWS over HTTP, ShapeHub, Ship your app | Do one task with one interface | Grouped by interface 2 Dec. Page rewrites follow in a second pull request. |
 | Inside Hypersona | One to-do, an app, and an agent; versions, discovery, security | How the server does it | Grouped 2 Dec. The worked example still uses slash IRIs and hand-written grants; "A request, step by step" and "A write, step by step" are to write. |
 | Reference | TypeScript SDK and API, LWS, MCP, OAuth, client ID document, package terms, errors, limits | Look up a fact | Shape IRIs move to the @ form with PR 728. |
