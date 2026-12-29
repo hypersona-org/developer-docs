@@ -24,9 +24,9 @@ Storage errors are `application/problem+json` when they carry a body. An HTTP 40
 | 406 | A container read whose `Accept` admits none of its listing types, such as `text/turtle` alone. |
 | 409 | Delete of a container that has members. A patch that does not apply. A change to a server-managed link. Adding a persona to an account that has as many as it may: `persona_limit`. |
 | 412 | A precondition failed: `If-Match`, `If-None-Match` or `If-Unmodified-Since` on a write, and nothing was written, or `If-Match` or `If-Unmodified-Since` on a read. A write with `If-Match` ignores `If-Unmodified-Since`. |
-| 413 | The body or a patch is over the limit. |
+| 413 | The body is over the limit, or a JSON Patch has too many operations. |
 | 415 | A media type that is not accepted for metadata or a patch. |
-| 422 | The document does not match a declared shape, the shape is unknown, the declaration is on a container, or the content is not RDF. Nothing was stored. |
+| 422 | The document does not match a declared shape, the shape is unknown, the declaration is on a container, or the content is not RDF. Or a JSON Patch makes the document too long or too deep, or takes too much work: see [Limits](../limits/). Nothing was stored. |
 | 429 | Too many requests from one caller or address in a minute. `Retry-After` says when to try again. Nothing was done. See [Limits and quotas](../limits/#request-rates). |
 | 503 | Too many writes are waiting on one resource. `Retry-After` is set. Nothing was written. |
 | 507 | The persona's storage is full: the write would pass its quota. The problem body has `code` `quota_exceeded`. Nothing was written. See [Storage quota](#storage-quota). |

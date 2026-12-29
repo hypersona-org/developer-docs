@@ -73,8 +73,8 @@ export const starlightOptions = {
       },
     }),
   ],
-  // Seven groups, each one level deeper than the one before (docs rewrite, 2 Dec 2026): start, the model, the To-do
-  // app, guides by interface, how the server works inside, reference. Platform pages come last. Pages keep their
+  // Seven groups, each one level deeper than the one before (docs rewrite, 2 Dec 2026): start, the model, two
+  // apps to build, guides by interface, how the server works inside, reference. Platform pages come last. Pages keep their
   // addresses where they can; a moved page leaves a redirect below.
   sidebar: [
     {
@@ -111,10 +111,11 @@ export const starlightOptions = {
       ],
     },
     {
-      label: 'Build the To-do app',
+      label: 'Learn by building',
       items: [
         { label: 'Build a to-do app with no backend', link: '/learn/todo-app/' },
         { label: 'How the To-do app works', link: '/learn/todo-app-code/' },
+        { label: 'Build a calendar that updates while the person is away', link: '/learn/club-calendar/' },
       ],
     },
     {
@@ -187,6 +188,7 @@ export const starlightOptions = {
         { label: 'MCP tools', link: '/reference/mcp/' },
         { label: 'OAuth endpoints and tokens', link: '/reference/oauth/' },
         { label: 'Client ID document checks', link: '/reference/client-id-document/' },
+        { label: 'Hypersona\'s own kinds', link: '/shapes/hypersona-kinds/' },
         { label: 'Package terms', link: '/shapes/package-terms/' },
         { label: 'Errors', link: '/reference/errors/' },
         { label: 'Limits and quotas', link: '/reference/limits/' },

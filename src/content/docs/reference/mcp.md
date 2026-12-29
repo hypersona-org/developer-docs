@@ -203,7 +203,7 @@ A committed write, from LWS or MCP, sends `notifications/resources/updated` to t
 
 | Limit | Value |
 | --- | --- |
-| Largest `content` that `create_resource` or `replace_resource` stores | 10 MiB of UTF-8 |
+| Largest `content` that `create_resource` or `replace_resource` stores, and largest document or metadata that `update_facts` or `set_metadata` stores | 10 MiB of UTF-8 |
 | Largest MCP request, all arguments together | 16 MB |
 | Largest document `read` parses | 10 MiB |
 | Largest model `read` frames | 50,000 triples |
