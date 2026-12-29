@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.0](https://github.com/hypersona-org/developer-docs/compare/v1.9.0...v1.10.0) (2026-12-29)
+
+
+### Features
+
+* explain how an app works in several personas ([312f1f4](https://github.com/hypersona-org/developer-docs/commit/312f1f4bb6815bd3cc524b8543e119a61cb98906))
+
 ## [1.9.0](https://github.com/hypersona-org/developer-docs/compare/v1.8.0...v1.9.0) (2026-12-28)
 
 
