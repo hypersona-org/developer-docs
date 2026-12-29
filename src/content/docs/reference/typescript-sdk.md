@@ -496,7 +496,7 @@ When a connection completes for another persona than the one before, the session
 
 A client made with the session itself sends each address the token of the persona it belongs to, and no token to a storage the app is not connected in.
 
-When the list changes, in this tab or another, the session fires `personas-changed` (`PERSONAS_CHANGED_EVENT`). `detail.added` holds entries, and `detail.removed` the `storage` and `name` of each persona that the person turned the app off in or that was signed out.
+When the list changes, in this tab or another, the session fires `personas-changed` (`PERSONAS_CHANGED_EVENT`). `detail.added` holds entries, and `detail.removed` the `storage` and `name` of each persona the app has lost: the person turned it off there, its access there reached the end date, or it signed out.
 
 How many personas one approval gives is up to the server. From one whose metadata says `multiple_personas_supported`, several can come at once, and some of them a moment after `complete()`: `personas-changed` tells when.
 

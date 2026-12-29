@@ -4,7 +4,7 @@ description: "An app that shows Work and Personal side by side keeps a connectio
 mode: how-to
 verified:
   commit: 0e36a883
-  evidence: "On 29 Dec 2026 the example on this page, taken from the page and built with Vite, ran in Chromium against a local server of v8.7.1 (0e36a883), the version in production, with apps-several-personas off as there, and with @hypersona-org/sdk 0.18.1 from npm (THU-1259): connect in Personal, add Work with the button, add a to-do in each, reload, stay in Personal, come back with a refusal, add a third persona, turn the app off in Work and see it leave the list in two tabs. That every persona of a person lists and opens the same shared to-do, each after the person allowed it there, ran on 28 Dec 2026 in a temporary test on v8.7.0. Two personas on one device, with their rows and waiting writes apart and one live at a time, ran in the SDK tests (test/two-personas.test.ts, test/personas.test.ts). A connection of someone else on the same device, and visit of an entry in a browser, were read in code. Not run against the hosted service, and not in Safari, Firefox or on a phone."
+  evidence: "On 29 Dec 2026 the example on this page, taken from the page and built with Vite, ran in Chromium against a local server of v8.7.1 (0e36a883), the version in production, with apps-several-personas off as there, and with @hypersona-org/sdk 0.18.1 from npm (THU-1259): connect in Personal, add Work with the button, add a to-do in each, reload, stay in Personal, come back with a refusal, add a third persona, turn the app off in Work and see it leave the list in two tabs. That a persona whose end date has passed leaves the list in two tabs, and that the person can pick it again, ran the same day in the review of this page, with the same versions. That every persona of a person lists and opens the same shared to-do, each after the person allowed it there, ran on 28 Dec 2026 in a temporary test on v8.7.0. Two personas on one device, with their rows and waiting writes apart and one live at a time, ran in the SDK tests (test/two-personas.test.ts, test/personas.test.ts). A connection of someone else on the same device, and visit of an entry in a browser, were read in code. Not run against the hosted service, and not in Safari, Firefox or on a phone."
 ---
 
 Your app can show a person's Work and Personal to-dos in one list. The person connects it in one persona and adds others with a button, and the SDK keeps a connection for your app in each. Most apps need one persona and should stay with [one](../choose-a-persona/). Work in several only when your app puts them side by side, as a calendar or a to-do list does.
@@ -138,7 +138,7 @@ async function begin() {
 begin()
 ```
 
-`personas-changed` fires when a persona comes or goes, in every open tab. `detail.added` holds the new entries, one or more. `detail.removed` holds the `storage` of each persona your app has lost, because the person turned it off there or signed out: drop what you kept from that storage. Draw the list again on this event, also after `complete()`.
+`personas-changed` fires when a persona comes or goes, in every open tab. `detail.added` holds the new entries, one or more. `detail.removed` holds the `storage` of each persona your app has lost: the person turned it off there, its access there reached the end date, or it signed out. Drop what you kept from that storage. Draw the list again on this event, also after `complete()`.
 
 `disconnect()` signs out of all of them. The list is of the device, not of one account: someone else who signs in on the approval page adds their persona to it. On a shared device, call `disconnect()` before another person connects.
 
@@ -151,6 +151,6 @@ begin()
 
 - **The new persona is not there.** The person stayed in the persona they had, or came back without an answer. **Add a persona** asks again.
 - **`TypeError` when the session is made.** `multiplePersonas` was given together with `resource`, or without `access`.
-- **A persona disappears from `personas()`.** The person turned your app off there. The first request to its storage answers `401`, the entry goes, and the others go on. The person can add it again.
+- **A persona disappears from `personas()`.** The person turned your app off there, or its access there reached the end date. Each persona has an end date of its own, so they can go on different days. The first request to its storage answers `401`, the entry goes, and the others go on. The person can add it again.
 
 Every option is in the [TypeScript SDK reference](../../reference/typescript-sdk/#several-personas).
