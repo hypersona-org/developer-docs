@@ -117,6 +117,7 @@ Reads every member. Members that hold no node of this shape's class are skipped,
 or cannot be parsed; `options.skipped` hears of each. A member that is of this class but invalid (missing required
 value, text where a choice belongs) makes the call reject with a ShapeMismatchError, so stored data is never
 silently dropped. A choice the binding does not know reads as its address (see `read`).
+A document that is deleted while the call reads is left out.
 
 #### Parameters
 

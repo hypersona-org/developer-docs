@@ -79,6 +79,18 @@ Hypersona issuer. Discovery fails if the resource names a different one.
 
 ***
 
+### multiplePersonas?
+
+> `optional` **multiplePersonas?**: `boolean`
+
+True is for an app that can show the data of more than one persona. The session holds a connection of its own in
+each, and `personas()` lists them. Needs `access` with the kinds of data the app asks for, and no `resource`.
+A server that says it can (`IssuerMetadata.multiplePersonasSupported`) lets the person pick several on one consent
+screen. At any other each approval is for one persona, and `start({ persona: 'ask' })` adds the next. An approval
+by someone else on the same device adds to the list too: `disconnect()` comes before another person connects.
+
+***
+
 ### now?
 
 > `optional` **now?**: () => `number`

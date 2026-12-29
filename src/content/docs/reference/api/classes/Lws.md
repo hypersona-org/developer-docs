@@ -354,7 +354,8 @@ Reads a resource. `accept` asks for a media type, such as `text/turtle` for an R
 
 Replaces the content. `conformsTo` names the shape version the content was written for: when the resource
 declares an older version of the same shape at the same major version, the server moves the declaration to it in
-the same write and checks the content against it. It declares nothing on a resource of another kind.
+the same write and checks the content against it. It declares nothing on a resource of another kind. LWS lets a
+`PUT` change content only, unless the request asks for its links with `Prefer: set-linkset`, so it does.
 
 #### Parameters
 

@@ -27,6 +27,14 @@ RFC 9207: the server says it adds `iss` to authorization responses.
 
 ***
 
+### multiplePersonasSupported?
+
+> `optional` **multiplePersonasSupported?**: `boolean`
+
+The server lets the person pick several personas for an app that asks (`multiplePersonas`).
+
+***
+
 ### pushedAuthorizationRequestEndpoint?
 
 > `optional` **pushedAuthorizationRequestEndpoint?**: `string`
