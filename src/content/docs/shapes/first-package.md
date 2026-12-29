@@ -43,7 +43,7 @@ npx hypersona shapes init bookshelf.ttl --developer acme --package bookshelf
 Next: edit it, then run hypersona check bookshelf.ttl
 ```
 
-The file is a package in Turtle with one shape, `Thing`, at version `0.1.0`. You replace it in the next step. `shapes init` writes this one file. For an app, `npx hypersona init --publish bookshelf` writes a `hypersona.json` with the package in it instead: [Publish shapes](../publish/) shows that way.
+The file is a package in Turtle with one shape, `Thing`, at version `1.0.0`. You replace it in the next step. `shapes init` writes this one file. For an app, `npx hypersona init --publish bookshelf` writes a `hypersona.json` with the package in it instead: [Publish shapes](../publish/) shows that way.
 
 ## 3. Describe a book
 
