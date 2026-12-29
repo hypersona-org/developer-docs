@@ -32,7 +32,7 @@ sends no such claim. Text to show, not an identifier.
 
 ### others?
 
-> `optional` **others?**: `OtherPersona`[]
+> `optional` **others?**: [`OtherPersona`](/reference/api/interfaces/otherpersona/)[]
 
 The other personas the person let the app in with the same approval, for an app that asked with
 `multiplePersonas`. The token reaches none of them: the session asks for a connection of its own in each.

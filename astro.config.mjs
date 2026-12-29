@@ -131,6 +131,7 @@ export const starlightOptions = {
             { label: 'Share with other people', link: '/apps/share/' },
             { label: 'Open what others share', link: '/apps/shared-with-you/' },
             { label: 'Let people choose a persona', link: '/apps/choose-a-persona/' },
+            { label: 'Work in several personas', link: '/apps/several-personas/' },
             { label: 'Work while the person is away', link: '/how-to/sign-in-as-a-service/' },
           ],
         },

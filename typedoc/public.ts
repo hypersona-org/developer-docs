@@ -29,6 +29,7 @@ export {
   exchangeCode,
   findStorage,
   parseCallback,
+  PERSONAS_CHANGED_EVENT,
   resourceMetadataFromChallenge,
 } from '../node_modules/@hypersona-org/sdk/dist/index.js'
 export type {
@@ -59,12 +60,15 @@ export type {
   AccessRequest,
   AuthorizationRequest,
   CallbackExpectations,
+  ConnectedPersona,
   Connection,
   Discovery,
   DiscoverOptions,
   ExchangeOptions,
   IssuerMetadata,
   OAuthErrorCode,
+  OtherPersona,
+  PersonasChangedDetail,
   PkceMaterial,
   ProtectedResourceMetadata,
   ServiceSessionOptions,
@@ -82,6 +86,7 @@ export type {
   SessionStore,
   Token,
   TokenSource,
+  VisitSource,
 } from '../node_modules/@hypersona-org/sdk/dist/index.js'
 export {
   CONNECT_ELEMENT_TAG,
