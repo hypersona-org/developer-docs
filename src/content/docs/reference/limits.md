@@ -64,7 +64,7 @@ Reads, Type Search and `tools/list` are not counted. A bucket refills gradually 
 | Links on a resource, besides server-managed links | 1,000 | `422` |
 | Shape violations in one answer | 100 | The rest are not listed. The check stops there, so the message says "at least" |
 | Text in one shape violation | 1,000 characters for each of `focus`, `path`, `value` and `message` | The text is cut |
-| Content the MCP `create_resource` and `replace_resource` tools store | 10 MiB | Tool error that points at LWS |
+| Content the MCP `create_resource` and `replace_resource` tools store, and the document or metadata that `update_facts` and `set_metadata` store after the change | 10 MiB | Tool error that points at LWS |
 | Document the MCP `read` tool parses | 10 MiB | Tool error that points at LWS |
 | Model the MCP `read` tool frames | 50,000 triples | Tool error that points at LWS |
 | Writers waiting on one resource | 16, for up to 5 seconds | `503` with `Retry-After` |
