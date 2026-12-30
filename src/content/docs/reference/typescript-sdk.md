@@ -223,11 +223,11 @@ When someone else changed the same document, the SDK merges per property. When b
 
 A write the server refuses for good is `failed`. `failure(key)` gives the server's `detail` and `status` and the row as it was `wanted`; `retry(key)` sends it again and `dismiss(key)` forgets it.
 
-When a write in a `batch` is refused, the ones after it are not sent. `notSent` on the failure lists them, so the app can say what is still to come. `retry(key)` sends the refused write and then those, and `dismiss(key)` forgets them all. A change to a row that someone else has changed since is not sent again, and a property that the person set in a newer change keeps the newer value. A new change to the refused row takes the place of the refused write and drops the rest. A later change to that row that waited already is sent with the refused change in it, and once it is stored, the rest is sent as well.
+When a write in a `batch` is refused, the ones after it are not sent. `notSent` on the failure lists them, so the app can say what is still to come. `retry(key)` sends the refused write and then those, and `dismiss(key)` forgets them all. Of those, a change is left out when someone else has changed one of its properties since, and a property that the person set in a newer change keeps the newer value. A new change to the refused row takes the place of the refused write and drops the rest. A later change to that row that waited already is sent with the refused change in it, and once it is stored, the rest is sent as well.
 
 Refused writes and conflicts stay on the device until the person decides, also after a reload, and every open tab of the app shows them. A refused new row is in no row after a reload, so list `failures()` when the app opens and in an `onStatus` listener. It gives every refused write, each with its `key`; a refused folder has `wantedFolder` in place of `wanted`. There is no limit on how many are kept, so give the person a way to retry or dismiss each one.
 
-A refused new row may be stored after all, because the answer got lost or another tab stored it. `retry(key)` doesn't store it a second time for as long as the server keeps its idempotency key, which is a day: what the person changed since is stored on that row. If the row was removed there since, `retry(key)` stores it again.
+A refused new row may be stored after all, because the answer got lost or another tab stored it. `retry(key)` doesn't store it a second time for as long as the server keeps its idempotency key, which is a day: what the person changed since is stored on that row. If the row was removed on the server since, `retry(key)` stores it again.
 
 ### Changes from other apps and devices
 
