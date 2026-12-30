@@ -139,7 +139,7 @@ A file that is not text, such as a PDF, is a tool error that names its media typ
 
 #### How a document came in
 
-A stored document can hold a request, and the person may not have written it. When the person did not write a document directly, `read` says so in one line before it, and `read_many` in the `origin` of the item. The line comes from Hypersona's own record of the writes, never from the document.
+When the person did not write a document directly, `read` says so in one line before it, and `read_many` in the `origin` of the item. The line comes from Hypersona's own record of the writes, never from the document.
 
 | Line | Who wrote it |
 | --- | --- |
