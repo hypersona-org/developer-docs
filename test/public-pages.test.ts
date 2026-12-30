@@ -17,7 +17,7 @@ export const LEAKS: ReadonlyArray<[RegExp, string]> = [
   [/\bhypersona-app\b/, 'names the private server repository'],
   [/\bthundr-be\//, 'names a private repository of the thundr-be organisation'],
   [/github\.com\/thundr-be\b/, 'links into the private thundr-be organisation'],
-  [/\bTHU-\d+\b/, 'names a Linear ticket, which readers cannot open'],
+  [/\b(?:THU|HYP)-\d+\b/, 'names a task or ticket of ours, which readers cannot open'],
   [/\b(?:pull request|PR) #?\d+\b/i, 'names a pull request of a private repository'],
   [/\bhypersona:8080\b/, 'prints the address of the CI test server'],
   [/\blocalhost:8080\b/, 'prints the address of a local server, which public readers do not run'],
@@ -110,6 +110,7 @@ test('finds what a public page must not print', () => {
     '1: names a private repository of the thundr-be organisation (thundr-be/)',
   ])
   assert.equal(leaks('Fixed in PR 812 (THU-860)').length, 2)
+  assert.equal(leaks('Fixed in HYP-412').length, 1)
   assert.deepEqual(leaks('The report names http://hypersona:8080'), ['1: prints the address of the CI test server (hypersona:8080)'])
   assert.deepEqual(leaks('Open https://app.hypersona.org and the To-do app on hypersona-org.'), [])
 })
