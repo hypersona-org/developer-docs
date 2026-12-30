@@ -11,12 +11,12 @@
     "coverage": "mkdir -p coverage && node --experimental-strip-types --experimental-test-coverage --test-reporter=lcov --import ./test/register.mjs --test test/site-config.test.ts test/public-pages.test.ts test/agents.test.ts > coverage/lcov.info"
   },
   "dependencies": {
-    "@astrojs/starlight": "0.43.3",
-    "@fontsource/chivo": "5.3.1",
-    "@fontsource/ibm-plex-sans": "5.3.1",
-    "@fontsource/jetbrains-mono": "5.3.1",
-    "@hypersona-org/sdk": "0.18.1",
-    "astro": "7.5.2",
+    "@astrojs/starlight": "0.43.4",
+    "@fontsource/chivo": "6.0.1",
+    "@fontsource/ibm-plex-sans": "6.0.1",
+    "@fontsource/jetbrains-mono": "6.0.1",
+    "@hypersona-org/sdk": "0.18.2",
+    "astro": "7.5.3",
     "astro-mermaid": "2.2.2",
     "mermaid": "12.4.1",
     "starlight-typedoc": "0.23.3",

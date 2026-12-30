@@ -19,7 +19,7 @@ flowchart LR
 
 ## A credential opens exactly one persona
 
-Every token is for one persona: a storage token names that persona's storage as its audience, `{base}/p/{personaId}/storage`. The token's subject is the person, `{base}/cid/o/{personId}`, and it is the same whichever persona they pick. So keep what your app stores under the storage address, not under the subject. A signed-in session belongs to the account that owns the persona.
+Every token of an app is for one persona: a storage token names that persona's storage as its audience, `{base}/p/{personaId}/storage`. The token's subject is the person, `{base}/cid/o/{personId}`, and it is the same whichever persona they pick. So keep what your app stores under the storage address, not under the subject. A signed-in session belongs to the account that owns the persona.
 
 - A signed-in person who asks for another persona's path gets HTTP 404. The answer does not reveal whether that persona exists.
 - A token for one persona, sent to another persona's path, is refused with HTTP 401.
