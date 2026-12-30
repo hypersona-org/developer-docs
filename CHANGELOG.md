@@ -1,5 +1,15 @@
 # Changelog
 
+## [1.10.1](https://github.com/hypersona-org/developer-docs/compare/v1.10.0...v1.10.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** bump @fontsource/chivo from 5.3.1 to 6.0.1 ([#118](https://github.com/hypersona-org/developer-docs/issues/118)) ([03bfafe](https://github.com/hypersona-org/developer-docs/commit/03bfafec1ed926f1da7e4128cb1a3571ff225a85))
+* **deps:** bump @fontsource/ibm-plex-sans from 5.3.1 to 6.0.1 ([#117](https://github.com/hypersona-org/developer-docs/issues/117)) ([2a6e746](https://github.com/hypersona-org/developer-docs/commit/2a6e746c4ccefab4fcd5c95813f29707ae51baba))
+* **deps:** bump @fontsource/jetbrains-mono from 5.3.1 to 6.0.1 ([#119](https://github.com/hypersona-org/developer-docs/issues/119)) ([471438c](https://github.com/hypersona-org/developer-docs/commit/471438ceae7392cf2a044d363cbc4f7271b60e8f))
+* **deps:** bump the npm-minor-and-patch group across 1 directory with 2 updates ([#116](https://github.com/hypersona-org/developer-docs/issues/116)) ([431c641](https://github.com/hypersona-org/developer-docs/commit/431c6418e9fdf88c291591daae516962e3088fe9))
+
 ## [1.10.0](https://github.com/hypersona-org/developer-docs/compare/v1.9.0...v1.10.0) (2026-12-29)
 
 
