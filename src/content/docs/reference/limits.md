@@ -31,7 +31,7 @@ A delete always works, and so does a replacement of the same size or smaller, so
 | `POST /oauth/token` | 60 a minute | Network address |
 | Shape publishing: `POST https://shapehub.org/` (or `POST {base}/shapes`), `PUT` and `PATCH` of a version address, Publish and approving an agent's publish in the developer area, and the MCP tool `publish_package` | 10 a minute and 60 an hour | Account: every publish key of the account and its signed-in session together. Over MCP, the caller, as for tool calls. A key that does not work counts against its network address |
 | Invites to an app: `POST {base}/api/admin/developer/circle` | 10 a minute and 40 an hour | Account |
-| Checks of a client ID document in the developer area, a change of an app's links or redirect addresses, and a request for its review | 20 a minute, together | Network address |
+| Checks of a client ID document in the developer area, a change of an app's links, logo or redirect addresses, and a request for its review | 20 a minute, together | Network address |
 | Requests of an app to [share something](../../apps/share/) | 30 an hour, and 5 open at a time | App and persona |
 | Invites to share that a person sends on Hypersona's own pages | 10 a minute and 60 an hour | Network address |
 | Package checks: `POST https://shapehub.org/checks` (or `POST {base}/shapes/checks`), the check in the package editor and the MCP tool `check_package` | 120 a minute | As for publishing |

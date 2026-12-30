@@ -284,7 +284,7 @@ Errors stop a publish. Hints do not.
 | `no_description` | hint | One or more shapes have no `rdfs:comment`. |
 | `no_example` | hint | One or more shapes have no `skos:example`. |
 
-A request to ShapeHub can also be refused for another reason than what the package holds. The problem body then has one of these in `code`:
+A request to ShapeHub can also be refused for another reason than what the package holds. The problem body then has a `code` such as one of these:
 
 | Status | Code | Meaning |
 | --- | --- | --- |
