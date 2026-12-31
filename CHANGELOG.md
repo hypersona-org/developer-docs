@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.10.2](https://github.com/hypersona-org/developer-docs/compare/v1.10.1...v1.10.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* say beta on every page, and keep one page about it ([#126](https://github.com/hypersona-org/developer-docs/issues/126)) ([27f02f2](https://github.com/hypersona-org/developer-docs/commit/27f02f23ff76c2aa980aee254867f12d8ab96425))
+
 ## [1.10.1](https://github.com/hypersona-org/developer-docs/compare/v1.10.0...v1.10.1) (2026-12-30)
 
 
