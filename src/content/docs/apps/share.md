@@ -9,7 +9,7 @@ verified:
 
 People can share a document, a folder or kinds of data with another person on Hypersona. Your app can start that for the person. Hypersona always asks the person first: your app proposes, the person confirms on a Hypersona page, and nothing is shared until they do.
 
-`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the developer preview.
+`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the beta.
 
 ## 1. Look a person up by their handle
 

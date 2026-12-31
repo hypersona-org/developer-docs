@@ -199,7 +199,6 @@ export const starlightOptions = {
     {
       label: 'Platform',
       items: [
-        { label: 'Developer preview', link: '/preview/' },
         { label: 'About the beta', link: '/about-the-beta/' },
         { label: 'Roadmap', link: '/roadmap/' },
       ],
@@ -233,7 +232,8 @@ export const redirects = {
   '/brand/access-and-refusals': `${base}apps/brand/`,
   '/understand/shapes': `${base}shapes/`,
   '/offering': base,
-  '/reference/shipped-and-planned': `${base}preview/`,
+  '/reference/shipped-and-planned': `${base}about-the-beta/`,
+  '/preview': `${base}about-the-beta/`,
   '/understand/permissions': `${base}understand/grants/`,
 }
 

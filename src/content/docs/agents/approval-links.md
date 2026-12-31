@@ -9,7 +9,7 @@ verified:
 
 An agent never gets stuck, and never gets more than the person allows. When a tool call needs data outside the agent's grant, the answer is a link the agent hands to the person. They open it, approve or refuse on Hypersona, and the agent's next call with the same token sees the result. No new connection, no new token.
 
-`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the developer preview.
+`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the beta.
 
 ```mermaid
 sequenceDiagram
