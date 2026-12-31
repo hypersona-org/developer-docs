@@ -114,7 +114,7 @@ Your app's page and **Ask for review** show the line to copy. Add it to the docu
 
 ### When Hypersona hosts your document
 
-Upload the logo on your app's page in the developer section instead. Hypersona checks the picture as you upload it, with the same rules, and it must be square and at least 192 by 192 pixels. A reviewer then checks it: a logo uploaded before review is checked with your app, and a new logo on a reviewed app shows once a reviewer approved it. Until then people keep seeing your current logo, or the tile. You are the exception: while your app is not reviewed, the consent screen and Apps & assistants show you the logo you uploaded, unless a reviewer refused it. Nobody else sees it there, not even the people you invite. Once it shows, your document names it as `logo_uri`.
+Upload the logo on your app's page in the developer section instead. Hypersona checks the picture as you upload it, with the same rules, and it must be square and at least 192 by 192 pixels. A reviewer then checks it: a logo uploaded before review is checked with your app, and a new logo on a reviewed app shows once a reviewer approved it. Until then people keep seeing your current logo, or the tile. You are the exception: while your app is not reviewed, the consent screen and Apps & assistants show you the logo you uploaded, unless a reviewer refused it. Nobody else sees it there, not even the people you invite. Once everyone sees it, your document names it as `logo_uri`.
 
 The page sends the picture as the body of `PUT {base}/api/admin/developer/clients/logo?clientId=...`. A picture the checks refuse answers `422` with `reason`: `too_large`, `not_a_picture`, `svg_not_plain`, `too_small`, `not_square` or `empty`. `DELETE` on the same address removes the logo.
 
