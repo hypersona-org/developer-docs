@@ -127,6 +127,7 @@ export const starlightOptions = {
             { label: 'Connect with Hypersona', link: '/apps/connect/' },
             { label: 'Read and write typed data', link: '/apps/read-and-write/' },
             { label: 'Find things by their fields and words', link: '/apps/search/' },
+            { label: 'Show choices and use shared instances', link: '/apps/choices-and-instances/' },
             { label: 'React to changes', link: '/apps/notifications/' },
             { label: 'Share with other people', link: '/apps/share/' },
             { label: 'Open what others share', link: '/apps/shared-with-you/' },
