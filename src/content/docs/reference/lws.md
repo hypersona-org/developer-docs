@@ -31,7 +31,7 @@ The storage description answers `GET`, `HEAD` and `OPTIONS` without a credential
 | `QUERY` or `POST /p/{personaId}/types/search` | Type search. Body `application/lws-query+json`, at most 64 KiB. Both methods give the same answer; use `POST` from a browser, because the hosted service's front end refuses `QUERY`. See [Type index and type search](#type-index-and-type-search). With `application/vnd.hypersona.search+json` the same address also [searches by fields and words](#search-by-fields-and-words). `Accept-Query` names both formats. |
 | `GET` on a search page link | The page the `first` or `next` link names. See [Pages](#pages). |
 
-The storage description lists no `AccessRequestService` or `AccessGrantService`: apps and agents ask for access through OAuth and the consent screen.
+The storage description lists no `AccessRequestService` or `AccessGrantService`: apps and agents ask their person for access through OAuth and the consent screen. To share something with another person, or to ask one for access, an app posts to the [access request service](../access-requests/).
 
 A resource id spelled in upper case or with a trailing slash gets HTTP 308 to the canonical IRI. A path that is not a persona id is HTTP 404 for the signed-in person, and HTTP 401 for a client's token and without a credential.
 

@@ -45,7 +45,7 @@ For an app that may see to-dos and nothing else, a note answers `404 Not Found`,
 
 That is deliberate: a `403 Forbidden` would tell the app that something is there. Folders are the exception, so every connected client can find its way around, but inside them it sees only the documents its grant covers. A write the grant does not allow answers `403`, because the app already knows what it tried to write.
 
-A grant never crosses from one persona to another. A token for one persona is refused on another persona's addresses. What other people share with the person is a permission of its own: an app sees it only when the person allows that too.
+A grant never crosses from one persona to another. A token for one persona is refused on another persona's addresses. What other people share with the person is a permission of its own: an app sees it only when the person allows that too. [Sharing between people](../sharing/) explains it.
 
 ## A kind covers the kinds that extend it
 
