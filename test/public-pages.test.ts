@@ -23,6 +23,7 @@ export const LEAKS: ReadonlyArray<[RegExp, string]> = [
   [/\blocalhost:8080\b/, 'prints the address of a local server, which public readers do not run'],
   [/\bdocs\/engineering\b/, 'points at the private engineering documentation'],
   [/\bdocs\/plans\b/, 'points at private plans'],
+  [/\bdeveloper[ -]preview\b/i, 'says developer preview, where the product and its terms say beta'],
 ]
 
 /** Flowchart node ids Mermaid reads as keywords: a diagram that uses one fails to render. */
@@ -111,6 +112,8 @@ test('finds what a public page must not print', () => {
   ])
   assert.equal(leaks('Fixed in PR 812 (THU-860)').length, 2)
   assert.equal(leaks('Fixed in HYP-412').length, 1)
+  assert.equal(leaks('During the Developer preview').length, 1)
+  assert.deepEqual(leaks('Hypersona Build is a limited preview; press Preview'), [])
   assert.deepEqual(leaks('The report names http://hypersona:8080'), ['1: prints the address of the CI test server (hypersona:8080)'])
   assert.deepEqual(leaks('Open https://app.hypersona.org and the To-do app on hypersona-org.'), [])
 })

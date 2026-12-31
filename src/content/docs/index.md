@@ -48,6 +48,6 @@ The person gets something too: their data outlives your app, they see every chan
 
 A **persona** is the identity an app acts as, and it owns one store. A **shape** describes a kind of data, such as a to-do, so every app that uses it means the same thing. Apps reach the store over **LWS** and agents over **MCP**, and a **grant** says what each one may do, kind by kind. Because the data belongs to the persona and not to any client, the person can replace any app or agent and keep everything. [How Hypersona works](./how-it-works/) puts the four together.
 
-## The developer preview
+## The beta
 
-Hypersona is in developer preview at `https://app.hypersona.org`, and anyone can sign in. [Developer preview](./preview/) says what it includes and what to know before you build, and [Roadmap](./roadmap/) says what comes next.
+Hypersona is in beta at `https://app.hypersona.org`, and anyone can sign in. [About the beta](./about-the-beta/) says what it includes and what to know before you build, and [Roadmap](./roadmap/) says what comes next.

@@ -9,7 +9,7 @@ verified:
 
 Search a kind of data by the values and words in it: the to-dos due this week, the notes with "ghent" in their title. Hypersona does the filtering and the sorting, so your app does not load everything first.
 
-The SDK has no function for this search yet, so this page sends the request itself. `{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the developer preview. An agent does the same with the [`find` tool](../../reference/mcp/#search-by-fields-and-words).
+The SDK has no function for this search yet, so this page sends the request itself. `{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the beta. An agent does the same with the [`find` tool](../../reference/mcp/#search-by-fields-and-words).
 
 ## Before you start
 
