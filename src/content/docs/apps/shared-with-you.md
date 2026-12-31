@@ -9,7 +9,7 @@ verified:
 
 Show your person the to-dos, notes or folders that other people share with them, next to their own. The things stay in the other person's storage: your app lists them, gets a short token for that storage, and reads them there.
 
-`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the beta. To start a share from your app, see [Share with other people](../share/).
+`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the beta. To start a share from your app, see [Share with other people](../share/), and to ask for something that is not shared yet, see [Ask for access to someone's thing](../ask-for-access/).
 
 ## Before you start
 

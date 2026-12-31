@@ -107,6 +107,7 @@ export const starlightOptions = {
         { label: 'Shapes and ShapeHub', link: '/shapes/' },
         { label: 'Storage', link: '/understand/storage/' },
         { label: 'Grants and consent', link: '/understand/grants/' },
+        { label: 'Sharing between people', link: '/understand/sharing/' },
         { label: 'Apps and agents', link: '/understand/apps-and-agents/' },
       ],
     },
@@ -131,6 +132,7 @@ export const starlightOptions = {
             { label: 'React to changes', link: '/apps/notifications/' },
             { label: 'Share with other people', link: '/apps/share/' },
             { label: 'Open what others share', link: '/apps/shared-with-you/' },
+            { label: 'Ask for access to someone\'s thing', link: '/apps/ask-for-access/' },
             { label: 'Let people choose a persona', link: '/apps/choose-a-persona/' },
             { label: 'Work in several personas', link: '/apps/several-personas/' },
             { label: 'Work while the person is away', link: '/how-to/sign-in-as-a-service/' },
@@ -186,6 +188,7 @@ export const starlightOptions = {
       items: [
         { label: 'TypeScript SDK', link: '/reference/typescript-sdk/' },
         { label: 'LWS paths, verbs, and limits', link: '/reference/lws/' },
+        { label: 'Access requests', link: '/reference/access-requests/' },
         { label: 'LWS conformance', link: '/reference/lws-conformance/' },
         { label: 'MCP tools', link: '/reference/mcp/' },
         { label: 'OAuth endpoints and tokens', link: '/reference/oauth/' },
