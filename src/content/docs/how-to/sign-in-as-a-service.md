@@ -4,7 +4,7 @@ description: "Let your app's server read and write a person's data on its own, w
 mode: how-to
 verified:
   commit: 8b74a874914ee4c9683594470e99f2e4e9526050
-  evidence: "Ran on 27 Dec 2026 against a local server at version 8.5.0 with person subjects on, in Chromium, with the SDK built from hypersona-org/sdk pull request 88: every code block on this page as printed, with only the service address and the port changed; connecting with the switch on; the job creating and listing to-dos; stopping on the app page (held token 401, next exchange invalid_grant) and switching on again; the job for 130 people, which waited at the token limit and skipped only the one bad address; and each code in the refusal table. An access that reached its end date, and a key replacement with its five-minute wait, were read in code (TokenExchange, RemoteServiceKeys), not run. Not run against staging or production, beyond reading the production metadata."
+  evidence: "Ran on 27 Dec 2026 against a local server at version 8.5.0 with person subjects on, in Chromium, with the SDK built from hypersona-org/sdk pull request 88: every code block on this page as printed, with only the service address and the port changed; connecting with the switch on; the job creating and listing to-dos; stopping on the app page (held token 401, next exchange invalid_grant) and switching on again; the job for 130 people, which waited at the token limit and skipped only the one bad address; and each code in the refusal table. An access that reached its end date, and a key replacement with its five-minute wait, were read in code (TokenExchange, RemoteServiceKeys), not run. Not run against staging or production, beyond reading the production metadata. 31 Dec 2026, SDK 0.19.0: the sentence after invalid_authorization_details (OAuthError.description) ran with the published package against a stand-in server that gives the two sentences; that the server gives them was read in code at v8.8.0."
 ---
 
 Your server can work on a person's data while they are away: write a digest each morning, or bring in new events each night. The person allows it once, on the screen where they connect your app. From then on your server signs in with its own key, sees only what they allowed, and stops the moment they say so.
@@ -14,7 +14,7 @@ This takes a server. An app that runs only in the browser has nowhere to keep th
 ## Before you start
 
 - A server at a public `https` address, with Node 22.12 or later and a place for secrets. The steps use a made-up app, Morning digest, at `https://digest.example`.
-- The SDK: `npm install @hypersona-org/sdk`, version 0.16.0 or later.
+- The SDK: `npm install @hypersona-org/sdk`, version 0.19.0 or later.
 - An account on `https://app.hypersona.org`, to register the app with.
 
 ## 1. Make a key
@@ -105,7 +105,7 @@ createServer(async (request, response) => {
     }
     response.writeHead(404).end()
   } catch (error) {
-    console.error('connect failed', error.code ?? error.name)
+    console.error('connect failed', error.code ?? error.name, error.description ?? '')
     response.writeHead(400).end('Morning digest is not connected yet. Try again.')
   }
 }).listen(8080)
@@ -113,7 +113,10 @@ createServer(async (request, response) => {
 
 `storage` looks like `https://app.hypersona.org/p/<persona id>/storage`. Keep one for each connection: a person who connects two personas gives you two.
 
-If your log says `connect failed invalid_authorization_details`, Hypersona found no usable key in your document. Check step 2.
+If your log says `connect failed invalid_authorization_details`, the sentence after it says which of two things is wrong:
+
+- **A kind Hypersona does not know.** The sentence names it. Look for a typing mistake or a version that does not exist in `access`.
+- **No usable key in your document.** Check step 2, and open the document from outside your network.
 
 ## 4. Do the work
 

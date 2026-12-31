@@ -408,6 +408,36 @@ resource that has any of its terms, so `{ conformsTo: [[a, b]] }` finds what con
 
 ***
 
+### searchDocuments()
+
+> **searchDocuments**(`endpoint`, `filter`, `options?`): `Promise`\<[`Member`](/reference/api/interfaces/member/)[]\>
+
+Runs a type search that brings the documents along: one request for a page of them, not one for each. A document can
+be missing, when it is large, when the page is full, or when the server does not send documents at all: read that
+one by its address. While the server is too busy (429) it waits as long as the server asks, a few times. When it
+stays busy, or an answer is cut off, as the server does when a slow connection takes too long over it, the pages
+from there on come without documents.
+
+#### Parameters
+
+##### endpoint
+
+`string`
+
+##### filter
+
+`Record`\<`string`, (`string` \| `string`[])[]\>
+
+##### options?
+
+`DocumentSearch`
+
+#### Returns
+
+`Promise`\<[`Member`](/reference/api/interfaces/member/)[]\>
+
+***
+
 ### storage()
 
 > **storage**(`base`, `persona`): `Promise`\<[`Storage`](/reference/api/interfaces/storage/)\>

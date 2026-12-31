@@ -4,7 +4,7 @@ description: "Build a small server that signs in to Hypersona with its own key, 
 mode: tutorial
 verified:
   commit: 0e36a883
-  evidence: "Ran on 28 Dec 2026 against a local server at v8.7.1 (0e36a883), the version after the one in production, with person subjects on and ShapeHub's own address set, in Chromium, with @hypersona-org/sdk 0.17.1 and Node 22.23.5 (the server also started and updated on 22.12.0): the files as printed here, with only the service address changed; registering with an own document, connecting, the first update, a changed event with the page closed, the switch off (invalid_token 401, then invalid_grant 400) and on again. The output is copied from that run. hypersona add ran against the hosted service. A made-up https address with an own certificate stood in for the tunnel: cloudflared was not run, and its command was read in Cloudflare's documentation. Connecting was not run against the hosted service. The review of this page followed it again on v8.7.0 and found invalid_client for an address without an app. After that review an event without a place, an address that can't be read and two updates at once were repaired: the last two ran without a Hypersona behind them, the first in the review on v8.7.0. The five minutes a key is kept were read in code for the page on working while the person is away. The table on Calendar Feeds was read in hypersona-org/calendar-feeds at 8bf45a0."
+  evidence: "Ran on 28 Dec 2026 against a local server at v8.7.1 (0e36a883), the version after the one in production, with person subjects on and ShapeHub's own address set, in Chromium, with @hypersona-org/sdk 0.17.1 and Node 22.23.5 (the server also started and updated on 22.12.0): the files as printed here, with only the service address changed; registering with an own document, connecting, the first update, a changed event with the page closed, the switch off (invalid_token 401, then invalid_grant 400) and on again. The output is copied from that run. hypersona add ran against the hosted service. A made-up https address with an own certificate stood in for the tunnel: cloudflared was not run, and its command was read in Cloudflare's documentation. Connecting was not run against the hosted service. The review of this page followed it again on v8.7.0 and found invalid_client for an address without an app. After that review an event without a place, an address that can't be read and two updates at once were repaired: the last two ran without a Hypersona behind them, the first in the review on v8.7.0. The five minutes a key is kept were read in code for the page on working while the person is away. The table on Calendar Feeds was read in hypersona-org/calendar-feeds at 8bf45a0. 31 Dec 2026, SDK 0.19.0: the sentence after invalid_authorization_details ran with the published package against a stand-in server that gives the two sentences; that the server gives them was read in code at v8.8.0. The rest was not run again."
 ---
 
 In about twenty minutes you build Club Calendar: a small server that puts a garden club's events in a person's Hypersona, and keeps them up to date. The person connects once and closes the page. From then on your server signs in with its own key, and you will see it work, see the person stop it, and see it start again.
@@ -257,7 +257,7 @@ createServer(async (request, response) => {
     }
     response.writeHead(404).end()
   } catch (error) {
-    console.error('not connected:', error.code ?? error.name)
+    console.error('not connected:', error.code ?? error.name, error.description ?? '')
     response.writeHead(400).end('Club Calendar is not connected. Try again.')
   }
 }).listen(8787, () => console.log('Listening on port 8787'))
@@ -325,7 +325,7 @@ Switch it on again, and the next update works. You did not have to restart anyth
 
 ## If it does not work
 
-- **`not connected: invalid_authorization_details`.** Hypersona found no usable key in your document. Check that the tunnel runs and that `APP_URL` is its address, then start the server again.
+- **`not connected: invalid_authorization_details`.** The sentence after it says why. If it is about a key, Hypersona found no usable one in your document: check that the tunnel runs and that `APP_URL` is its address, then start the server again. If it names a kind, Hypersona does not know that kind: compare the `access` in your `server.mjs` with the one above.
 - **`not connected: invalid_client`.** Hypersona knows no app at the address in `APP_URL`. Check that it is your tunnel's address, without a slash at the end. If you started the tunnel again, it has a new one: put that in `APP_URL`, start the server again, and register the app at the new address.
 - **`not updated: invalid_grant` while the switch is on.** You made a new key after you registered. Hypersona keeps a copy of your public key for at most five minutes, so wait that long.
 
