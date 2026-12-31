@@ -4,7 +4,7 @@ description: "The access request service of a storage over HTTP: the fields of a
 mode: reference
 verified:
   commit: 2bef45ffef739e03ce16b0595233c8b3a8716c7d
-  evidence: "Ran on 31 Dec 2026 in a temporary test on v8.8.0, the version on the hosted service that day: both requests and their 201, the list, one request, DELETE by an app (403) and by its person (204, then 404), the 400, 401, 403, 404, 413, 415 and 429 answers, the list of grants, one grant and its DELETE by an app (403), and a handle lookup that finds someone and one that does not. The way back after Cancel, a target of kinds and of a folder, and the limits other than 5 open requests were read in code and in ShareRequestsTest, ShareSheetApiTest and AskSheetApiTest. Against the hosted service only a handle lookup that finds nobody (404) and a request without a credential (401) ran. A service that posts a request for itself is switched off on the hosted service and is left out."
+  evidence: "Ran on 31 Dec 2026 in a temporary test on v8.8.0, the version on the hosted service that day: both requests and their 201, the list, one request, DELETE by an app (403) and by its person (204, then 404), the 400, 401, 403, 404, 413, 415 and 429 answers, the list of grants, one grant and its DELETE by an app (403), and a handle lookup that finds someone and one that does not. A target of a folder, of kinds and of some kinds in a folder, one with two shapes, and the storage root without a refinement (400) ran in the review of this page on the same version. The way back after Cancel and the limits other than 5 open requests were read in code and in ShareRequestsTest, ShareSheetApiTest and AskSheetApiTest. Against the hosted service only a handle lookup that finds nobody (404) and a request without a credential (401) ran. A service that posts a request for itself is switched off on the hosted service and is left out."
 ---
 
 An app posts an access request for its person: to share something of theirs with someone, or to ask someone else for access. The person confirms or cancels on a Hypersona page. [Share with other people](../../apps/share/) and [Ask for access to someone's thing](../../apps/ask-for-access/) show the steps, and the SDK's `client.share` posts the first kind for you.
@@ -114,7 +114,7 @@ The page leads back to `returnTo` with three parameters:
 | `state` | The `state` of the request. Missing when the request had none |
 | `iss` | `{base}`. Refuse the way back when it differs |
 
-It does not say with whom something was shared, what the person took off, or what the other person does with it.
+It does not say with whom something was shared, what the person took off, or what the other person does with it. For a share, `GET /p/{personaId}/shared-by-me` [says whether they accepted](../../apps/share/#see-whether-they-accepted).
 
 ## Refusals
 

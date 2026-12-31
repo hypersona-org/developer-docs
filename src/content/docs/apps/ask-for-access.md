@@ -15,7 +15,7 @@ Someone sends your person the address of a to-do or a folder, and your app gets 
 
 - A signed-in `session` and a `client`. See [Connect with Hypersona](../connect/).
 - The address of the thing, `{base}/p/{personaId}/r/{id}`, exactly as Hypersona wrote it: no fragment, no query and no slash at the end.
-- The handle of the person who keeps it. The address does not say whose it is, so ask your person.
+- The handle of the person who keeps it. The address does not say whose it is, so ask your person. Look the handle up with [`findHandle`](../share/#1-look-a-person-up-by-their-handle) before you post: a mistyped one gets the same answer as a good one, and then silence.
 
 ## 1. Post the question
 
@@ -68,7 +68,7 @@ After Ask or Cancel the person lands on `returnTo` with `outcome`, `state` and `
 
 Your app is not told what became of the question. When the other person accepts, the thing is shared with your person, and it appears in `client.sharedWithMe()` if your app may see what people share and may read that kind. [Open what others share](../shared-with-you/) shows how to list and read it.
 
-The question may also reach nobody. People get such questions only after they switched on "People may ask me for access" on their Sharing page, which is off until they do. Nor do you hear that a handle is nobody's, or that the thing does not exist: a made-up address gets the same `201`. After "Not now", the same question from the same person is not shown again for 30 days.
+The question may also reach nobody. People get such questions only after they switched on "People may ask me for access" on their Sharing page, which is off until they do. The answer to your post does not say that a handle is nobody's or that the thing does not exist: both get the same `201`. After "Not now", the same question from the same person is not shown again for 30 days.
 
 ## If the post is refused
 
