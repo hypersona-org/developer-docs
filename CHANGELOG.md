@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.11.0](https://github.com/hypersona-org/developer-docs/compare/v1.10.2...v1.11.0) (2026-12-31)
+
+
+### Features
+
+* explain how an app shows choices and uses shared instances ([#128](https://github.com/hypersona-org/developer-docs/issues/128)) ([ee9c531](https://github.com/hypersona-org/developer-docs/commit/ee9c531624297168dff57b1972fb873effb91393))
+
 ## [1.10.2](https://github.com/hypersona-org/developer-docs/compare/v1.10.1...v1.10.2) (2026-12-31)
 
 
