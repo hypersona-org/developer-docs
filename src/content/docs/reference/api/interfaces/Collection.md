@@ -168,6 +168,28 @@ as its full address although the generated type lists the short names only. `upd
 
 ***
 
+### readFetched()
+
+> **readFetched**(`resource`, `fetched`): `Promise`\<[`Entity`](/reference/api/interfaces/entity/)\<`T`\>\>
+
+Makes the entity of a document that was fetched already, such as one that came with a search.
+
+#### Parameters
+
+##### resource
+
+`string`
+
+##### fetched
+
+[`Fetched`](/reference/api/interfaces/fetched/)
+
+#### Returns
+
+`Promise`\<[`Entity`](/reference/api/interfaces/entity/)\<`T`\>\>
+
+***
+
 ### readIfChanged()
 
 > **readIfChanged**(`resource`, `etag`): `Promise`\<`"unchanged"` \| [`Entity`](/reference/api/interfaces/entity/)\<`T`\>\>
