@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.12.0](https://github.com/hypersona-org/developer-docs/compare/v1.11.0...v1.12.0) (2026-12-31)
+
+
+### Features
+
+* explain sharing between people, asking for access and the access request service (HYP-62) ([#133](https://github.com/hypersona-org/developer-docs/issues/133)) ([f172087](https://github.com/hypersona-org/developer-docs/commit/f172087ef3bfd143c8db46cd3720f0132b2552de))
+* say why a connect was refused, with SDK 0.19.0 ([#131](https://github.com/hypersona-org/developer-docs/issues/131)) ([70d16bc](https://github.com/hypersona-org/developer-docs/commit/70d16bccde63cae6faadae0f5a52c9afcb489ffa))
+
 ## [1.11.0](https://github.com/hypersona-org/developer-docs/compare/v1.10.2...v1.11.0) (2026-12-31)
 
 
