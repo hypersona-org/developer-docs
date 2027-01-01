@@ -15,7 +15,7 @@
     "@fontsource/chivo": "6.0.1",
     "@fontsource/ibm-plex-sans": "6.0.1",
     "@fontsource/jetbrains-mono": "6.0.1",
-    "@hypersona-org/sdk": "0.20.0",
+    "@hypersona-org/sdk": "0.21.0",
     "astro": "7.5.3",
     "astro-mermaid": "2.2.2",
     "mermaid": "12.4.1",

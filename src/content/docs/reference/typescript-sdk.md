@@ -557,7 +557,7 @@ The list is of the device: someone else who signs in on the approval page adds t
 ## Errors
 
 - `LwsError`: the server answered with a status the call does not treat as success. `problem.violations` is present when the body carried them. `code` is the code the problem body names, such as `quota_exceeded` on a 507 or `persona_limit` on a 409, or else a [denial code](../../reference/errors/#denial-codes) from the `WWW-Authenticate` challenge; the message is then the server's sentence for the person. A page on another origin cannot read `WWW-Authenticate`, so there a 404 has no code. `problem.type` and `problem.instance` are the problem body's, and `problem.retryAfter` is the `Retry-After` header in seconds. In offline sync, a write refused with 507 (the storage is full), 501 or 505 is `failed`, with the `code` in `failure(key)`, and is not retried until you call `retry(key)`.
-- `ContextNotAllowedError`: a document names a JSON-LD context on an origin the client does not read from, see [Create a client](#create-a-client). Nothing was fetched.
+- `ContextNotAllowedError`: a document names a JSON-LD context on an origin the client does not read from, see [Create a client](#create-a-client). It is thrown too when a context on an allowed origin answers with a redirect, which is not followed.
 - `ClientViolationError`: the optional JSON Schema pre-check failed before the request.
 - `ShapeMismatchError`: `code` is `not-this-shape`, `missing-required`, `outside-enumeration` (text where a choice belongs), or `unreadable`.
 - `UnsupportedShapeError`: the generator refused a construct.

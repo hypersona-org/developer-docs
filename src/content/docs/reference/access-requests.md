@@ -114,7 +114,7 @@ The page leads back to `returnTo` with three parameters:
 | `state` | The `state` of the request. Missing when the request had none |
 | `iss` | `{base}`. Refuse the way back when it differs |
 
-It does not say with whom something was shared, what the person took off, or what the other person does with it. For a share, `GET /p/{personaId}/shared-by-me` [says whether they accepted](../../apps/share/#see-whether-they-accepted).
+It does not say with whom something was shared, what the person took off, or what the other person does with it. For a share, `GET /p/{personaId}/shared-by-me` [says whether they accepted](../../apps/share/#4-show-what-your-app-shared).
 
 ## Refusals
 
