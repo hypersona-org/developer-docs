@@ -67,7 +67,7 @@ The persona the request names (OIDC `login_hint`), when it names one.
 
 ### prompt?
 
-> `optional` **prompt?**: `Prompt`[]
+> `optional` **prompt?**: [`Prompt`](/reference/api/type-aliases/prompt/)[]
 
 The OIDC `prompt` values the request sends, when it sends any.
 

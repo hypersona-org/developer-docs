@@ -4,7 +4,7 @@ description: "Let your app's server read and write a person's data on its own, w
 mode: how-to
 verified:
   commit: 8b74a874914ee4c9683594470e99f2e4e9526050
-  evidence: "Ran on 27 Dec 2026 against a local server at version 8.5.0 with person subjects on, in Chromium, with the SDK built from hypersona-org/sdk pull request 88: every code block on this page as printed, with only the service address and the port changed; connecting with the switch on; the job creating and listing to-dos; stopping on the app page (held token 401, next exchange invalid_grant) and switching on again; the job for 130 people, which waited at the token limit and skipped only the one bad address; and each code in the refusal table. An access that reached its end date, and a key replacement with its five-minute wait, were read in code (TokenExchange, RemoteServiceKeys), not run. Not run against staging or production, beyond reading the production metadata. 31 Dec 2026, SDK 0.19.0: the sentence after invalid_authorization_details (OAuthError.description) ran with the published package against a stand-in server that gives the two sentences; that the server gives them was read in code at v8.8.0."
+  evidence: "Ran on 27 Dec 2026 against a local server at version 8.5.0 with person subjects on, in Chromium, with the SDK built from hypersona-org/sdk pull request 88: every code block on this page as printed, with only the service address and the port changed; connecting with the switch on; the job creating and listing to-dos; stopping on the app page (held token 401, next exchange invalid_grant) and switching on again; the job for 130 people, which waited at the token limit and skipped only the one bad address; and each code in the refusal table. An access that reached its end date, and a key replacement with its five-minute wait, were read in code (TokenExchange, RemoteServiceKeys), not run. Not run against staging or production, beyond reading the production metadata. 31 Dec 2026, SDK 0.19.0: the sentence after invalid_authorization_details (OAuthError.description) ran with the published package against a stand-in server that gives the two sentences; that the server gives them was read in code at v8.8.0. 1 Jan 2027, SDK 0.20.0: the sample asks for todo@1#Todo, as the Connect guide does, in place of todoShape.iri, which now names 1.6.0; read in code (kindOf and the grant rules), the whole sample was not run again."
 ---
 
 Your server can work on a person's data while they are away: write a digest each morning, or bring in new events each night. The person allows it once, on the screen where they connect your app. From then on your server signs in with its own key, sees only what they allowed, and stops the moment they say so.
@@ -63,7 +63,6 @@ Start and finish the connection on your server, because that is how it learns wh
 import { createServer } from 'node:http'
 import { randomUUID } from 'node:crypto'
 import { OAuthSession } from '@hypersona-org/sdk/oauth'
-import { todoShape } from '@hypersona-org/sdk/todo'
 import { saveStorage } from './people.mjs' // your database
 
 const visitors = new Map() // one store for each visitor; use your own session store in production
@@ -75,7 +74,7 @@ function sessionFor(visitor) {
     issuer: 'https://app.hypersona.org',
     clientId: 'https://digest.example/client.json',
     redirectUri: 'https://digest.example/callback',
-    access: { datatypes: [todoShape.iri], actions: ['read', 'create'], purpose: 'Write your digest each morning' },
+    access: { datatypes: ['https://shapehub.org/hypersona/todo@1#Todo'], actions: ['read', 'create'], purpose: 'Write your digest each morning' },
     whileAway: true,
     store: {
       getItem: key => kept.get(key) ?? null,

@@ -28,7 +28,7 @@ It re-exports the package entry points in package.json and the typegen bin.
 
 ### authors()
 
-> **authors**(`iri`): `Promise`\<`Authors`\>
+> **authors**(`iri`): `Promise`\<[`Authors`](/reference/api/interfaces/authors/)\>
 
 Who created the resource and who changed it last, from the server-managed links of a `HEAD`. `person` is the person's
 identifier, or that of the persona the write was made in; `app` is the client id of the app or agent that wrote, absent
@@ -43,7 +43,7 @@ server knows no writer for (written by the server itself, or before it kept writ
 
 #### Returns
 
-`Promise`\<`Authors`\>
+`Promise`\<[`Authors`](/reference/api/interfaces/authors/)\>
 
 ***
 
@@ -114,7 +114,7 @@ resource the first one stored, not a second one.
 
 ##### options?
 
-`CreateOptions`
+[`CreateOptions`](/reference/api/interfaces/createoptions/)
 
 #### Returns
 
@@ -137,7 +137,7 @@ the container the first one made, not a second one.
 
 ##### options?
 
-`CreateOptions`
+[`CreateOptions`](/reference/api/interfaces/createoptions/)
 
 #### Returns
 

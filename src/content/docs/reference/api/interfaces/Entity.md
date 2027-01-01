@@ -61,6 +61,6 @@ IRI of the stored resource.
 
 ### rest?
 
-> `optional` **rest?**: `Rest`
+> `optional` **rest?**: [`Rest`](/reference/api/type-aliases/rest/)
 
 What the document holds outside the shape, written back on `update`. Absent when it holds nothing else.

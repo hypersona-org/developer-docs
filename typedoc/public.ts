@@ -31,6 +31,21 @@ export {
   parseCallback,
   PERSONAS_CHANGED_EVENT,
   resourceMetadataFromChallenge,
+  verifyOpenIdNonce,
+  SERVICE_TOKEN_TYPE,
+  PERSONA_CHANGED_EVENT,
+  ContextNotAllowedError,
+  authorsOf,
+  fileCollection,
+  atForm,
+  atShapeHub,
+  compatibleWith,
+  kindOf,
+  registered,
+  samePackage,
+  sameVersion,
+  shapeHubOf,
+  slashForm,
 } from '../node_modules/@hypersona-org/sdk/dist/index.js'
 export type {
   Client,
@@ -87,6 +102,19 @@ export type {
   Token,
   TokenSource,
   VisitSource,
+  Authors,
+  CreateOptions,
+  FileCollectionOptions,
+  FileData,
+  FileKind,
+  ListOptions,
+  PersonaChangedDetail,
+  PersonaMode,
+  ProblemCode,
+  Prompt,
+  Rest,
+  StartOptions,
+  Writer,
 } from '../node_modules/@hypersona-org/sdk/dist/index.js'
 export {
   CONNECT_ELEMENT_TAG,
@@ -96,16 +124,17 @@ export {
   attachConnect,
   connectButtonCss,
   connectGlyph,
+  connectProblem,
   defineConnectButton,
   isConnectVariant,
 } from '../node_modules/@hypersona-org/sdk/dist/connect.js'
-export type { ConnectErrorDetail, ConnectOptions, ConnectStarter, ConnectVariant } from '../node_modules/@hypersona-org/sdk/dist/connect.js'
+export type { ConnectErrorDetail, ConnectOptions, ConnectProblem, ConnectStarter, ConnectVariant, HypersonaConnectElement } from '../node_modules/@hypersona-org/sdk/dist/connect.js'
 export { compileValidator } from '../node_modules/@hypersona-org/sdk/dist/validate.js'
 export type { Violation } from '../node_modules/@hypersona-org/sdk/dist/validate.js'
 export { generateShapeModule } from '../node_modules/@hypersona-org/sdk/dist/typegen.js'
 export type { TypegenInput } from '../node_modules/@hypersona-org/sdk/dist/typegen.js'
 export { parseArgs, run } from '../node_modules/@hypersona-org/sdk/dist/cli.js'
 export { todoShape } from '../node_modules/@hypersona-org/sdk/dist/generated/todo.js'
-export type { Todo, TodoActionStatus } from '../node_modules/@hypersona-org/sdk/dist/generated/todo.js'
+export type { Todo, TodoActionStatus, TodoStatusGroup } from '../node_modules/@hypersona-org/sdk/dist/generated/todo.js'
 export { occurrences } from '../node_modules/@hypersona-org/sdk/dist/recurrence.js'
 export type { Occurrence, Range, Timed } from '../node_modules/@hypersona-org/sdk/dist/recurrence.js'

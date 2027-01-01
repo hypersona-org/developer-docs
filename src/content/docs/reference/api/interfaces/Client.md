@@ -31,7 +31,7 @@ The persona the storage lives under.
 
 ### authors()
 
-> **authors**(`resource`): `Promise`\<`Authors`\>
+> **authors**(`resource`): `Promise`\<[`Authors`](/reference/api/interfaces/authors/)\>
 
 Who created a resource and who changed it last: each the person (their identifier, or that of
 the persona the write was made in) and the app or agent
@@ -45,7 +45,7 @@ that wrote, read from the server's own links. A client sees them only on what it
 
 #### Returns
 
-`Promise`\<`Authors`\>
+`Promise`\<[`Authors`](/reference/api/interfaces/authors/)\>
 
 ***
 
@@ -104,7 +104,7 @@ to create a shape do this; it lets that client title the container only while it
 
 ##### options?
 
-`CreateOptions`
+[`CreateOptions`](/reference/api/interfaces/createoptions/)
 
 #### Returns
 
