@@ -36,10 +36,10 @@ The engineering documentation has two more:
 Hypersona is a hosted service. A reader of the public site uses it and never runs it.
 
 - Do not tell a public reader to install, build, or start the server. Do not mention JDKs, containers, dev mode, or `localhost` as the service address. The server's repository is private, so a public page never names it, links into it, or asks the reader to check it out (the local sandbox pages were removed for this on 8 Dec 2026).
-- Keep the project's inside out of public pages: no Linear ticket ids, pull request numbers, CI addresses, internal hostnames or names of private repositories. `test/public-pages.test.ts` fails the docs build when one appears. Frontmatter evidence lines are not rendered and may name them.
-- The developer preview runs at `https://app.hypersona.org`, and pages print that address where a reader types it: the quickstart, a connector address, a sign-in link. Reference pages keep `{base}` and define it once: "`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the developer preview". Write production's address even when you mean staging: the staging docs show `https://app.staging.hypersona.org` in its place by themselves, so never write a staging address in a page (frontmatter evidence lines, which record where something ran, are the exception). The website is `https://hypersona.org` and the legal texts are under `https://hypersona.org/legal/`. Do not print any other hostname that is not live.
+- Keep the project's inside out of public pages: no task or ticket numbers (`HYP-`, `THU-`), pull request numbers, CI addresses, internal hostnames or names of private repositories. `test/public-pages.test.ts` fails the docs build when one appears. Frontmatter evidence lines are not rendered and may name them.
+- The service is in beta: write "beta", never "developer preview" (a test checks it; the product, its label and the terms say beta). It runs at `https://app.hypersona.org`, and pages print that address where a reader types it: the quickstart, a connector address, a sign-in link. Reference pages keep `{base}` and define it once: "`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the beta". Write production's address even when you mean staging: the staging docs show `https://app.staging.hypersona.org` in its place by themselves, so never write a staging address in a page (frontmatter evidence lines, which record where something ran, are the exception). The website is `https://hypersona.org` and the legal texts are under `https://hypersona.org/legal/`. Do not print any other hostname that is not live.
 - ShapeHub has its own address, `https://shapehub.org` (THU-860). Pages print it in full for a shape, a package, a context or a publish call, such as `https://shapehub.org/hypersona/todo@1.5.0#Todo`: it is not under `{base}`. Name the address a shape had before (`https://hypersona.org/shapehub/...`, `{base}/shapes/...`) only where a page explains that both name the same shape.
-- State what the preview does not offer once, on the Developer preview page. Planned features appear on the Roadmap page only. Other pages describe what works and link there.
+- State what the beta does not offer once, on the About the beta page. Planned features appear on the Roadmap page only. Other pages describe what works and link there.
 - Running the server, configuration, and internal mechanics belong in the README and the engineering documentation.
 
 ## One mode per page
@@ -96,7 +96,7 @@ The site is read in layers, and each layer adds one level of detail to the one b
 Write like a sharp founder who is also a precise engineer: confident about what works, exact about how, silent about what does not exist yet.
 
 - Lead with the benefit. A page, a section, or a headline opens with what the reader gets: "Ship an app without a database", "Your agent and your app see the same to-do". The mechanism follows.
-- Be confident. State what the service does in plain present tense. Do not hedge every paragraph with "currently", "for now", or "not yet". Limits are stated once, on the Developer preview page, and linked.
+- Be confident. State what the service does in plain present tense. Do not hedge every paragraph with "currently", "for now", or "not yet". Limits are stated once, on the About the beta page, and linked.
 - Every claim is one the code backs. Confidence is about tone, never about facts. No feature, number, customer, or comparison the code or a measurement does not support.
 - No promises inside a page. A planned feature appears on the Roadmap page, as a headline, and nowhere else.
 - Address the reader as "you". Use the present tense and the active voice. Say who does what.
@@ -132,7 +132,7 @@ Run every command and snippet yourself at the commit you document. Record the ve
 - Claims about authentication, grants, revocation, isolation, or persistence need scoped runtime evidence. Say which kind: a unit or integration test run locally, a simulated provider or fixture, or a real integration. Hosted or live readiness needs evidence in the target environment.
 - Screenshots and designs do not prove enforcement.
 - Code comments and internal plans are not authority. Check the code and the tests.
-- If a flow does not exist, say so on the Developer preview page, or list it on the Roadmap page, and stop there.
+- If a flow does not exist, say so on the About the beta page, or list it on the Roadmap page, and stop there.
 - Make no blanket accessibility or compliance claims.
 - A page states what the author ran and what the author only read. "Read in code" and "ran" are different evidence.
 - Put that statement in the page's `verified.evidence` frontmatter, or in the pull request for an engineering page. The body describes the product. It does not narrate the author's machine, such as which JDK was installed.

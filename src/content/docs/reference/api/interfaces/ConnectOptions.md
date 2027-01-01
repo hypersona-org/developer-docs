@@ -5,6 +5,10 @@ prev: false
 title: "ConnectOptions"
 ---
 
+## Extended by
+
+- [`HypersonaConnectElement`](/reference/api/interfaces/hypersonaconnectelement/)
+
 ## Properties
 
 ### navigate?

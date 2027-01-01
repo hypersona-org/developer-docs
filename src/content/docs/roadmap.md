@@ -7,7 +7,7 @@ verified:
   evidence: "Headlines from the owner's roadmap (docs/engineering/reference/roadmap.md) and decisions recorded up to 24 Nov 2026: the launch on 30 Nov 2026 takes the production service and sign-ups (approved in batches) off this page. Items are planned and not built; none has a date. 27 Dec 2026: sharing between people is on in production since 26 Dec (thundr-be/infra 98); that https://app.hypersona.org/.well-known/webfinger answers 400 without a resource, and not 404, ran on 27 Dec. Read in code at app 8.5.0: handles, end dates on the connect page (THU-387) and history with undo (THU-489) are live, so they left this list; share-rights is off in production. 28 Dec 2026: an app opens what is shared since 8.7.0; see the evidence of the page on it."
 ---
 
-These are the next things Hypersona ships. They are plans, not promises of a date. Everything else on this site describes what works today, and [Developer preview](../preview/) lists its limits.
+These are the next things Hypersona ships. They are plans, not promises of a date. Everything else on this site describes what works today, and [About the beta](../about-the-beta/) lists its limits.
 
 ## Next
 

@@ -9,7 +9,7 @@ verified:
 
 Put one **Connect with Hypersona** button in your app. The person presses it, picks a persona on Hypersona, approves what your app asks for, and comes back connected. From then on your app reads and writes their data with a token that can do exactly what they approved.
 
-`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the developer preview.
+`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the beta.
 
 ```mermaid
 sequenceDiagram

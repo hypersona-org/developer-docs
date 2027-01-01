@@ -103,7 +103,7 @@ by someone else on the same device adds to the list too: `disconnect()` comes be
 
 ### persona?
 
-> `optional` **persona?**: `PersonaMode`
+> `optional` **persona?**: [`PersonaMode`](/reference/api/type-aliases/personamode/)
 
 Which persona a new connection starts with, for a session that names no resource. `remember` (the default) keeps
 the persona of the last connection with the session record and names its storage as the `login_hint` of the next `start`:

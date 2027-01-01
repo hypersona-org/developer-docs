@@ -17,7 +17,7 @@ contain authorization codes, PKCE verifiers, state values or tokens.
 
 ### Constructor
 
-> **new OAuthError**(`code`, `message`, `status?`): `OAuthError`
+> **new OAuthError**(`code`, `message`, `status?`, `description?`): `OAuthError`
 
 #### Parameters
 
@@ -33,6 +33,10 @@ contain authorization codes, PKCE verifiers, state values or tokens.
 
 `number`
 
+##### description?
+
+`string`
+
 #### Returns
 
 `OAuthError`
@@ -46,6 +50,16 @@ contain authorization codes, PKCE verifiers, state values or tokens.
 ### code
 
 > `readonly` **code**: [`OAuthErrorCode`](/reference/api/type-aliases/oautherrorcode/)
+
+***
+
+### description?
+
+> `readonly` `optional` **description?**: `string`
+
+The server's own sentence on why it refused a connect or token request (`error_description`), such as which kind it
+does not know. The message ends with it. It is for the person building the app, on one line and at most 300
+characters. Undefined when the server gave none, or when the sentence repeated a private value of the request.
 
 ***
 

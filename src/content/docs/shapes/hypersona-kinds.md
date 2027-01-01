@@ -4,7 +4,7 @@ description: "Every kind of data that comes with Hypersona, by package: what it 
 mode: reference
 verified:
   commit: 89f308c2f04486b42d3ea6560792adfe02796743
-  evidence: "The packages, versions and kinds were read from https://shapehub.org (production, app 8.7.0) on 28 Dec 2026. What each kind is for, the units of a measurement, and the kinds stored inside another were read in the shipped packages at this commit; the sensitive kinds in hypersona.consent.sensitive-types. Ran the same day in Chromium against a local server of the app's main branch: an app saved and read a food Recipe and a wellbeing Measurement, and the consent page marked Measurements as Sensitive."
+  evidence: "The packages, versions and kinds were read from https://shapehub.org (production, app 8.7.0) on 28 Dec 2026. What each kind is for, the units of a measurement, and the kinds stored inside another were read in the shipped packages at this commit; the sensitive kinds in hypersona.consent.sensitive-types. Ran the same day in Chromium against a local server of the app's main branch: an app saved and read a food Recipe and a wellbeing Measurement, and the consent page marked Measurements as Sensitive. On 31 Dec 2026 StartingStatus and its four instances were read from https://shapehub.org/hypersona/todo/1.6.0."
 ---
 
 These kinds come with Hypersona, and any app or agent may use them. Look here before you make a kind of your own: data in a shared kind follows the person from one app to the next.
@@ -16,7 +16,8 @@ A kind's address is `https://shapehub.org/hypersona/{package}@{version}#{Kind}`,
 | Package | Kind | What it is for |
 | --- | --- | --- |
 | [`todo`](https://shapehub.org/hypersona/todo) 1.6.0 | `Todo` | Something to do, with an optional due date, steps and tags. |
-| | `Status` | A status of a list, shown as a column on its board. |
+| | `Status` | A status the person made for a list, shown as a column on its board. |
+| | `StartingStatus` | One of the four statuses every list starts with: Not started, In progress, Waiting and Done. They [come with the package](../../apps/choices-and-instances/#offer-what-the-package-publishes), so an app links to them and never writes one. |
 | [`habits`](https://shapehub.org/hypersona/habits) 1.0.0 | `Habit` | Something to do again and again, such as reading before bed. |
 | | `CheckIn` | One time the person did a habit, on one day. |
 | | `Goal` | Something to reach, such as running 10 km. |
