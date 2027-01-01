@@ -40,7 +40,7 @@ Required when `scope` contains `openid`. Ignored otherwise.
 
 #### prompt?
 
-`Prompt`[]
+[`Prompt`](/reference/api/type-aliases/prompt/)[]
 
 #### redirectUri
 

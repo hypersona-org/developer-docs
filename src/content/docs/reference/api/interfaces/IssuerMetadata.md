@@ -7,6 +7,14 @@ title: "IssuerMetadata"
 
 ## Properties
 
+### authorizationDetailsTypes?
+
+> `optional` **authorizationDetailsTypes?**: `string`[]
+
+RFC 9396: the types of `authorization_details` the server reads, when it lists them.
+
+***
+
 ### authorizationEndpoint
 
 > **authorizationEndpoint**: `string`

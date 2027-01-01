@@ -69,7 +69,7 @@ the same create again after a lost answer gives the resource the first one store
 
 ##### options?
 
-`object` & `CreateOptions`
+`object` & [`CreateOptions`](/reference/api/interfaces/createoptions/)
 
 #### Returns
 
@@ -123,7 +123,7 @@ A document that is deleted while the call reads is left out.
 
 ##### options?
 
-`ListOptions`
+[`ListOptions`](/reference/api/interfaces/listoptions/)
 
 #### Returns
 
@@ -161,6 +161,28 @@ as its full address although the generated type lists the short names only. `upd
 ##### resource
 
 `string`
+
+#### Returns
+
+`Promise`\<[`Entity`](/reference/api/interfaces/entity/)\<`T`\>\>
+
+***
+
+### readFetched()
+
+> **readFetched**(`resource`, `fetched`): `Promise`\<[`Entity`](/reference/api/interfaces/entity/)\<`T`\>\>
+
+Makes the entity of a document that was fetched already, such as one that came with a search.
+
+#### Parameters
+
+##### resource
+
+`string`
+
+##### fetched
+
+[`Fetched`](/reference/api/interfaces/fetched/)
 
 #### Returns
 

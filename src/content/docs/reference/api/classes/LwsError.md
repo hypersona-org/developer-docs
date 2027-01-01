@@ -44,7 +44,7 @@ It re-exports the package entry points in package.json and the typegen bin.
 
 #### Get Signature
 
-> **get** **code**(): `ProblemCode` \| `undefined`
+> **get** **code**(): [`ProblemCode`](/reference/api/type-aliases/problemcode/) \| `undefined`
 
 The code, when the server named one: a denial code, or another documented code such as `quota_exceeded`. A
 cross-origin page cannot read `WWW-Authenticate`, so there a 404 with a code reads as a plain 404: treat it as
@@ -52,7 +52,7 @@ cross-origin page cannot read `WWW-Authenticate`, so there a 404 with a code rea
 
 ##### Returns
 
-`ProblemCode` \| `undefined`
+[`ProblemCode`](/reference/api/type-aliases/problemcode/) \| `undefined`
 
 ***
 

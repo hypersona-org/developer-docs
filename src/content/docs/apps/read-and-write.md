@@ -9,7 +9,7 @@ verified:
 
 Store a to-do that the server checks against the shared `Todo` shape, find it again by its shape, and handle a refusal. With the SDK this is a few lines; underneath it is plain HTTP, shown step by step here.
 
-`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the developer preview, and `{personaId}` is the persona's id. `connection.storage` is the address `session.connection()` gives after Connect; `createClient({ base, persona, auth })` works too.
+`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the beta, and `{personaId}` is the persona's id. `connection.storage` is the address `session.connection()` gives after Connect; `createClient({ base, persona, auth })` works too.
 
 ## With the SDK
 

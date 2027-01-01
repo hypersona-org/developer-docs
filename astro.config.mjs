@@ -107,6 +107,7 @@ export const starlightOptions = {
         { label: 'Shapes and ShapeHub', link: '/shapes/' },
         { label: 'Storage', link: '/understand/storage/' },
         { label: 'Grants and consent', link: '/understand/grants/' },
+        { label: 'Sharing between people', link: '/understand/sharing/' },
         { label: 'Apps and agents', link: '/understand/apps-and-agents/' },
       ],
     },
@@ -127,9 +128,11 @@ export const starlightOptions = {
             { label: 'Connect with Hypersona', link: '/apps/connect/' },
             { label: 'Read and write typed data', link: '/apps/read-and-write/' },
             { label: 'Find things by their fields and words', link: '/apps/search/' },
+            { label: 'Show choices and use shared instances', link: '/apps/choices-and-instances/' },
             { label: 'React to changes', link: '/apps/notifications/' },
             { label: 'Share with other people', link: '/apps/share/' },
             { label: 'Open what others share', link: '/apps/shared-with-you/' },
+            { label: 'Ask for access to someone\'s thing', link: '/apps/ask-for-access/' },
             { label: 'Let people choose a persona', link: '/apps/choose-a-persona/' },
             { label: 'Work in several personas', link: '/apps/several-personas/' },
             { label: 'Work while the person is away', link: '/how-to/sign-in-as-a-service/' },
@@ -185,6 +188,7 @@ export const starlightOptions = {
       items: [
         { label: 'TypeScript SDK', link: '/reference/typescript-sdk/' },
         { label: 'LWS paths, verbs, and limits', link: '/reference/lws/' },
+        { label: 'Access requests', link: '/reference/access-requests/' },
         { label: 'LWS conformance', link: '/reference/lws-conformance/' },
         { label: 'MCP tools', link: '/reference/mcp/' },
         { label: 'OAuth endpoints and tokens', link: '/reference/oauth/' },
@@ -199,7 +203,6 @@ export const starlightOptions = {
     {
       label: 'Platform',
       items: [
-        { label: 'Developer preview', link: '/preview/' },
         { label: 'About the beta', link: '/about-the-beta/' },
         { label: 'Roadmap', link: '/roadmap/' },
       ],
@@ -233,7 +236,8 @@ export const redirects = {
   '/brand/access-and-refusals': `${base}apps/brand/`,
   '/understand/shapes': `${base}shapes/`,
   '/offering': base,
-  '/reference/shipped-and-planned': `${base}preview/`,
+  '/reference/shipped-and-planned': `${base}about-the-beta/`,
+  '/preview': `${base}about-the-beta/`,
   '/understand/permissions': `${base}understand/grants/`,
 }
 

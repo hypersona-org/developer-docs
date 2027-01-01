@@ -1,5 +1,44 @@
 # Changelog
 
+## [1.13.0](https://github.com/hypersona-org/developer-docs/compare/v1.12.0...v1.13.0) (2027-01-01)
+
+
+### Features
+
+* describe SDK 0.20.0 and every name it exports ([#136](https://github.com/hypersona-org/developer-docs/issues/136)) ([16fbc9b](https://github.com/hypersona-org/developer-docs/commit/16fbc9b39fb84e70af5e76dab705fdf3ff3535f7))
+
+## [1.12.0](https://github.com/hypersona-org/developer-docs/compare/v1.11.0...v1.12.0) (2026-12-31)
+
+
+### Features
+
+* explain sharing between people, asking for access and the access request service (HYP-62) ([#133](https://github.com/hypersona-org/developer-docs/issues/133)) ([f172087](https://github.com/hypersona-org/developer-docs/commit/f172087ef3bfd143c8db46cd3720f0132b2552de))
+* say why a connect was refused, with SDK 0.19.0 ([#131](https://github.com/hypersona-org/developer-docs/issues/131)) ([70d16bc](https://github.com/hypersona-org/developer-docs/commit/70d16bccde63cae6faadae0f5a52c9afcb489ffa))
+
+## [1.11.0](https://github.com/hypersona-org/developer-docs/compare/v1.10.2...v1.11.0) (2026-12-31)
+
+
+### Features
+
+* explain how an app shows choices and uses shared instances ([#128](https://github.com/hypersona-org/developer-docs/issues/128)) ([ee9c531](https://github.com/hypersona-org/developer-docs/commit/ee9c531624297168dff57b1972fb873effb91393))
+
+## [1.10.2](https://github.com/hypersona-org/developer-docs/compare/v1.10.1...v1.10.2) (2026-12-31)
+
+
+### Bug Fixes
+
+* say beta on every page, and keep one page about it ([#126](https://github.com/hypersona-org/developer-docs/issues/126)) ([27f02f2](https://github.com/hypersona-org/developer-docs/commit/27f02f23ff76c2aa980aee254867f12d8ab96425))
+
+## [1.10.1](https://github.com/hypersona-org/developer-docs/compare/v1.10.0...v1.10.1) (2026-12-30)
+
+
+### Bug Fixes
+
+* **deps:** bump @fontsource/chivo from 5.3.1 to 6.0.1 ([#118](https://github.com/hypersona-org/developer-docs/issues/118)) ([03bfafe](https://github.com/hypersona-org/developer-docs/commit/03bfafec1ed926f1da7e4128cb1a3571ff225a85))
+* **deps:** bump @fontsource/ibm-plex-sans from 5.3.1 to 6.0.1 ([#117](https://github.com/hypersona-org/developer-docs/issues/117)) ([2a6e746](https://github.com/hypersona-org/developer-docs/commit/2a6e746c4ccefab4fcd5c95813f29707ae51baba))
+* **deps:** bump @fontsource/jetbrains-mono from 5.3.1 to 6.0.1 ([#119](https://github.com/hypersona-org/developer-docs/issues/119)) ([471438c](https://github.com/hypersona-org/developer-docs/commit/471438ceae7392cf2a044d363cbc4f7271b60e8f))
+* **deps:** bump the npm-minor-and-patch group across 1 directory with 2 updates ([#116](https://github.com/hypersona-org/developer-docs/issues/116)) ([431c641](https://github.com/hypersona-org/developer-docs/commit/431c6418e9fdf88c291591daae516962e3088fe9))
+
 ## [1.10.0](https://github.com/hypersona-org/developer-docs/compare/v1.9.0...v1.10.0) (2026-12-29)
 
 

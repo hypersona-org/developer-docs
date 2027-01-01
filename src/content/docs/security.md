@@ -9,7 +9,7 @@ verified:
 
 Hypersona holds a person's data so that the person decides who uses it. Every part of the service is built around that: data stays in the EU, each persona is its own store, and every call from an app or agent is checked against what the person approved.
 
-`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the developer preview.
+`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the beta.
 
 ## Data stays in the EU
 
@@ -25,7 +25,7 @@ Each persona owns one storage, and no other persona can reach it, except for wha
 
 ## Access is given by shape, and checked on every call
 
-An app or agent gets nothing until the person approves it on the consent screen, for one persona and for named kinds of data. The token the client receives points at that grant, and the server reads the grant on every call:
+An app or agent gets nothing until the person approves it on the consent screen, for named kinds of data in a persona. That choice is a grant. An agent that works in several personas has a grant in each. The token the client receives points at its grant, and the server reads the grant on every call:
 
 - A client reads only documents of the shapes its grant names. Anything else is HTTP 404.
 - A client writes only the shapes and actions the grant gives. Anything else is refused: HTTP 403 with a [denial code](../reference/errors/#denial-codes), or 404 when the client cannot see the item.

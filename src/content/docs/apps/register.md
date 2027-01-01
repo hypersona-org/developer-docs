@@ -9,11 +9,11 @@ verified:
 
 Register your app once and connect it with your own account at once, so you build and test against real consent and real grants. People you [invite](../review/#let-people-use-your-app-before-review) can connect it too, and everyone else as soon as Hypersona has reviewed it.
 
-`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the developer preview.
+`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the beta.
 
 ## Before you start
 
-- An account on the preview. Signing in at `https://app.hypersona.org/sign-in` makes one.
+- A Hypersona account. Signing in at `https://app.hypersona.org/sign-in` makes one.
 - The addresses Hypersona sends the person back to after they approve: your redirect URIs. Each is `https` on a public host, or `http://localhost` or `http://127.0.0.1` for development, on any port. A phone or desktop app can also use [a scheme of its own](../../reference/oauth/#redirects-of-phone-and-desktop-apps), such as `org.hypersona.app.acme.pantry-notes:/callback`. At most eight.
 
 ## 1. Pick your developer name

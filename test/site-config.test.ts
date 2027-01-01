@@ -49,7 +49,8 @@ test('publishes the developer site', () => {
   assert.equal(redirects['/patterns/switching-personas'], '/apps/choose-a-persona/')
   assert.equal(redirects['/how-to/run-a-local-instance'], '/start/quickstart/')
   assert.equal(redirects['/offering'], '/')
-  assert.equal(redirects['/reference/shipped-and-planned'], '/preview/')
+  assert.equal(redirects['/reference/shipped-and-planned'], '/about-the-beta/')
+  assert.equal(redirects['/preview'], '/about-the-beta/')
   assert.equal(redirects['/understand/permissions'], '/understand/grants/')
 })
 
