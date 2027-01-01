@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.0](https://github.com/hypersona-org/developer-docs/compare/v1.12.0...v1.13.0) (2027-01-01)
+
+
+### Features
+
+* describe SDK 0.20.0 and every name it exports ([#136](https://github.com/hypersona-org/developer-docs/issues/136)) ([16fbc9b](https://github.com/hypersona-org/developer-docs/commit/16fbc9b39fb84e70af5e76dab705fdf3ff3535f7))
+
 ## [1.12.0](https://github.com/hypersona-org/developer-docs/compare/v1.11.0...v1.12.0) (2026-12-31)
 
 
