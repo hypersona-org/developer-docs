@@ -69,7 +69,7 @@ the same create again after a lost answer gives the resource the first one store
 
 ##### options?
 
-`object` & `CreateOptions`
+`object` & [`CreateOptions`](/reference/api/interfaces/createoptions/)
 
 #### Returns
 
@@ -123,7 +123,7 @@ A document that is deleted while the call reads is left out.
 
 ##### options?
 
-`ListOptions`
+[`ListOptions`](/reference/api/interfaces/listoptions/)
 
 #### Returns
 

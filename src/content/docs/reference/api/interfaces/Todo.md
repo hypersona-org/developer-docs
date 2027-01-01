@@ -19,6 +19,18 @@ title: "Todo"
 
 ***
 
+### description?
+
+> `optional` **description?**: `string`
+
+***
+
+### due?
+
+> `optional` **due?**: `string`
+
+***
+
 ### endTime?
 
 > `optional` **endTime?**: `string`
@@ -28,3 +40,33 @@ title: "Todo"
 ### name
 
 > **name**: `string`
+
+***
+
+### starred?
+
+> `optional` **starred?**: `boolean`
+
+***
+
+### status?
+
+> `optional` **status?**: `string`
+
+***
+
+### statusGroup?
+
+> `optional` **statusGroup?**: [`TodoStatusGroup`](/reference/api/type-aliases/todostatusgroup/)
+
+***
+
+### stepOf?
+
+> `optional` **stepOf?**: `string`
+
+***
+
+### tags?
+
+> `optional` **tags?**: `string`[]

@@ -9,7 +9,7 @@ title: "Problem"
 
 ### code?
 
-> `optional` **code?**: `ProblemCode`
+> `optional` **code?**: [`ProblemCode`](/reference/api/type-aliases/problemcode/)
 
 The code, from the problem body, or a denial code from the `WWW-Authenticate` challenge.
 
