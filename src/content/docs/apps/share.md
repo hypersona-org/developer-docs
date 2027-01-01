@@ -4,12 +4,12 @@ description: "Look a person up by their handle, and ask the person to share some
 mode: how-to
 verified:
   commit: 8657cc2c40e59de6c211c1acda232fced7c2044e
-  evidence: "Read in code and in the engineering server reference at this commit (Linked Web Storage: an app asks its person to share; OAuth: a visit through a share, what is shared with a person for an app, the shares an app started; the permission to use what people share). Ran in the server's tests: ShareRequestsTest, ShareSheetApiTest, SharedVisitTest, SharedChangeTest, SharedAddRemoveTest, PeopleSharingOffTest. The SDK's findHandle, client.share, shareOutcome, client.sharedWithMe, client.sharedByMe and session.visit ran in the SDK's tests (sharing.test.ts) against a fixture (hypersona-org/sdk PR 38, THU-1178), released in SDK 0.16.0, which this site pins; the review of PR 38 ran the built package against the real server (find a handle, share an item, a collection and kinds, both lists; the visit there ran with a client the server knows as an assistant, and an app's visit is refused until the next app release, so this page leaves it out). Handle lookup by WebFinger checked on https://app.hypersona.org, 27 Dec 2026: 200 without an Origin; with an Origin the answer carries Access-Control-Allow-Origin twice (`<origin>,*`), which browsers refuse, fix planned for app 8.7.0. Not run end to end against production for this page. Updated 28 Dec 2026: findHandle from a web page. The hosted service on 8.7.0 answers a handle lookup with one Access-Control-Allow-Origin header, for a registered and for any other origin (ran with curl, not in a browser). The part on what others share moved to its own page."
+  evidence: "Read in code and in the engineering server reference at this commit (Linked Web Storage: an app asks its person to share; OAuth: a visit through a share, what is shared with a person for an app, the shares an app started; the permission to use what people share). Ran in the server's tests: ShareRequestsTest, ShareSheetApiTest, SharedVisitTest, SharedChangeTest, SharedAddRemoveTest, PeopleSharingOffTest. The SDK's findHandle, client.share, shareOutcome, client.sharedWithMe, client.sharedByMe and session.visit ran in the SDK's tests (sharing.test.ts) against a fixture (hypersona-org/sdk PR 38, THU-1178), released in SDK 0.16.0, which this site pins; the review of PR 38 ran the built package against the real server (find a handle, share an item, a collection and kinds, both lists; the visit there ran with a client the server knows as an assistant, and an app's visit is refused until the next app release, so this page leaves it out). Handle lookup by WebFinger checked on https://app.hypersona.org, 27 Dec 2026: 200 without an Origin; with an Origin the answer carries Access-Control-Allow-Origin twice (`<origin>,*`), which browsers refuse, fix planned for app 8.7.0. Not run end to end against production for this page. Updated 28 Dec 2026: findHandle from a web page. The hosted service on 8.7.0 answers a handle lookup with one Access-Control-Allow-Origin header, for a registered and for any other origin (ran with curl, not in a browser). The part on what others share moved to its own page. Updated 31 Dec 2026: the state of a share, how long it stays in the list, and when the list names the other person were read in the engineering reference and in code at v8.8.0 (ShareInvites.WAITS); waiting and accepted were read from a local server of that version in the review of this change."
 ---
 
-People can share a document, a folder or kinds of data with another person on Hypersona. Your app can start that for the person. Hypersona always asks the person first: your app proposes, the person confirms on a Hypersona page, and nothing is shared until they do.
+People can share a document, a folder or kinds of data with another person on Hypersona. Your app can start that for the person. Hypersona always asks the person first: your app proposes, the person confirms on a Hypersona page, and nothing is shared until they do. [Sharing between people](../../understand/sharing/) explains why.
 
-`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the developer preview.
+`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the beta.
 
 ## 1. Look a person up by their handle
 
@@ -69,7 +69,29 @@ if (back.searchParams.has('outcome')) {
 
 The way back says only the outcome. Who it went to and what was shared stay on Hypersona.
 
-`client.sharedByMe()` lists the shares your app started, newest first, each with its things and `rights` (`look`, `change`, and `add` and `remove` in a folder shared whole). `to` is there only when the person kept the handle your app filled in; without it, say something like "Shared with someone else". Read the list again whenever you show it: it is the same on every device, also when the person confirmed and never came back through `returnTo`. The list does not say whether the other person accepted, and an entry leaves it 44 days after it was sent.
+`client.sharedByMe()` lists the shares your app started, newest first, each with its things and `rights` (`look`, `change`, and `add` and `remove` in a folder shared whole). `to` is there when the person kept the handle your app filled in, or let your app see who they share with. Without it, say something like "Shared with someone else". Read the list again whenever you show it: it is the same on every device, also when the person confirmed and never came back through `returnTo`.
+
+A share that was accepted stays in the list until it is stopped. One that nobody accepted leaves it 14 days after it was sent.
+
+## See whether they accepted
+
+The server also says for each share whether the other person accepted it. `client.sharedByMe()` leaves that out, so read the list itself:
+
+```js
+import { bearerFetch } from '@hypersona-org/sdk'
+
+const response = await bearerFetch(session, client.base)(`${client.base}/p/${client.persona}/shared-by-me`)
+const { shared } = await response.json()
+```
+
+```json
+{"permission": false,
+ "shared": [
+  {"to": {"handle": "sam"}, "state": "accepted",
+   "things": [{"scope": "item", "item": "{base}/p/{personaId}/r/{id}", "rights": ["look"]}]}]}
+```
+
+`state` is `waiting` or `accepted`. Someone who said "Not now" stays `waiting`, so do not show that as "not seen yet". A share to someone who accepted one from this persona before is `accepted` at once.
 
 To list and open what other people share with your person, see [Open what others share](../shared-with-you/).
 

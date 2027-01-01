@@ -1,7 +1,7 @@
 import { Converter } from 'typedoc'
 
 /**
- * A TypeDoc plugin. The SDK's comments can name a Linear ticket, as in "(THU-384)", which readers cannot open: the
+ * A TypeDoc plugin. The SDK's comments can name a task of ours, as in "(THU-384)" or "(HYP-468)", which readers cannot open: the
  * generated reference leaves it out. test/public-pages.test.ts checks the result.
  */
 export function load(app) {
@@ -12,6 +12,6 @@ export function load(app) {
 function strip(comment) {
   if (comment === undefined) return
   for (const part of [...comment.summary, ...comment.blockTags.flatMap(tag => tag.content)]) {
-    if (part.kind === 'text') part.text = part.text.replace(/ ?\(THU-\d+\)/g, '')
+    if (part.kind === 'text') part.text = part.text.replace(/ ?\((?:THU|HYP)-\d+\)/g, '')
   }
 }

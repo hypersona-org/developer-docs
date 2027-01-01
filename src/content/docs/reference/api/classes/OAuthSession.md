@@ -217,7 +217,7 @@ With `multiplePersonas` it names the first one that is still connected.
 
 ##### options?
 
-`string` \| `StartOptions`
+`string` \| [`StartOptions`](/reference/api/interfaces/startoptions/)
 
 #### Returns
 

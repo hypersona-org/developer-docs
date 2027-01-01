@@ -1,6 +1,6 @@
 ---
 title: "Try it with an agent"
-description: "Sign in to the Hypersona developer preview, connect an AI agent such as Claude, Claude Code or ChatGPT, and store your first typed to-do in about ten minutes, with no code."
+description: "Sign in to Hypersona, connect an AI agent such as Claude, Claude Code or ChatGPT, and store your first typed to-do in about ten minutes, with no code."
 mode: tutorial
 verified:
   commit: c1dc9a1a1026549877f74f3f6a724954d2a4053d
@@ -9,7 +9,7 @@ verified:
 
 In about ten minutes you will have a to-do in your own Hypersona, written by an AI agent and checked against the shared `Todo` shape. You need no code, no server and no database, only an agent you already use.
 
-The preview address is `https://app.hypersona.org`. Anyone can sign in there, and the first sign-in makes your account. Use made-up to-dos while you try things out.
+The address is `https://app.hypersona.org`. Anyone can sign in there, and the first sign-in makes your account. Use made-up to-dos while you try things out.
 
 ## 1. Sign in
 

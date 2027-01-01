@@ -28,7 +28,7 @@ Source: `docs/src/content/docs/`. Readers: developers who build apps and agents 
 | Guides | TypeScript SDK, Agents and MCP, LWS over HTTP, ShapeHub, Ship your app | Do one task with one interface | Grouped by interface 2 Dec. Page rewrites follow in a second pull request. |
 | Inside Hypersona | One to-do, an app, and an agent; versions, discovery, security | How the server does it | Grouped 2 Dec. The worked example still uses slash IRIs and hand-written grants; "A request, step by step" and "A write, step by step" are to write. |
 | Reference | TypeScript SDK and API, LWS, MCP, OAuth, client ID document, package terms, errors, limits | Look up a fact | Shape IRIs move to the @ form with PR 728. |
-| Platform | Developer preview, Roadmap, sandbox, local sandbox script | Know the terms of the preview | Unchanged 2 Dec. |
+| Platform | About the beta, Roadmap, sandbox, local sandbox script | Know the terms of the beta | Unchanged 2 Dec. |
 
 ## Engineering documentation
 

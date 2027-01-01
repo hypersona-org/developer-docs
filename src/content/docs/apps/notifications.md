@@ -9,7 +9,7 @@ verified:
 
 When an agent ticks off a to-do, your app can show it a second later. Subscribe to a container or a document and Hypersona tells you about every create, change, move and delete in it: on a live stream for an app that is open, or as signed webhooks to your server. You only ever hear about what your grant lets you read.
 
-`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the developer preview. These are LWS 1.0 notifications, with one subscription type of Hypersona's own for the stream.
+`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the beta. These are LWS 1.0 notifications, with one subscription type of Hypersona's own for the stream.
 
 ## With the SDK
 

@@ -14,7 +14,7 @@ What a session that named no resource learns after sign-in.
 > `optional` **name?**: `string`
 
 The name of the persona whose storage this is, when the server gave one. It comes from the ID token: the claim
-`https://hypersona.app/ns/claims#persona_name`, or `name` from a server that sends no such claim. When `subject`
+`https://hypersona.org/ns/claims#persona_name`, or `name` from a server that sends no such claim. When `subject`
 names a person (`{issuer}/cid/o/{id}`), `name` is that person's and is never used: a persona without a name then
 has none here. Text to show, not an identifier.
 

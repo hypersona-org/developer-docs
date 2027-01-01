@@ -9,7 +9,7 @@ verified:
 
 Hypersona holds a person's data so that the person decides who uses it. Every part of the service is built around that: data stays in the EU, each persona is its own store, and every call from an app or agent is checked against what the person approved.
 
-`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the developer preview.
+`{base}` is the address of the Hypersona service, `https://app.hypersona.org` during the beta.
 
 ## Data stays in the EU
 
