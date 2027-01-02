@@ -30,7 +30,7 @@ To learn who you act as and what the store holds:
 | --- | --- | --- |
 | `whoami` | none | The persona this credential acts as: `id`, `name`, `root` (the IRI of its storage root), and `description` when it has one. `personas` lists [every persona the connection reaches](#work-in-several-personas). |
 | `types` | `cursor`, `persona` | The types in the store, each with how many of them you may read. |
-| `shapes` | none | The shapes in ShapeHub and the properties each requires, in the `@` form, such as `todo@1.6.0#Todo`. |
+| `shapes` | none | The shapes in ShapeHub and the properties each requires, in the `@` form, such as `todo@1.7.0#Todo`. |
 | `get_shape` | `shape` | Everything needed to write one shape: context, schema and examples. |
 
 To find and read documents:

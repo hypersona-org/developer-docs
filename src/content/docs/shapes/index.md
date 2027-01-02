@@ -4,7 +4,7 @@ description: "A shape describes a kind of document, such as a to-do or a note. H
 mode: explanation
 verified:
   commit: 06137dbc052f9966c7abc9693cde3ffa0badad45
-  evidence: "Read in code at this commit: GET {base}/shapes, the JSON-LD context and JSON Schema per shape, the catalog at {base}/catalog, the Link header and the MCP shape argument, the file kinds, extends, metadata shapes and the todo versions. An accepted write and refused writes over LWS and MCP ran against an instance of commit 34127fa. Not run against staging for this page. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live."
+  evidence: "Read in code at this commit: GET {base}/shapes, the JSON-LD context and JSON Schema per shape, the catalog at {base}/catalog, the Link header and the MCP shape argument, the file kinds, extends, metadata shapes and the todo versions. An accepted write and refused writes over LWS and MCP ran against an instance of commit 34127fa. Not run against staging for this page. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. On 2 Jan 2027 the rows for todo 1.6.0 and 1.7.0 were read in both packages on https://shapehub.org (production, app 8.10.0)."
 ---
 
 A shape is an agreement about what a kind of document looks like, and Hypersona enforces it. Because the store checks every write, your app can rely on a to-do an agent wrote, and an agent can rely on one your app wrote. Nobody has to trust anybody's parser.
@@ -73,6 +73,8 @@ A shape can also require facts about the resource itself, in its metadata. An Ag
 | 1.3.0 | Statuses of a list's own, such as "Planted". A to-do adds an optional `statusGroup` (Not started, In progress, Waiting or Done) and `status`, the address of its `Status`. `actionStatus` still says whether it is done. `Status` is a kind of its own, which an app asks for separately. |
 | 1.4.0 | `tags`: any number of short, non-empty words, such as "errand". An app on 1.3.0 reads a tagged to-do, but does not keep its tags when it saves it. |
 | 1.5.0 | No new fields. The kind is labelled "To-do", the word a person reads, on Hypersona's screens. |
+| 1.6.0 | No new fields on a to-do. The four statuses every list starts with [come with the package](../apps/choices-and-instances/#offer-what-the-package-publishes), as instances of `StartingStatus`. |
+| 1.7.0 | Seven optional properties. When and how long: `plannedStart` and `duration`. Who does it: `assignee` (a person) or `assistant` (an assistant's name, which gives it no access). What it belongs to: `page` (a document), `after` (the to-dos that come first) and `movesWith` (an event it moves along with). |
 
 Access a person gave to to-dos covers every 1.x version.
 
