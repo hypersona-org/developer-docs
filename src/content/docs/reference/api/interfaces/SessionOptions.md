@@ -128,6 +128,28 @@ on the consent screen, and `connection()` names that persona and its storage aft
 
 ***
 
+### sharedWithMe?
+
+> `optional` **sharedWithMe?**: `boolean`
+
+True is for an app that shows what other people share with the person (`client.sharedWithMe()`). The consent screen
+then asks the person whether the app may, and starts on no. Leave it out in any other app: the person is asked
+nothing about sharing. Someone who connected before sees the question at `start({ review: true })`. Needs `access`.
+
+***
+
+### shareRecipients?
+
+> `optional` **shareRecipients?**: `boolean`
+
+True is for an app that shows who the person shared with from it (`to` in `client.sharedByMe()`). Without it the app
+knows only the handles it filled in itself. The consent screen then asks the person whether the app may see who they
+share with from it, and starts on no. A yes counts for what they share from then on, and only for people they name
+by handle. Someone who connected before is asked the next time the app sends them to Hypersona, as with
+`start({ review: true })`. Needs `access`.
+
+***
+
 ### store?
 
 > `optional` **store?**: [`SessionStore`](/reference/api/interfaces/sessionstore/)
