@@ -5,22 +5,28 @@ prev: false
 title: "SharedByMe"
 ---
 
-One share the app started, as far as its grant still reads what it shares.
-
 ## Properties
 
-### things
+### more
 
-> **things**: ([`SharedThing`](/reference/api/type-aliases/sharedthing/) & `object`)[]
+> **more**: `boolean`
+
+True when the oldest shares were left out: a share that is missing here is then not one that was stopped.
 
 ***
 
-### to?
+### permission
 
-> `optional` **to?**: `object`
+> **permission**: `boolean`
 
-The handle the person shared with: present only when they kept the one the app filled in.
+Whether the person lets the app see who they share with, so that `to` is there for the shares sent since. Hypersona
+offers that only to an app that asked for it when it connected (`share_recipients`), which this SDK can't do yet:
+until it can, this is false. Don't send people to Hypersona to turn it on.
 
-#### handle
+***
 
-> **handle**: `string`
+### shared
+
+> **shared**: [`SharedByMeEntry`](/reference/api/interfaces/sharedbymeentry/)[]
+
+The shares, newest first.

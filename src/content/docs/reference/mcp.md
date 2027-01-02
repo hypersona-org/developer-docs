@@ -4,7 +4,7 @@ description: "The MCP endpoint, its credentials, the tools with their arguments,
 mode: reference
 verified:
   commit: 34127fa9151c101c1bcbc07a1368da7e9d80cbc1
-  evidence: "Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The tool list was read from tools/list. whoami, shapes-related lookups, types, find, browse, read, create_resource, and update_facts were called. The other tools were read from their schemas. check_package and publish_package, added later, were read in code at commit dd5fc32 and ran in its tests. Updated 2 Dec 2026, read in code at 2dd21956 and not run: the stored form after update_facts (RdfCodec) and API keys in the sandbox (ConsentBearerFilter). Updated 15 Dec 2026, read in code at hypersona-app main 77bf3c8 and not run against staging: the 10 MiB write limit (hypersona.mcp.max-resource-bytes, WriteTools.withinByteCap) and the 16 MB request body (quarkus.http.limits.max-body-size). Also 15 Dec 2026: browse and resources/read of a container as plain JSON without @context, read in code and ran in ReadToolsTest on hypersona-app branch claude/mcp-listing-plain-json (af9cd46c); merge once that is live. The advice on code tools follows an external developer report of 15 Dec 2026: a 28 KB file pasted into an agent runtime's execute tool failed with aborted, and the same file fetched inside the code was stored. Updated 21 Dec 2026, read in code at hypersona-app adc6da0 and not run: a search by type also finds documents that state the type but declare no shape, unchecked; a grant-limited search filters every hit by the grant's shapes (TypeIndex.searchKinds, THU-837). Updated 23 Dec 2026: request_access, read in code at hypersona-app 7e462560 and ran in its AskInWordsTest, AskReasonTest and, in Chromium on a desktop and a phone, SecondPersonaApprovalBrowserTest; not run against staging or production. Merge once that is live. Updated 23 Dec 2026: shared_with_me read in code at v8.4.0 (SharedTools, the people-sharing flag, off in production), not run against the hosted service. Updated 24 Dec 2026: the end of a listen stream with its token, read in code and ran in McpNoticeGrantTest at hypersona-app abae64b4; not run against staging or production. Merge once that is live. Updated 27 Dec 2026, read in code at hypersona-app v8.6.0 (3748da37), not run against the hosted service: set_home is gone and Hypersona alone chooses a home folder (ShapeHomeTest checks the tool list), and a new home folder takes the plural of the kind's label (KindPlural). Updated 28 Dec 2026: the search by fields and words ran against an instance of v8.6.0 (3748da37) in the sandbox profile with the search on: find with content, metadata, sort and cursor, and the tool errors. The refusal with storage was read in code (IndexTools). The hosted service has it on since 28 Dec 2026, stated by the team and not run there. On 28 Dec 2026 one find with a field that to-dos do not have ran against the hosted service and answered the error that lists the fields. Updated 30 Dec 2026 for version 8.8.0, live since that day. Ran against the hosted service that day, from a connected agent: whoami with two personas, find with persona and shapes in its items, read in the form of a shape with the line Written through you, read_metadata with who wrote it, create_resource with persona and idempotencyKey, update_facts, shapes (todo 1.6.0 is listed), and the error for a persona that is not on the connection. Read in code and in the server's reference at v8.8.0 and not run there: when read falls back to the general context (ShapeForm), the other lines on how a document came in (DocumentOrigins), a repeated idempotencyKey, the @type rule of update_facts (ReadInShapeFormTest), request_persona (PersonaTool, PersonaAsks), the ten personas and the refusals across two personas (ConnectionPersonasTest), and the five waiting publishes (PublishRequests). Sharing between people is on in the hosted service: its discovery document says share_recipients_supported. The rules for the general context, the line for an app that is not reviewed, request_persona, a repeated idempotencyKey and the refusals across two personas ran on a local server of version 8.8.0 in the review of this change."
+  evidence: "Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The tool list was read from tools/list. whoami, shapes-related lookups, types, find, browse, read, create_resource, and update_facts were called. The other tools were read from their schemas. check_package and publish_package, added later, were read in code at commit dd5fc32 and ran in its tests. Updated 2 Dec 2026, read in code at 2dd21956 and not run: the stored form after update_facts (RdfCodec) and API keys in the sandbox (ConsentBearerFilter). Updated 15 Dec 2026, read in code at hypersona-app main 77bf3c8 and not run against staging: the 10 MiB write limit (hypersona.mcp.max-resource-bytes, WriteTools.withinByteCap) and the 16 MB request body (quarkus.http.limits.max-body-size). Also 15 Dec 2026: browse and resources/read of a container as plain JSON without @context, read in code and ran in ReadToolsTest on hypersona-app branch claude/mcp-listing-plain-json (af9cd46c); merge once that is live. The advice on code tools follows an external developer report of 15 Dec 2026: a 28 KB file pasted into an agent runtime's execute tool failed with aborted, and the same file fetched inside the code was stored. Updated 21 Dec 2026, read in code at hypersona-app adc6da0 and not run: a search by type also finds documents that state the type but declare no shape, unchecked; a grant-limited search filters every hit by the grant's shapes (TypeIndex.searchKinds, THU-837). Updated 23 Dec 2026: request_access, read in code at hypersona-app 7e462560 and ran in its AskInWordsTest, AskReasonTest and, in Chromium on a desktop and a phone, SecondPersonaApprovalBrowserTest; not run against staging or production. Merge once that is live. Updated 23 Dec 2026: shared_with_me read in code at v8.4.0 (SharedTools, the people-sharing flag, off in production), not run against the hosted service. Updated 24 Dec 2026: the end of a listen stream with its token, read in code and ran in McpNoticeGrantTest at hypersona-app abae64b4; not run against staging or production. Merge once that is live. Updated 27 Dec 2026, read in code at hypersona-app v8.6.0 (3748da37), not run against the hosted service: set_home is gone and Hypersona alone chooses a home folder (ShapeHomeTest checks the tool list), and a new home folder takes the plural of the kind's label (KindPlural). Updated 28 Dec 2026: the search by fields and words ran against an instance of v8.6.0 (3748da37) in the sandbox profile with the search on: find with content, metadata, sort and cursor, and the tool errors. The refusal with storage was read in code (IndexTools). The hosted service has it on since 28 Dec 2026, stated by the team and not run there. On 28 Dec 2026 one find with a field that to-dos do not have ran against the hosted service and answered the error that lists the fields. Updated 30 Dec 2026 for version 8.8.0, live since that day. Ran against the hosted service that day, from a connected agent: whoami with two personas, find with persona and shapes in its items, read in the form of a shape with the line Written through you, read_metadata with who wrote it, create_resource with persona and idempotencyKey, update_facts, shapes (todo 1.6.0 is listed), and the error for a persona that is not on the connection. Read in code and in the server's reference at v8.8.0 and not run there: when read falls back to the general context (ShapeForm), the other lines on how a document came in (DocumentOrigins), a repeated idempotencyKey, the @type rule of update_facts (ReadInShapeFormTest), request_persona (PersonaTool, PersonaAsks), the ten personas and the refusals across two personas (ConnectionPersonasTest), and the five waiting publishes (PublishRequests). Sharing between people is on in the hosted service: its discovery document says share_recipients_supported. The rules for the general context, the line for an app that is not reviewed, request_persona, a repeated idempotencyKey and the refusals across two personas ran on a local server of version 8.8.0 in the review of this change. Updated 30 Dec 2026: prepare_upload and the upload, read in code at hypersona-app 29f9965 (UploadTool, UploadResource, WaitingUploads) and ran in its SentPicturesApiTest, UploadLimitTest and UploadWaitersTest; the printed command also ran against a local server. The answers 200, 401, 403, 404, 410, 413, 422 and 429 and the metadata ran against a local server in the review of this change; 409, 507 and the end of the ten minutes were read in code. Ran on staging at v8.9.0 on 1 Jan 2027 over MCP and the printed command: the approval link without access, 201, 200 for the same file again, 422 for another file, and 401 for the stored picture without a sign-in. Live at the hosted service with the file-uploads switch on since 1 Jan 2027; not run there."
 ---
 
 The MCP (Model Context Protocol) endpoint is `{base}/mcp`, over Streamable HTTP. `{base}` is the address of the Hypersona service. The legacy SSE paths `/mcp/sse` and `/mcp/messages/*` are denied. The tools read and write the same documents as LWS (Linked Web Storage), at the same IRIs.
@@ -52,6 +52,7 @@ To write:
 | `replace_resource` | `iri`, `content`, `mediaType`, `version` | Replaces the content. Text only, like `create_resource`. |
 | `update_facts` | `iri`, `add`, `remove`, `version` | Removes and adds RDF facts in one write. `add` and `remove` each hold `jsonld` or `turtle`. |
 | `set_metadata` | `iri`, `jsonld` or `turtle`, `version` | Replaces the metadata. `version` is the one from `read_metadata`. |
+| `prepare_upload` | `mediaType`, `size`, `sha256`, `title`, `description`, `source`, `container`, `persona` | Gives an address to [send in a picture](#send-in-a-picture) from your own machine. |
 | `create_container` | `container`, `title` | Creates an empty container named `title`. |
 | `delete_resource` | `iri`, `version` | Deletes one resource and its metadata. |
 
@@ -158,12 +159,60 @@ For a file that declares no kind, `read_metadata` also names the kind the servic
 
 ### Write documents
 
-- **Content.** `content` is a string: send JSON-LD as JSON text, with an `@context`. `shape` declares the shape in the same write. A media type that is neither text nor RDF, such as a PDF or an image, is a tool error: store those files over LWS.
+- **Content.** `content` is a string: send JSON-LD as JSON text, with an `@context`. `shape` declares the shape in the same write. A media type that is neither text nor RDF, such as a PDF or an image, is a tool error: store those files over LWS, or [send in a picture](#send-in-a-picture).
 - **Changing facts.** JSON-LD in `update_facts` can use the `@context` that `read` returned. The names of a shape's context count only in a node with the shape's `@type`, so repeat it: in `add` always, and in `remove` when it uses those names.
 - **Trying again.** Send an `idempotencyKey` with `create_resource`, a new value of up to 255 visible ASCII characters for each document you mean to create. When the answer is lost, the same call with the same key returns the document the first call created. The same key with other arguments is a tool error. A key lasts a day.
 - **Where it goes.** Leave `container` out to store the document in the shape's home folder in the storage root, titled with the plural of the kind's label ("To-dos" for a to-do). Hypersona chooses and makes the folder, and no tool changes which one it is. It makes it when the person grants create on the shape, or on the first such call. Content with no shape needs a `container`.
 - **Metadata.** `set_metadata` must keep the `dcterms:conformsTo` the metadata has, or declare a kind that extends it: taking a kind away needs a grant that names that kind itself. The result names `iri` and its `version`, with the metadata's IRI and new version in `metadata` and `metadataVersion`.
 - **Delete.** `delete_resource` deletes exactly the resource you name, with the `version` from `read`, or from `browse` for a container. A container must be empty first. The storage root and metadata resources cannot be deleted.
+
+### Send in a picture
+
+A tool call carries text only, so a picture on the machine where you run commands, such as a screenshot, goes in two steps.
+
+1. Call `prepare_upload` with what the file is. Nothing is stored yet.
+2. Run the `command` of the answer within 10 minutes, with the path of your file in place of `FILE`. The answer names the `iri` and `version` of the stored picture.
+
+```json
+{
+  "mediaType": "image/png",
+  "size": 48213,
+  "sha256": "9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08",
+  "title": "The new reminder on a phone",
+  "description": "A phone with a short, friendly mail and a green Pay button under it."
+}
+```
+
+| Argument | Value |
+| --- | --- |
+| `mediaType` | `image/png`, `image/jpeg`, `image/gif` or `image/webp`. |
+| `size`, `sha256` | The bytes of the file, and their SHA-256. Another file is refused. |
+| `title` | One line, at most 200 characters. People see it with the picture. |
+| `description` | What the picture shows, for someone who cannot see it, at most 2,000 characters. |
+| `source` | Optional. An `http` or `https` address the picture comes from, such as a frame in a design tool. |
+| `container` | Optional. Without it the picture goes to the home folder of its kind. |
+| `persona` | Optional. The [persona](#work-in-several-personas) the picture goes to. |
+
+The answer has `url`, `header`, `secret`, `command` and `expiresAt`. `command` is one `curl` line that sends the file with `PUT` to `url` and the secret in the header `Hypersona-Upload`.
+
+- **Access.** The picture is of the kind [`Image`](../../shapes/hypersona-kinds/), and you need `create` on it. Without it, `prepare_upload` answers with an approval link. Your access is checked again when the file arrives, so a picture is refused once the person took your access back.
+- **The secret.** It stores this one file, once, and reads nothing. Send it to no other address and leave it out of what you write.
+- **Your machine.** It must be able to reach `{base}`. Where commands run behind a list of allowed addresses, the person adds it there.
+- **How long it stays.** The picture stays in the store until someone deletes it.
+- **Look it up later.** `read_metadata` shows the title, the description and the source as `title`, `description` and `dcterms:source`.
+
+| Answer to the `PUT` | Meaning |
+| --- | --- |
+| `201` | The picture is stored. |
+| `200` | You already sent this file to this address. Nothing was stored twice. |
+| `401` | The request has an `Authorization` header with a token that is not accepted here. Send it without one. This answer can come without a body: read `WWW-Authenticate` for the reason. |
+| `403` | Your access no longer covers the picture, or the folder is gone. |
+| `404` | The address does not exist, its 10 minutes are over, the secret is missing or wrong, or the person turned your access off. Call `prepare_upload` again. |
+| `409` | The same file is being stored at this moment, or the folder just changed. Try again. |
+| `410` | The file was sent five times, or the picture was deleted since. |
+| `413`, `422` | The file is not the one you announced: another size, another SHA-256, or not a picture of that type. |
+| `429` | Too many requests. Wait for the seconds in `Retry-After`. |
+| `507` | The person's storage is full. |
 
 ### Write with a shape
 
@@ -232,7 +281,7 @@ One connection can reach up to ten personas of the person, such as Personal and 
 }
 ```
 
-- **Name the persona.** `browse`, `types`, `find`, `create_resource` and `request_access` take a `persona`, an `id` from this list. Without it they work in the default persona. Each call stands alone: naming a persona once does not change the next call.
+- **Name the persona.** `browse`, `types`, `find`, `create_resource`, `prepare_upload` and `request_access` take a `persona`, an `id` from this list. Without it they work in the default persona. Each call stands alone: naming a persona once does not change the next call.
 - **An address says it already.** A tool that takes the IRI of a document or a folder works in the persona that address is in. A `persona` beside an address in another persona is a tool error, and so is a `read_many` over two personas.
 - **Access is for each persona apart.** What you may do in one gives nothing in another. `kinds` says what you may use in each, and `description`, when the person wrote one, what belongs there. An approval link asks for the persona the call worked in.
 - **Always the default persona.** `shapes`, `get_shape`, `check_package`, `publish_package` and `shared_with_me` take no `persona`.
@@ -286,6 +335,8 @@ A committed write, from LWS or MCP, sends `notifications/resources/updated` to t
 | --- | --- |
 | Largest `content` that `create_resource` or `replace_resource` stores, and largest document or metadata that `update_facts` or `set_metadata` stores | 10 MiB of UTF-8 |
 | Largest MCP request, all arguments together | 16 MB |
+| Largest picture sent in with `prepare_upload` | 10 MiB |
+| Pictures that wait to be sent, for one connection | 10 |
 | Largest document `read` parses | 10 MiB |
 | Largest model `read` frames | 50,000 triples |
 | Largest text file `read` returns | 1 MiB |

@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.13.1](https://github.com/hypersona-org/developer-docs/compare/v1.13.0...v1.13.1) (2027-01-01)
+
+
+### Bug Fixes
+
+* **reference:** a PUT takes its links only with Prefer: set-linkset ([#115](https://github.com/hypersona-org/developer-docs/issues/115)) ([fb1fa2e](https://github.com/hypersona-org/developer-docs/commit/fb1fa2e21736ac9ee0000d562defabf0f8ba1b47))
+* **reference:** the sign-in names moved to hypersona.org ([#138](https://github.com/hypersona-org/developer-docs/issues/138)) ([2509880](https://github.com/hypersona-org/developer-docs/commit/2509880ba0e55be86ea061ca78a3a1439fcb68a4))
+
 ## [1.13.0](https://github.com/hypersona-org/developer-docs/compare/v1.12.0...v1.13.0) (2027-01-01)
 
 
