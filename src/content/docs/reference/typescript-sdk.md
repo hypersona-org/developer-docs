@@ -460,6 +460,8 @@ Pass `whileAway: true` next to `access` to ask whether the app's own server may 
 
 Pass `shareRecipients: true` next to `access` in an app that shows [who the person shares with from it](../../apps/share/#see-who-the-person-shares-with). The consent screen then asks the person whether the app may, and asks nothing about it when the option is left out. Without `access`, `start` throws a `TypeError`.
 
+Pass `sharedWithMe: true` next to `access` in an app that shows [what others share with the person](../../apps/shared-with-you/). The consent screen then asks the person whether the app may, and asks nothing about it when the option is left out. Without `access`, `start` throws a `TypeError`.
+
 ### Keep the connection
 
 Nothing is persisted unless the app passes `store`: `sessionStorage` for one tab, or `localStorage` for the browser, also after the app is closed. With a store, the page the person comes back to completes what the earlier page started, and a reloaded page stays connected until `disconnect` is called or the token can no longer be refreshed.
