@@ -312,7 +312,7 @@ Open "Seed swap" in Hypersona: it is in the old greenhouse, last changed by Club
 
 ## 9. Stop it, as the person
 
-In Hypersona, open **Apps & assistants**, choose **Manage access** at Club Calendar, and switch off **Works while you're away**. The next updates fail:
+In Hypersona, open **Apps & assistants**, choose Club Calendar, and switch off **Works while you're away**. The next updates fail:
 
 ```text
 2:41:47 PM not updated: invalid_token 401
