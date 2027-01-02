@@ -4,7 +4,7 @@ description: "Create a container, post a Todo document that declares its shape, 
 mode: how-to
 verified:
   commit: 95dafa2e48fd925212222a57854871524aab162b
-  evidence: "The HTTP steps ran again on 3 Dec 2026 against an instance of this commit in the sandbox profile, with the persona's own hs_ key as the credential: the storage description, the container, the create with the @ shape and context addresses, the search with todo@1#Todo and the 422. Each response shown is the one received, shortened. Earlier, at 34127fa, the same steps ran with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. On 22 Dec 2026 every request on this page was sent again with todo 1.5.0 to a local server at bbb5d49c (8.3.0, sandbox profile, ShapeHub at https://shapehub.org), with the persona's own hs_ key: the answers are the same but for the version. The link to the search by fields was added on 28 Dec 2026; that page has its own evidence."
+  evidence: "The HTTP steps ran again on 3 Dec 2026 against an instance of this commit in the sandbox profile, with the persona's own hs_ key as the credential: the storage description, the container, the create with the @ shape and context addresses, the search with todo@1#Todo and the 422. Each response shown is the one received, shortened. Earlier, at 34127fa, the same steps ran with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. On 22 Dec 2026 every request on this page was sent again with todo 1.5.0 to a local server at bbb5d49c (8.3.0, sandbox profile, ShapeHub at https://shapehub.org), with the persona's own hs_ key: the answers are the same but for the version. The link to the search by fields was added on 28 Dec 2026; that page has its own evidence. The spelling of the shape in the detail line was updated on 2 Jan 2027: read in code at 8.10.0 (ShapeView), and ran there in ShapeHubOwnHostTest. The 400 for an unknown context: read in code there (RdfCodec), and ran in RdfCodecTest and LwsCoreTest."
 ---
 
 Store a to-do that the server checks against the shared `Todo` shape, find it again by its shape, and handle a refusal. With the SDK this is a few lines; underneath it is plain HTTP, shown step by step here.
@@ -99,7 +99,7 @@ The shape also has `due`, `starred`, `description`, `tags`, `stepOf`, `status` a
 
 ```json
 {"status": 422,
- "detail": "The content does not conform to [https://hypersona.org/shapehub/todo/1.5.0#Todo]: 2 violations",
+ "detail": "The content does not conform to [https://shapehub.org/hypersona/todo@1.5.0#Todo]: 2 violations",
  "violations": [
   {"shape": "https://shapehub.org/hypersona/todo@1.5.0#Todo", "kind": "MISSING",
    "path": "name", "message": "Value is missing", …},
@@ -108,6 +108,8 @@ The shape also has `due`, `starred`, `description`, `tags`, `stepOf`, `status` a
 ```
 
 Fix the document and send it again.
+
+**HTTP 400.** The document could not be read, so nothing was stored. The usual cause is a `@context` Hypersona does not know; the answer names it. Hypersona loads no context from the web, so use the one of the shape, as in the table above.
 
 **HTTP 403.** Your token's grant does not allow creating this type.
 

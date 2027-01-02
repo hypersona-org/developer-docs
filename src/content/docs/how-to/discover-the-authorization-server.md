@@ -4,7 +4,7 @@ description: "Start from a storage or MCP address and find the authorization end
 mode: how-to
 verified:
   commit: 34127fa9151c101c1bcbc07a1368da7e9d80cbc1
-  evidence: "Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The challenge and both metadata documents were requested, and the responses are the ones received. The SDK function was read in code. The section on a request with no token was updated on 19 Nov 2026 against 16b7edf: a POST to /mcp with no credential answered 401 with resource_metadata in WWW-Authenticate, in AuthorizationServerTest and PublicDiscoveryTest at 7efc6c6 and against the staging service. The public storage description, and a presented bad token still getting 401 there, are read in PublicStorageDescriptionTest (#354), not run."
+  evidence: "Ran against an instance of this commit with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). The challenge and both metadata documents were requested, and the responses are the ones received. The SDK function was read in code. The section on a request with no token was updated on 19 Nov 2026 against 16b7edf: a POST to /mcp with no credential answered 401 with resource_metadata in WWW-Authenticate, in AuthorizationServerTest and PublicDiscoveryTest at 7efc6c6 and against the staging service. The public storage description, and a presented bad token still getting 401 there, are read in PublicStorageDescriptionTest (#354), not run. subject_token_types_supported was read from the metadata of https://app.hypersona.org on 2 Jan 2027."
 ---
 
 Find Hypersona's authorization and token endpoints starting from a resource address, so your client does not hard-code them. Discovery needs no account. It is not access to any document.
@@ -39,7 +39,7 @@ Find Hypersona's authorization and token endpoints starting from a resource addr
     "jwks_uri": "{base}/jwks",
     "response_types_supported": ["code"],
     "grant_types_supported": ["authorization_code", "refresh_token", "urn:ietf:params:oauth:grant-type:token-exchange"],
-    "subject_token_types_supported": ["urn:ietf:params:oauth:token-type:id_token"],
+    "subject_token_types_supported": ["urn:ietf:params:oauth:token-type:id_token", "urn:ietf:params:oauth:token-type:jwt", "urn:ietf:params:oauth:token-type:access_token"],
     "subject_identifier_types_supported": ["https"],
     "code_challenge_methods_supported": ["S256"],
     "token_endpoint_auth_methods_supported": ["none"],

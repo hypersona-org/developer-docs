@@ -4,7 +4,7 @@ description: "An app stores a to-do, an agent marks it done, and the app's next 
 mode: explanation
 verified:
   commit: 95dafa2e48fd925212222a57854871524aab162b
-  evidence: "The requests and responses were sent again on 3 Dec 2026 against an instance of this commit in the sandbox profile, with the persona's own hs_ key in place of the two grant tokens: the create with the @ shape and context addresses, the 422, find with todo@1#Todo, update_facts, the 412 and the stored form after it. The stored form after update_facts ran again on 3 Dec 2026 at 92483d4 (sandbox): since PR 740 it keeps the own node as an empty @id and the @ context address. The find answer is shown for that one document. Earlier, at 34127fa, the same flow ran with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). Every request on this page was sent and every response is the one received, with addresses shortened. The app's requests were sent with a signed-in session, and the agent's with an MCP access token. The grant was inserted into the database by hand, because no screen creates one. The lines on how a first grant is reached were updated for PR #104 and checked against its tests (AuthorizationServerTest), not run against an instance. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. On 22 Dec 2026 every request on this page was sent again with todo 1.5.0 to a local server at bbb5d49c (8.3.0, sandbox profile, ShapeHub at https://shapehub.org), with the persona's own hs_ key: the answers are the same but for the version."
+  evidence: "The requests and responses were sent again on 3 Dec 2026 against an instance of this commit in the sandbox profile, with the persona's own hs_ key in place of the two grant tokens: the create with the @ shape and context addresses, the 422, find with todo@1#Todo, update_facts, the 412 and the stored form after it. The stored form after update_facts ran again on 3 Dec 2026 at 92483d4 (sandbox): since PR 740 it keeps the own node as an empty @id and the @ context address. The find answer is shown for that one document. Earlier, at 34127fa, the same flow ran with sign-in required (JDK 25, PostgreSQL 16, a stand-in identity provider in place of Google). Every request on this page was sent and every response is the one received, with addresses shortened. The app's requests were sent with a signed-in session, and the agent's with an MCP access token. The grant was inserted into the database by hand, because no screen creates one. The lines on how a first grant is reached were updated for PR #104 and checked against its tests (AuthorizationServerTest), not run against an instance. On 4 Dec 2026 the shape and package addresses were changed to ShapeHub's own, https://shapehub.org (THU-860): read in code, and ran in ShapeHubOwnHostTest and the SDK tests against a test server. Not run against the hosted service, where shapehub.org answers once its DNS record and the release with THU-860 are live. On 22 Dec 2026 every request on this page was sent again with todo 1.5.0 to a local server at bbb5d49c (8.3.0, sandbox profile, ShapeHub at https://shapehub.org), with the persona's own hs_ key: the answers are the same but for the version. The spelling of the shape in the detail line was updated on 2 Jan 2027: read in code at 8.10.0 (ShapeView), and ran there in ShapeHubOwnHostTest."
 ---
 
 An app and an agent can work on the same document because the store, not either client, holds it. This page follows one to-do through four moments: the app writes it, the store refuses a bad one, the agent completes it, and the app finds out. The requests and responses are from a real run, with addresses shortened.
@@ -48,7 +48,7 @@ HTTP/1.1 422 Unprocessable Entity
 Content-Type: application/problem+json
 
 {"title": "Unprocessable Entity", "status": 422,
- "detail": "The content does not conform to [https://hypersona.org/shapehub/todo/1.5.0#Todo]: 2 violations",
+ "detail": "The content does not conform to [https://shapehub.org/hypersona/todo@1.5.0#Todo]: 2 violations",
  "violations": [
   {"shape": "https://shapehub.org/hypersona/todo@1.5.0#Todo", "kind": "MISSING",
    "path": "name", "message": "Value is missing", …},
@@ -56,7 +56,7 @@ Content-Type: application/problem+json
    "path": "actionStatus", "value": "{base}/p/{persona}/r/Maybe", "message": "Not a member of TodoStatus", …}]}
 ```
 
-Each violation also carries the property and the node it is about, shortened here to `…`. The `detail` line still names the shape in the older slash spelling; the `shape` of each violation is the current one.
+Each violation also carries the property and the node it is about, shortened here to `…`.
 
 ## The agent finds the to-do and completes it
 
