@@ -239,7 +239,7 @@ A row added on this device has a `urn:uuid:` key until the server has stored it 
 
 ### Conflicts and refusals
 
-When someone else changed the same document, the SDK merges per property. When both sides changed the same property, the stored value stays and the row is marked `conflict`. `conflict(key)` gives this device's values next to the stored ones; `useMine(key)` writes this device's value after all, and `onConflict` can decide instead. A row that was removed on this device while someone else changed it comes back with their change, also as a `conflict`, with `kind: 'delete'`: `useMine(key)` removes it after all.
+When someone else changed the same document, the SDK merges per property. When both sides changed the same property, the stored value stays and the row is marked `conflict`. `conflict(key)` gives this device's values next to the stored ones; `useMine(key)` writes this device's value after all, and `onConflict` can decide instead. A row that was removed on this device while someone else changed it comes back with their change, also as a `conflict`, with `kind: 'delete'`: `useMine(key)` removes it after all. That conflict goes away by itself when someone else deletes the row too.
 
 A write the server refuses for good is `failed`. `failure(key)` gives the server's `detail` and `status` and the row as it was `wanted`; `retry(key)` sends it again and `dismiss(key)` forgets it.
 
@@ -457,6 +457,8 @@ access: [
 The consent screen shows the person what was asked. Asking grants nothing.
 
 Pass `whileAway: true` next to `access` to ask whether the app's own server may use the same access while the person is away. `start` then sends each entry a second time, for the app itself, and the consent screen has a step with the switch "Works while you're away". The app has to host its own client ID document and list a key in it. Without one, `start` rejects with `invalid_authorization_details`. Without `access`, it throws a `TypeError`.
+
+Pass `shareRecipients: true` next to `access` in an app that shows [who the person shares with from it](../../apps/share/#see-who-the-person-shares-with). The consent screen then asks the person whether the app may, and asks nothing about it when the option is left out. Without `access`, `start` throws a `TypeError`.
 
 ### Keep the connection
 

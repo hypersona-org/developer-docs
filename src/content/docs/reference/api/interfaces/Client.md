@@ -176,7 +176,8 @@ A refusal is never told: it stays `waiting`. `more` is true when the oldest shar
 > **sharedWithMe**(): `Promise`\<[`SharedWithMe`](/reference/api/interfaces/sharedwithme/)\>
 
 What other people share with the person, as far as this app may read it, by storage and by the sharer's handle.
-`permission` is false until the person lets the app see it. Open a storage with `session.visit(storage)`.
+`permission` is false until the person lets the app see it, which the consent screen asks for a session with
+`sharedWithMe: true`. Open a storage with `session.visit(storage)`.
 
 #### Returns
 
