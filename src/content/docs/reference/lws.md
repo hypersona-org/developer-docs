@@ -50,7 +50,7 @@ A resource id spelled in upper case or with a trailing slash gets HTTP 308 to th
 | `PATCH` on a linkset | Adds and removes links in the metadata. |
 | `DELETE` | Removes a document or an empty container. HTTP 409 when the container has members. |
 
-A body in an RDF media type (JSON-LD, Turtle, TriG, N-Quads), sent with `POST` or `PUT`, must parse as that type, with every JSON-LD `@context` one the service can load. Otherwise it is HTTP 400 and nothing is stored.
+A body in an RDF media type (JSON-LD, Turtle, TriG, N-Quads), sent with `POST` or `PUT`, must parse as that type, with every JSON-LD `@context` one the service knows: it loads none from the web. Otherwise it is HTTP 400, whose `detail` names the context, and nothing is stored.
 
 ### Media types
 
