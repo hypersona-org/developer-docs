@@ -59,6 +59,22 @@ RFC 7009: where `disconnect()` revokes the tokens, when the server names it on i
 
 ***
 
+### sharedWithMeSupported?
+
+> `optional` **sharedWithMeSupported?**: `boolean`
+
+The server asks a person whether an app may use what others share with them only when the app says so (`sharedWithMe`).
+
+***
+
+### shareRecipientsSupported?
+
+> `optional` **shareRecipientsSupported?**: `boolean`
+
+The server can ask a person whether an app may see who they share with from it (`shareRecipients`).
+
+***
+
 ### tokenEndpoint
 
 > **tokenEndpoint**: `string`

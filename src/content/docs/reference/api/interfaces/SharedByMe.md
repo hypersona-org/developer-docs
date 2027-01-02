@@ -19,9 +19,8 @@ True when the oldest shares were left out: a share that is missing here is then 
 
 > **permission**: `boolean`
 
-Whether the person lets the app see who they share with, so that `to` is there for the shares sent since. Hypersona
-offers that only to an app that asked for it when it connected (`share_recipients`), which this SDK can't do yet:
-until it can, this is false. Don't send people to Hypersona to turn it on.
+Whether the person lets the app see who they share with, so that `to` is there for the shares they sent to a handle
+since. Hypersona asks the person only when the session has `shareRecipients: true`; in any other app this is false.
 
 ***
 

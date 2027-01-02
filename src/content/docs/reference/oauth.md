@@ -47,7 +47,7 @@ Hypersona is its own OAuth authorization server. `{base}` is the address of the 
 | `token_endpoint_auth_methods_supported` | `none` |
 | `client_id_metadata_document_supported` | `true` |
 | `authorization_response_iss_parameter_supported` | `true` |
-| `share_recipients_supported` | `true`: an app may ask to see whom the person shares with. |
+| `share_recipients_supported` | `true`: an app may ask to see whom the person shares with. See [Pushed authorization](#pushed-authorization). |
 
 ## Clients
 
@@ -178,6 +178,7 @@ An error redirect also carries `state` and `iss`.
 - All entries name the same `purpose` and `expires_in`, or leave them out.
 - `purpose` is the app's reason in its own words, which the consent screen shows. Write it as plain text: line breaks and other white space become one space, and a longer text is cut at 2,000 characters. A control character, an invisible character such as a soft hyphen or a direction mark, or more than four accents on one letter is HTTP 400 `invalid_authorization_details`.
 - An app that also works while the person is away sends every entry a second time, with `assignee` set to its own client ID and nothing else changed. The consent screen then asks "Works while you're away". The app's client ID document has to list a key ([below](#a-service-signs-in-for-itself)). Without one, or when the two sets ask for different things, the answer is HTTP 400 `invalid_authorization_details`.
+- `"share_recipients": true` in an entry is for an app that shows [who the person shares with from it](../../apps/share/#see-who-the-person-shares-with). The consent screen then asks the person whether it may. Without the field it asks nothing about this.
 
 The consent screen switches on, for each kind, the actions asked for it.
 
