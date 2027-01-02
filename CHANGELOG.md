@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.13.2](https://github.com/hypersona-org/developer-docs/compare/v1.13.1...v1.13.2) (2027-01-02)
+
+
+### Bug Fixes
+
+* **reference:** say what a refused write and the discovery answer ([38abc08](https://github.com/hypersona-org/developer-docs/commit/38abc08e65a8ceee9fe8be8aacf314f9b6786180))
+
 ## [1.13.1](https://github.com/hypersona-org/developer-docs/compare/v1.13.0...v1.13.1) (2027-01-01)
 
 
