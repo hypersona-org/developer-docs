@@ -196,7 +196,7 @@ Say what your app will keep and read, in the person's words, next to the [Connec
 
 Ask for every kind your app needs in that first request.
 
-The access is for one persona. A grant covers one client and one persona. Do not suggest that your app gets all of the person's data.
+A grant covers one client and one persona. An app that [works in several personas](../several-personas/) gets a grant in each one the person picks. Do not suggest that your app gets all of the person's data.
 
 | Say | Avoid |
 | --- | --- |

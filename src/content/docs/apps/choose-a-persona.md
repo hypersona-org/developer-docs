@@ -52,7 +52,7 @@ On the page each persona shows how many things it holds, so the person can tell 
 
 ## An app that shows several at once
 
-An app that puts Work and Personal side by side can keep a connection in each. The person picks the personas one by one, and the app has separate tokens for every one of them. [Work in several personas](../several-personas/) builds one with the SDK.
+An app that puts Work and Personal side by side can ask for several in one approval. The person switches on the personas it may use, and the app gets a separate connection, with tokens of its own, in each. [Work in several personas](../several-personas/) builds one with the SDK.
 
 ## In an app with the SDK
 
